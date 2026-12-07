@@ -5,7 +5,7 @@ import SubmittedPackSeparation
 leanVM d3228718, Statement/Verifier/Keccak.lean:90–95,116–121. -/
 namespace AnnexC.NativePackChallengeBinding
 
-open B_11b12175aca9d5b9216e8941063766c10c484068cbd8aee74dfa3ebe2a747a8c.AnnexC
+open B_c71d170ca6b6c5679ed10045b20311c5ad7b93ffd631f3c25e74b7680dbb4d84.AnnexC
 open LeanVM LeanVM.Parameters LeanVM.Protocol LeanVM.Protocol.Verifier
 open scoped BigOperators
 local instance : Algebra (ZMod 2) E := ZMod.algebra E 2
