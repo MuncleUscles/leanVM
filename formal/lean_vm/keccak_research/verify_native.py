@@ -95,9 +95,19 @@ ROUND_BUNDLE = "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835
 ROUND_THEOREM = f"B_{ROUND_BUNDLE}.Contribution.result"
 FOLDED_BUNDLE = "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d"
 FOLDED_THEOREM = f"B_{FOLDED_BUNDLE}.AnnexC.OpeningTables.opening_soundness"
+SLICES_BUNDLE = "ed852f45707ffa2000897ddb22cd2f6c287f2c9387af071afb2526075715bd2b"
+PRODUCER_SOURCES = {
+    "crates/stable_prover/keccak_gkr/src/open.rs": "f213df03aff872bc0cce5ff54ab41ec286537940a75e61effdcffbda54b0bee5",
+    "crates/stable_prover/keccak_gkr/src/witness.rs": "3a79da95f14e21c67401d92f55fc97e4e62f46b6176e5098cf82af215459dd59",
+    "crates/stable_prover/primitives/src/bit_fold.rs": "344e2fbf5f5b04983ada0d2c255bc3a46f68278dd9a771a8c115790606113611",
+}
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 OPENING_SCOPES = {
+    "producer": ("ProducerSlices", ["AnnexC.ProducerSlices.responses_iff", "AnnexC.ProducerSlices.native_return_bound"],
+                 {ROUND_THEOREM, FOLDED_THEOREM, f"B_{SLICES_BUNDLE}.Ko.slices_spec",
+                  "AnnexC.NativeOpeningTables.native_return_bound", "LeanVM.Protocol.KeccakGkr.inputTail",
+                  "LeanVM.Protocol.KeccakGkr.slicesTrue", "LeanVM.Protocol.Compile.VerifierProgram.after"}),
     "sharp": ("SharpExecution", ["AnnexC.SharpExecution.equations", "AnnexC.SharpExecution.any_wrong_digest",
                "AnnexC.ExactZero.normalized", "AnnexC.ExactZero.loss_le_union", "AnnexC.OpeningReduction.forget_eq"],
               {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.ExactZero.zero_test", "AnnexC.ExactZero.complement",
@@ -294,9 +304,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"trace", "tables", "chained", "derived", "sharp"}:
+        if opening in {"trace", "tables", "chained", "derived", "sharp", "producer"}:
             shutil.copy(base / "NativeOpeningTrace.lean", extra)
-        if opening in {"tables", "chained", "derived", "sharp"}:
+        if opening in {"tables", "chained", "derived", "sharp", "producer"}:
             raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != FOLDED_BUNDLE:
                 raise ValueError("Fixed-table bundle digest mismatch")
@@ -312,6 +322,15 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 raise ValueError("Native induction or table definitions differ from the scored source")
             for name in ("OpeningTables", "SubmittedTransfer", "NativeOpeningTables"):
                 shutil.copy(base / f"{name}.lean", extra)
+        if opening == "producer":
+            raw = (base / "prior-art/keccak-gkr-prover-slices.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != SLICES_BUNDLE:
+                raise ValueError("Credited Rust slice bundle digest mismatch")
+            slices = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in slices["imports"])
+            (extra / "CreditedSlices.lean").write_text(
+                f"{imports}namespace B_{SLICES_BUNDLE}\n{slices['source']}\nend B_{SLICES_BUNDLE}\n")
+            shutil.copy(base / "ProducerSlices.lean", extra)
         if opening in {"chained", "derived", "sharp"}:
             for name in ("OpeningStrategy", "ChainedExecution"):
                 shutil.copy(base / f"{name}.lean", extra)
@@ -381,6 +400,9 @@ def build_inside():
         if name in {"PortableVerifier", "SubmittedOpening", "CreditedPadding"}:
             # Preserve the original bundle bytes, including redundant simp arguments.
             opts.append("-Dlinter.unusedSimpArgs=false")
+        if name == "CreditedSlices":
+            # The signed #174 source uses the older name for ite_eq_left.
+            opts.append("-Dlinter.deprecated=false")
         if root == formal or root.parent == formal or root.name in {"VCVio", "PolyFun", "clean"}:
             opts += ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
         elif root.name == "ArkLib":
@@ -428,6 +450,11 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "producer":
+        for path, digest in PRODUCER_SOURCES.items():
+            if hashlib.sha256(upstream(path)).hexdigest() != digest:
+                raise ValueError(f"Stable prover source differs from the checked revision: {path}")
+        source_hashes.update(PRODUCER_SOURCES)
     check_packing(upstream)
     check_challenge(upstream)
     with tempfile.TemporaryDirectory() as temp:
