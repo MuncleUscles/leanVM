@@ -37,7 +37,7 @@ theorem expect_shift {α : Type} (p : VerifierProgram α) (S : Strategy) (h : Li
     | none => exact zero_le
     | some rows => exact ih _ _ (fun l a e => ok (.query rows :: l) a e)
 
-private theorem samples_expect {α : Type} {p : VerifierProgram α} (hp : SamplesOnly p)
+theorem samples_expect {α : Type} {p : VerifierProgram α} (hp : SamplesOnly p)
     (S : Strategy) (pay : α → List Ev → ℝ≥0∞) (h l : List Ev) :
     expect S p (h++l) pay = retExp pay h l p := by
   induction hp generalizing l with
@@ -98,7 +98,7 @@ theorem false_slices (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLa
   exact group
 
 
-private theorem cap {α : Type} (p : VerifierProgram α) (S : Strategy) (h : List Ev)
+theorem cap {α : Type} (p : VerifierProgram α) (S : Strategy) (h : List Ev)
     (pay : α → List Ev → ℝ≥0∞) (b : ℝ≥0∞) (bound : ∀ a t, pay a t ≤ b) : expect S p h pay ≤ b := by
   have c := expect_shift p S h pay (fun _ _ => 0) b (fun _ a _ t => by simpa only [zero_add] using bound a t)
   simpa only [expect_zero,zero_add] using c
@@ -207,7 +207,7 @@ noncomputable def stages (layout : Layout) (rate : Nat) (ood : Verifier.StackCla
   return (TablePoint.instanceClaim evs,cs)
 
 set_option maxHeartbeats 550000 in
-private theorem stages_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
+theorem stages_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
     (P : Nat) (ht : s.τ 5 = P+4) (rate : Nat) (ood : Verifier.StackClaim) (bus : BusResult)
     (hf : opKeccak < bus.forms.length) (input : Digest256) (S : Strategy) (h : List Ev) :
     expect S (stages (verifierLayout prog s) rate ood bus input) h (fun z _ => indE
