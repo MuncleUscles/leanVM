@@ -1,0 +1,48 @@
+{
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "source_image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "runtime_image": "sha256:91e4d1b2290ebfc1bf07f291a15384a9b1a28b068277d12dce2ecfb5386f9f13",
+  "runtime_manifest_sha256": "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d34d",
+  "export_sha256": "fc680c3888e0ba860dec0c29c5f5be30bc368eb48070755367ea7677374be37b",
+  "export_bytes": 188793693,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron"
+  ],
+  "scored_bundle_sha256": "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211",
+  "scored_pull_request": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+  "native_sources": [
+    {
+      "file": "NativePackingWeight.lean",
+      "revision": "c36a401a34e581a8f4cba1f11ab112160c48fe5c",
+      "sha256": "c9a825c09077ed7aafa576b76470ed185efad9c2afaa565bd5f4dd3df3484654"
+    },
+    {
+      "file": "PackingWeightWires.lean",
+      "revision": "592bea7cecd6c5dc8417d54ab741e2464546847c",
+      "sha256": "894c56c159507d4eb7a3527452c1eb8e470b6640e9bf1eb8b65b03ab15dae9aa"
+    }
+  ],
+  "audited_declarations": [
+    "AnnexC.NativePackingWeight.layer_eq",
+    "AnnexC.NativePackingWeight.padded_path_bound",
+    "AnnexC.NativePackingWeight.transcription",
+    "AnnexC.NativePackingWeight.unique_signed_inverse",
+    "AnnexC.NativePackingWeight.verifier_eq",
+    "AnnexC.PackedEvaluation.mulWords",
+    "AnnexC.PackingWeightWires.eliminate",
+    "AnnexC.SignedVerifier.shared_table_bound",
+    "B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight.deployed",
+    "LeanVM.Protocol.Verifier.keccakInstanceWeights",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ]
+}
