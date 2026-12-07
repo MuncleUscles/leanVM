@@ -114,6 +114,7 @@ WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb
 COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
+PACK_SEPARATION_BUNDLE = "ecd94ecfdfbf107d54a5ee0a9886b79f6cf8b43de1c5a39158df5fadbeaabba9"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
 ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
@@ -182,6 +183,12 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
          "LeanVM.Protocol.Verifier.verifyKeccak", "AnnexC.NativePackingWeight.padded_path_bound",
          "AnnexC.SignedRounds.badPath"}),
+    "pack-separation": (
+        "NativePackChallengeBinding", ["AnnexC.NativePackChallengeBinding.native"],
+        {"AnnexC.NativePackChallengeBinding.binding", "AnnexC.NativePackingWeight.transcription",
+         "LeanVM.Protocol.Verifier.keccakInstanceWeights",
+         f"B_{PACK_SEPARATION_BUNDLE}.AnnexC.PackChallenge.verifier_pack_separation",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.code_eq"}),
     "packing-weight": (
         "PackingWeightWires",
         ["AnnexC.NativePackingWeight.verifier_eq", "AnnexC.NativePackingWeight.padded_path_bound",
@@ -480,9 +487,19 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "keccak-height", "layer-survival", "guest-packing-weight"}:
+    elif opening in {"packing-weight", "pack-separation", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         prepare_packing_weight(base, extra)
+        if opening == "pack-separation":
+            raw = (base / "research/artifacts/annex-c-boolean-pack-separation.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != PACK_SEPARATION_BUNDLE:
+                raise ValueError("Unexpected Boolean pack separation artifact digest")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / "SubmittedPackSeparation.lean").write_text(
+                f"import SubmittedPackingWeight\n{imports}namespace B_{PACK_SEPARATION_BUNDLE}\n"
+                f"{bundle['source']}\nend B_{PACK_SEPARATION_BUNDLE}\n")
+            shutil.copy(base / "NativePackChallengeBinding.lean", extra)
         if opening == "guest-packing-weight":
             from check_guest_weights import check
             check(inputs, inputs / "guest-constants.txt")
