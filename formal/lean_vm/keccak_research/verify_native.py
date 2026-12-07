@@ -120,6 +120,15 @@ PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
+    "keccak-height": (
+        "NativeKeccakHeight",
+        ["AnnexC.KeccakHeight." + name for name in
+         ("fits", "height_range", "attainable", "accepted_header", "after_header", "certified_bits")],
+        {"LeanVM.Protocol.Verifier.stackLog_columnKappas", "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+         "LeanVM.Protocol.EndToEnd.Front.readSizes_ret_sizes",
+         "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
+         "LeanVM.Protocol.Verifier.verifyKeccak", "AnnexC.NativePackingWeight.padded_path_bound",
+         "AnnexC.SignedRounds.badPath"}),
     "packing-weight": (
         "PackingWeightWires",
         ["AnnexC.NativePackingWeight.verifier_eq", "AnnexC.NativePackingWeight.padded_path_bound",
@@ -401,7 +410,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening == "packing-weight":
+    elif opening in {"packing-weight", "keccak-height"}:
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
@@ -414,7 +423,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
         for module in ("NativePackingWeight", "PackingWeightWires"):
             shutil.copy(base / f"{module}.lean", extra)
-        (extra / "AnnexCCertificates.lean").write_text("import PackingWeightWires\n")
+        if opening == "keccak-height":
+            shutil.copy(base / "NativeKeccakHeight.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif opening == "ring-fibers":
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-ring-fiber-count.json").read_bytes()
@@ -691,6 +702,13 @@ def main():
                      "Protocol/LeanIsa/Sound"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening == "keccak-height":
+        for path in ("crates/verifier/src/layout.rs", "crates/verifier/src/lib.rs",
+                     "formal/Statement/Verifier/Layout.lean", "formal/Statement/Verifier/Lib.lean",
+                     "formal/lean_vm/LeanVM/Facts/Layout.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/LayoutSizes.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/Sizes.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "extraction-budget":
         for path in ("Protocol/Errors", "Protocol/Verifier/Cost"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
@@ -752,7 +770,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"extracted-commitments", *TRANSCRIPT_SCOPES},
-                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
+                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
