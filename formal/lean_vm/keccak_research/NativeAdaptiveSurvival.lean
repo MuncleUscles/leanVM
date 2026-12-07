@@ -66,6 +66,17 @@ private theorem loop_le (m : Nat) (hm : m ≤ Fintype.card E) (n : Nat) :
     rw [Rate.repeat, Nat.succ_mul, Nat.add_comm]
     exact next_le (show (LayerSurvival.counted m hm).escape ≤ errE m from le_rfl) ih
 
+/-- The cost of the deployed Keccak segment after the table point has been sampled. -/
+theorem verifier_rate_le (P : Nat) (hlayer : 2*(P+4)+75 ≤ Fintype.card E) :
+    (verifierRate P hlayer).escape ≤ errE (24*(P+4)+926) := by
+  have bound := next_le (a := LayerSurvival.counted 1 (by rw [card_E]; decide)) le_rfl
+    (next_le (a := LayerSurvival.counted 5 (by rw [card_E]; decide)) le_rfl
+      (next_le (a := LayerSurvival.counted 0 (Nat.zero_le _)) le_rfl
+        (next_le (loop_le _ hlayer 12)
+          (show (LayerSurvival.counted 20 (by rw [card_E]; decide)).escape ≤ errE 20 from le_rfl))))
+  change (verifierRate P hlayer).escape ≤ errE (1+(5+(0+(12*(2*(P+4)+75)+20)))) at bound
+  simpa only [show 1+(5+(0+(12*(2*(P+4)+75)+20))) = 24*(P+4)+926 by omega] using bound
+
 /-- Two comparisons about this upper bound. Its terminal opening allowance
 alone exceeds 2^-128. The upper comparison proves the branch-exclusive
 degree schedule at the real field size. Both inequalities concern the estimate. -/
@@ -83,14 +94,10 @@ theorem estimate_window (P : Nat) (hlayer : 2*(P+4)+75 ≤ Fintype.card E) :
     exact last.trans_le (le_add_self.trans (le_add_self.trans (le_add_self.trans
       (le_add_self.trans le_add_self))))
   · have x := next_le (a := instanceRate (P+4)) (ExactZero.loss_le_union (P+4))
-      (next_le (a := LayerSurvival.counted 1 (by rw [card_E]; decide)) le_rfl
-        (next_le (a := LayerSurvival.counted 5 (by rw [card_E]; decide)) le_rfl
-          (next_le (a := LayerSurvival.counted 0 (Nat.zero_le _)) le_rfl
-            (next_le (loop_le _ hlayer 12)
-              (show (LayerSurvival.counted 20 (by rw [card_E]; decide)).escape ≤ errE 20 from le_rfl)))))
+      (verifier_rate_le P hlayer)
     change ((instanceRate (P+4)).next (verifierRate P hlayer)).escape ≤
-      errE ((P+4)+(1+(5+(0+(12*(2*(P+4)+75)+20))))) at x
-    rw [show (P+4)+(1+(5+(0+(12*(2*(P+4)+75)+20)))) = 25*(P+4)+926 by omega] at x
+      errE ((P+4)+(24*(P+4)+926)) at x
+    rw [show (P+4)+(24*(P+4)+926) = 25*(P+4)+926 by omega] at x
     simpa only [errE, card_E, Nat.cast_pow, Nat.cast_ofNat, div_eq_mul_inv] using x
 
 /-- The fixed candidate stack determines its full state and output columns.
