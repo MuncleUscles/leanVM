@@ -1,0 +1,37 @@
+{
+  "bytes": 252260605,
+  "sha256": "c14199ca985ca5ff22707efaf9a7b828c19e94fdc101128f3e7be29c198209f5",
+  "declarations": [
+    "AnnexC.KeccakHeight.accepted_header",
+    "AnnexC.KeccakHeight.after_header",
+    "AnnexC.KeccakHeight.attainable",
+    "AnnexC.KeccakHeight.certified_bits",
+    "AnnexC.KeccakHeight.fits",
+    "AnnexC.KeccakHeight.height_range",
+    "AnnexC.NativePackingWeight.padded_path_bound",
+    "AnnexC.SignedRounds.badPath",
+    "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
+    "LeanVM.Protocol.EndToEnd.Front.readSizes_ret_sizes",
+    "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+    "LeanVM.Protocol.Verifier.stackLog_columnKappas",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ],
+  "verification": "local independent kernels",
+  "image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron"
+  ],
+  "theorem_source_sha256": "37a318be45d8ef2b4a402b9535e0135c876526006bade9038863a272a8c70914",
+  "companion_commit": "5b928c88b7436b4b47d302722ccd5d490409bb95"
+}
