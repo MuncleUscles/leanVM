@@ -114,7 +114,9 @@ WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb
 EXTRACTED_SCOPES = {"whir-group-certificate", "extracted-commitments"}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
-PERMUTATION_SCOPES = {"agreement-permutation", "executed-keccak-rows"}
+EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
+ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
+PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
@@ -127,6 +129,14 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Verifier.keccakInstanceWeights",
          "AnnexC.NativePackingWeight.layer_eq", "AnnexC.PackedEvaluation.mulWords",
          "AnnexC.SignedVerifier.shared_table_bound"}),
+    "extraction-budget": (
+        "NativeExtractionBudget",
+        ["AnnexC.NativeExtractionBudget.assigned_rows", "AnnexC.NativeExtractionBudget.native_cutoff",
+         "AnnexC.NativeExtractionBudget.native_value", "AnnexC.NativeExtractionBudget.row_thresholds"],
+        {f"B_{EXTRACTION_BUDGET_BUNDLE}.AnnexC.ExtractionBudget.real_cutoff", "AnnexC.NativeKeccakRowAssignment.assigned_of_m3",
+         "AnnexC.AgreementStack.permutation_bound_coins", "LeanVM.transcriptExtractor",
+         "LeanVM.soundnessErrorAS", "LeanVM.rpmError", "LeanVM.Protocol.Verifier.verifyExecution",
+         "LeanVM.Semantics.keccakF1600"}),
     "executed-keccak-rows": (
         "NativeKeccakRowAssignment",
         ["AnnexC.NativeKeccakRowAssignment.signed_bound", "AnnexC.NativeKeccakRowAssignment.signed_105",
@@ -447,7 +457,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             if opening in PERMUTATION_SCOPES:
                 for name in ("AgreementStack.lean", "AgreementPermutation.lean"):
                     shutil.copy(base / name, extra)
-            if opening == "executed-keccak-rows":
+            if opening in ROW_SCOPES:
                 raw = (base / "research/artifacts/annex-c-executed-keccak-rows.json").read_bytes()
                 if hashlib.sha256(raw).hexdigest() != KECCAK_ROWS_BUNDLE:
                     raise ValueError("Unexpected portable Keccak row assignment digest")
@@ -459,6 +469,17 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                     f"{imports}namespace B_{KECCAK_ROWS_BUNDLE}\n{bundle['source']}\nend B_{KECCAK_ROWS_BUNDLE}\n")
                 for name in ("CommittedRows.lean", "NativeKeccakRowAssignment.lean"):
                     shutil.copy(base / name, extra)
+            if opening == "extraction-budget":
+                raw = (base / "research/artifacts/annex-c-extraction-query-cutoff.json").read_bytes()
+                if hashlib.sha256(raw).hexdigest() != EXTRACTION_BUDGET_BUNDLE:
+                    raise ValueError("Unexpected portable query cutoff digest")
+                bundle = json.loads(raw)
+                imports = "".join(f"import {m}\n" for m in bundle["imports"])
+                if (base / "ExtractionBudget.lean").read_text() != imports + "\n" + bundle["source"]:
+                    raise ValueError("Query cutoff source differs from the verified artifact")
+                (extra / "ScoredExtractionBudget.lean").write_text(
+                    f"{imports}namespace B_{EXTRACTION_BUDGET_BUNDLE}\n{bundle['source']}\nend B_{EXTRACTION_BUDGET_BUNDLE}\n")
+                shutil.copy(base / "NativeExtractionBudget.lean", extra)
         opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
         if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
             raise ValueError("Pinned verifier bundle digest mismatch")
@@ -664,10 +685,14 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/LeanVMSoundAS.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpmAS.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening == "executed-keccak-rows":
+    if args.opening in ROW_SCOPES:
         for path in ("Arithmetization/Soundness/Rows", "Arithmetization/Soundness/StateWalk",
                      "Arithmetization/Soundness/BytecodeChannel", "Arithmetization/Tables/Keccak",
                      "Protocol/LeanIsa/Sound"):
+            path = f"formal/lean_vm/LeanVM/{path}.lean"
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening == "extraction-budget":
+        for path in ("Protocol/Errors", "Protocol/Verifier/Cost"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     da_visits = args.guest_security in {"da-visits", "da-extractor"}
@@ -727,7 +752,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"extracted-commitments", *TRANSCRIPT_SCOPES},
-                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
+                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,

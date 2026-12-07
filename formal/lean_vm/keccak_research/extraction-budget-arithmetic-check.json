@@ -1,0 +1,29 @@
+{
+  "result": "pass",
+  "verified": true,
+  "toolchain": "lean4:4.36.0",
+  "artifact_hash": "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a",
+  "proof_hash": "c5d1566d83535a332545099cf8eaf967ecad18c500be706dfec95663f4492904",
+  "theorem": "B_14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a.AnnexC.ExtractionBudget.real_cutoff",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sorry": false,
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "export_hash": "2207a5ea03ccb9f3b908b928ad864fee59aecb4e460a2d705bd07ab7594dadf6",
+    "baseline_hash": "d14c3fe7a84179ff02c758e79707caa227f405442f577f5eb74f3c93932748cf",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  }
+}
