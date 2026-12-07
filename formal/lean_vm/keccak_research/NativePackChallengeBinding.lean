@@ -1,10 +1,11 @@
 import NativePackingWeight
-import NativePackChallenge
+import SubmittedPackSeparation
 
 /-! Binding of Boolean packing separation to the actual verifier sampled at
 leanVM d3228718, Statement/Verifier/Keccak.lean:90–95,116–121. -/
 namespace AnnexC.NativePackChallengeBinding
 
+open B_11b12175aca9d5b9216e8941063766c10c484068cbd8aee74dfa3ebe2a747a8c.AnnexC
 open LeanVM LeanVM.Parameters LeanVM.Protocol LeanVM.Protocol.Verifier
 open scoped BigOperators
 local instance : Algebra (ZMod 2) E := ZMod.algebra E 2
