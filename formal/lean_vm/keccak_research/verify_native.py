@@ -122,23 +122,39 @@ WEIGHTED_PACK_BUNDLE = "81c97b54e74721ab0ca8b4f12eba490bce15c9f34dd1ae1f294bccf9
 PACK_SEPARATION_BUNDLE = "a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
-ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
+ROW_SCOPES = {"executed-keccak-rows", "extraction-budget", "query-soundness", "query-budget"}
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
 OPENING_SCOPES = {
+    "printed-statement": (
+        "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
+        {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
+         "AnnexC.KeccakHeight.height_range", "AnnexC.PublicStatement.holds",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
     "duplex-count": (
         "NativeDuplexCount", ["AnnexC.NativeDuplexCount.successful", "AnnexC.NativeDuplexCount.height_sixteen"],
         {"LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Compile.run", "LeanVM.Protocol.Compile.absorb",
          "LeanVM.Protocol.Compile.squeeze", "LeanVM.Protocol.Compile.absorbNonce",
          "LeanVM.Protocol.EndToEnd.Sound.skel_verifyKeccak", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "AnnexC.NativeDuplexCount.counted_history", "AnnexC.NativeDuplexCount.skeleton_count"}),
-    "printed-statement": (
-        "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
-        {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
-         "AnnexC.KeccakHeight.height_range", "AnnexC.PublicStatement.holds",
-         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "query-budget": (
+        "NativeQueryThreshold",
+        ["AnnexC.NativeQueryBudget.queryBound", "AnnexC.NativeQueryBudget.cost_comparison",
+         "AnnexC.NativeQueryThreshold.native_cutoff"],
+        {"LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.sumcheckRoundPoly", "LeanVM.Protocol.Compile.grindingBits"}),
+    "query-soundness": (
+        "NativeQueryThreshold",
+        ["AnnexC.NativeQueryBudget.queryBound", "AnnexC.NativeQueryBudget.cost_comparison",
+         "AnnexC.NativeQueryThreshold.native_cutoff", "AnnexC.NativeQueryThreshold.row_thresholds"],
+        {"LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.sumcheckRoundPoly", "LeanVM.Protocol.Compile.grindingBits",
+         "LeanVM.Semantics.keccakF1600", "LeanVM.Protocol.KeccakHash.padBlock",
+         "Common.keccak256_transfer2", "AnnexC.NativeQuerySoundness.assigned_rows",
+         "AnnexC.NativeQuerySoundness.selected_oracle", "AnnexC.NativeQuerySoundness.weightedVerifier",
+         "AnnexC.NativeKeccakRowAssignment.lacksAssignment"}),
     "reachable-batch": (
         "NativeReachableBatch",
         ["AnnexC.NativeReachableBatch.signed_all", "AnnexC.NativeReachableBatch.width",
@@ -684,6 +700,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                     f"{imports}namespace B_{KECCAK_ROWS_BUNDLE}\n{bundle['source']}\nend B_{KECCAK_ROWS_BUNDLE}\n")
                 for name in ("CommittedRows.lean", "NativeKeccakRowAssignment.lean"):
                     shutil.copy(base / name, extra)
+            if opening in {"query-soundness", "query-budget"}:
+                for name in ("NativeQueryBudget.lean", "NativeQuerySoundness.lean", "NativeQueryThreshold.lean"):
+                    shutil.copy(base / name, extra)
             if opening == "extraction-budget":
                 raw = (base / "research/artifacts/annex-c-extraction-query-cutoff.json").read_bytes()
                 if hashlib.sha256(raw).hexdigest() != EXTRACTION_BUDGET_BUNDLE:
@@ -907,7 +926,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch", "duplex-count"}:
+    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -920,6 +939,15 @@ def main():
         for path in ("crates/verifier/src/keccak.rs", "crates/verifier/src/transcript.rs",
                      "formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Keccak.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/SkelDecode.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening in {"query-soundness", "query-budget"}:
+        for path in ("formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Bus.lean",
+                     "formal/Statement/Verifier/Keccak.lean", "formal/Statement/LeanVmVerifier.lean",
+                     "formal/lean_vm/LeanVM/Protocol/Verifier/Cost.lean",
+                     "formal/lean_vm/LeanVM/Protocol/Compile/Cost.lean",
+                     "formal/lean_vm/LeanVM/Protocol/LeanVMSoundAS.lean",
+                     "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
+                     "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "reachable-batch":
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",

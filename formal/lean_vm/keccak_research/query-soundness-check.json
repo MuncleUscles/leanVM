@@ -1,0 +1,78 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "7ac0ad983e5a1bce39df32ea9d74ebf79e316f28",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeQueryBudget": "4763caf546d756a890324f8c2600e11c858f1c52a99afea8ad86d62a04e78504",
+    "NativeQuerySoundness": "8a7f2382dbfbc1be0a403096fafbc28c609a81be4669e97f48ba04667ee545b0",
+    "NativeQueryThreshold": "d11479ef16804c65fa3f07645487a73dce00d27e42a82896e8e0ddf38ad7ec96"
+  },
+  "audited_declarations": [
+    "AnnexC.NativeKeccakRowAssignment.lacksAssignment",
+    "AnnexC.NativeQueryBudget.cost_comparison",
+    "AnnexC.NativeQueryBudget.queryBound",
+    "AnnexC.NativeQuerySoundness.assigned_rows",
+    "AnnexC.NativeQuerySoundness.selected_oracle",
+    "AnnexC.NativeQuerySoundness.weightedVerifier",
+    "AnnexC.NativeQueryThreshold.native_cutoff",
+    "AnnexC.NativeQueryThreshold.row_thresholds",
+    "Common.keccak256_transfer2",
+    "LeanVM.Protocol.Compile.grindingBits",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 705978989,
+  "export_sha256": "b7c48c3c462dfe225f681eacaee51a6e656bd768ceb4539b2f4b751135adfa9b",
+  "targets": [
+    "AnnexC.NativeQueryBudget.queryBound",
+    "AnnexC.NativeQueryBudget.cost_comparison",
+    "AnnexC.NativeQueryThreshold.native_cutoff",
+    "AnnexC.NativeQueryThreshold.row_thresholds"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798"
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6"
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97"
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 106.8,
+      "export_sha256": "b7c48c3c462dfe225f681eacaee51a6e656bd768ceb4539b2f4b751135adfa9b"
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 81.0,
+      "export_sha256": "b7c48c3c462dfe225f681eacaee51a6e656bd768ceb4539b2f4b751135adfa9b"
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "no verdict",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "reason": "Stack overflow on the unchanged native export with 1 and 2 threads. Five other checkers accepted.",
+      "last_configuration": {
+        "num_threads": 2,
+        "stack_size_bytes": 8589934592,
+        "process_stack_bytes": 8589934592
+      }
+    }
+  ]
+}
