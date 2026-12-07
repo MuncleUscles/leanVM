@@ -12,6 +12,10 @@ All six pinned kernels accepted the native packing and header-height proofs. The
 
 The six independent kernels also accepted the 277,267,118-byte export of the adaptive bound. Its audited dependencies include `verifyExecution`, `verifyKeccak`, the table marginal and the erasure theorem. [Adaptive execution receipt](adaptive-survival-check.json)
 
+The pinned ring switch uses sixteen fresh challenges after Keccak returns. Charging its slice-opening error once adds at most `2 / 2^128`. Fix a candidate stack before sampling. The joint probability that the seven-phase verifier succeeds at its layout, every stack claim returned after WHIR holds on that candidate, and some padded Keccak-256 replay on it is wrong is at most `1503 / 2^128`. The table prover can choose all 25 outputs after the table challenges. The ring-switch argument and the erasure of the observed execution were already available in `RingOpening`. The new theorem instantiates them with the branch-exclusive degree schedule. Applying this sharper estimate to an extracted commitment requires a further binding argument. [Stack theorem](NativeStackSurvival.lean#L39) · [Native ring switch](RingOpening.lean#L132) · [Original stacked-opening call](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L103-L110)
+
+Rebuild this bound with `python3 verify_native.py /path/to/leanVM --opening stack-survival --receipt /tmp/stack-survival.json`.
+
 ## Result at the bounty revision
 
 The production transcript extractor now has a bound for one committed stack, all of its padded Keccak replays, and the execution it returns in leanVM’s single-permutation experiment. With at most 1,032,191 adversary calls to the forward or inverse permutation, the probability of acceptance without that joint result is at most `2^-105`. Extraction reads only the adversary’s transcript. The pinned Lean 4.36 compiler checked the theorem. [Signed statement](AgreementPermutation.lean#L244) · [Selected stack](AgreementStack.lean#L142)

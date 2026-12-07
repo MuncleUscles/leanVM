@@ -119,7 +119,16 @@ ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
+ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival"}
 OPENING_SCOPES = {
+    "stack-survival": (
+        "NativeStackSurvival",
+        ["AnnexC.StackSurvival.stages", "AnnexC.StackSurvival.admitted_cap", "AnnexC.RingOpening.forget_eq"],
+        {"AnnexC.RingOpening.false_slices", "AnnexC.RingOpening.keccak_stack_bound_of",
+         "AnnexC.RingOpening.stages_bound_of", "AnnexC.LayerSurvival.verifier",
+         "AnnexC.AdaptiveSurvival.verifier_rate_le", "AnnexC.DerivedDigest.invalid_of_wrong_replay",
+         "AnnexC.KeccakHeight.height_range", "LeanVM.Protocol.Verifier.verifyStackedOpening",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
     "guest-packing-weight": (
         "NativeGuestPackingWeight", ["AnnexC.GuestPackingWeight.successful_layer"],
         {"LeanVM.Guest.B1.VerifySub.rmfeBlock_holds", "LeanVM.Guest.B1.VerifySub.layer_body264",
@@ -422,7 +431,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp", "adaptive-survival", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+    if guest or opening in {"derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -498,11 +507,13 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
         # The guest result applies the full sharp execution bound to its command semantics.
-        opening_core = "sharp" if opening in {"adaptive-survival", "guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
-        if opening == "adaptive-survival":
+        opening_core = "sharp" if opening in {*ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
+        if opening in ADAPTIVE_SCOPES:
             prepare_packing_weight(base, extra)
             for module in ("NativeKeccakHeight", "NativeLayerSurvival", "NativeAdaptiveSurvival"):
                 shutil.copy(base / f"{module}.lean", extra)
+        if opening == "stack-survival":
+            shutil.copy(base / "NativeStackSurvival.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
             opening_core = "derived"
             for name in ("GuestSecurity.lean", "MainDaHash.lean", "MainDaExecution.lean", "LoggedDigest.lean"):
@@ -586,9 +597,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening_core == "sharp":
             for module in ("ExactZero", "SharpExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening in {"ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if opening in {"stack-survival", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "RingOpening.lean", extra)
-        if opening in {"selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if opening in {"stack-survival", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "CommitmentSelection.lean", extra)
         if opening in {"whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "WhirOpening.lean", extra)
@@ -769,14 +780,14 @@ def main():
                      "Protocol/LeanIsa/Sound"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"keccak-height", "layer-survival", "adaptive-survival"}:
+    if args.opening in {"keccak-height", "layer-survival", *ADAPTIVE_SCOPES}:
         for path in ("crates/verifier/src/layout.rs", "crates/verifier/src/lib.rs",
                      "formal/Statement/Verifier/Layout.lean", "formal/Statement/Verifier/Lib.lean",
                      "formal/lean_vm/LeanVM/Facts/Layout.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/LayoutSizes.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/Sizes.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening == "adaptive-survival":
+    if args.opening in ADAPTIVE_SCOPES:
         for path in ("crates/verifier/src/bus.rs", "formal/Statement/Keccak.lean",
                      "formal/Statement/Verifier/Keccak.lean", "doc/leanvm/body/c-keccak-gkr.tex",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/TableMath.lean"):
@@ -795,7 +806,7 @@ def main():
         for path in ("crates/zkdsl_compiler/src/lower/builtins.rs", "formal/lean_vm/LeanVM/Guest/Ref/Keccak.lean",
                      "formal/lean_vm/LeanVM/Guest/Value/KeccakSponge.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+    if args.opening in {"stack-survival", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         for path in ("crates/verifier/src/ring_switch.rs", "crates/verifier/src/lib.rs",
                      "formal/Statement/Verifier/Lib.lean", "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/RingFidelity.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
@@ -832,7 +843,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", "adaptive-survival", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         if args.opening == "guest-packing-weight":
@@ -846,7 +857,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", "extracted-commitments", *TRANSCRIPT_SCOPES},
-                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", "adaptive-survival", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
+                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,

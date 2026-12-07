@@ -165,6 +165,24 @@ private theorem suffix_le (prog : LeanIsaProgram) (s : Sizes) (q : Column (verif
     exact List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_filterMap.mpr
       ⟨c,List.mem_append_right _ hc,qk_on_stack prog s c key⟩))
 
+/-- Transport a Keccak opening bound to the list checked by the real stacked-opening verifier. -/
+theorem keccak_stack_bound_of (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
+    (P : Nat) (ht : s.τ 5 = P+4) (inst out : List E) (hi : inst.length = P+4)
+    (rate : Nat) (prior : List ColumnClaim) (ood : Verifier.StackClaim) (S : Strategy) (h : List Ev)
+    (cost : ℝ≥0∞) (keccak : expect S (verifyKeccak (P+4) inst out) h
+      (fun r _ => indE (openings (P+4) (qkOf (verifierLayout prog s) q) r)) ≤ cost) :
+    expect S ((verifyKeccak (P+4) inst out).bind (finish (verifierLayout prog s) rate prior ood)) h
+      (fun cs _ => indE (allHold q cs)) ≤ cost + errE 2 := by
+  let col := qkOf (verifierLayout prog s) q
+  rw [expect_bind]
+  refine le_trans (expect_shift _ S h _ (fun r _ => indE (openings (s.τ 5) col r)) (errE 2) ?_)
+    (add_le_add (by simpa only [ht] using keccak) le_rfl)
+  intro l r e t
+  apply suffix_le
+  · simpa only [hi,ht] using (retOK_verifyKeccak (P+4) inst out l r e)
+  · simpa only [hi,ht] using (retOK_verifyKeccak_point (P+4) inst out (by omega) hi l r e)
+
+
 /-- The actual 24-round reduction and its WHIR suffix, for any prior claims,
 OOD claim and strategy. Charge the sixteen fresh ring samples once. -/
 theorem keccak_stack_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
@@ -175,17 +193,9 @@ theorem keccak_stack_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (veri
     expect S ((verifyKeccak (P+4) inst out).bind (finish (verifierLayout prog s) rate prior ood)) h
       (fun cs _ => indE (allHold q cs)) ≤ errE (24*(P+4)+940) := by
   let col := qkOf (verifierLayout prog s) q
-  rw [expect_bind]
   have keccak := (verifier_budget_with_input P col (OpeningStrategy.input_budget P col) inst out hi ho).probability S h bad
-  have split : 24*(P+4)+940 = (24*(P+4)+938)+2 := by omega
-  rw [split,err_add]
-  refine le_trans (expect_shift _ S h _ (fun r _ => indE (openings (s.τ 5) col r)) (errE 2) ?_)
-    (add_le_add (by simpa only [ht] using keccak) le_rfl)
-  intro l r e t
-  apply suffix_le
-  · simpa only [hi,ht] using (retOK_verifyKeccak (P+4) inst out l r e)
-  · simpa only [hi,ht] using (retOK_verifyKeccak_point (P+4) inst out (by omega) hi l r e)
-
+  rw [show 24*(P+4)+940 = (24*(P+4)+938)+2 by omega, err_add]
+  exact keccak_stack_bound_of prog s q P ht inst out hi rate prior ood S h _ keccak
 
 private theorem uniform_shift (n : Nat) (f : List E → ℝ≥0∞) (pre : List E) (b : ℝ≥0∞) :
     TablePoint.uniform n (fun xs => f (pre++xs) + b) ≤ Native.draw f n pre + b := by
@@ -207,17 +217,22 @@ noncomputable def stages (layout : Layout) (rate : Nat) (ood : Verifier.StackCla
   return (TablePoint.instanceClaim evs,cs)
 
 set_option maxHeartbeats 550000 in
-theorem stages_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
+theorem stages_bound_of (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
     (P : Nat) (ht : s.τ 5 = P+4) (rate : Nat) (ood : Verifier.StackClaim) (bus : BusResult)
-    (hf : opKeccak < bus.forms.length) (input : Digest256) (S : Strategy) (h : List Ev) :
+    (hf : opKeccak < bus.forms.length) (input : Digest256) (S : Strategy) (h : List Ev)
+    (b : ℝ≥0∞)
+    (middle : ∀ pt out : List E, pt.length = P+4 → out.length = 25 → ∀ prior fresh,
+      ¬ (outClaimsTrueMid (P+4) (qkOf (verifierLayout prog s) q) pt out ∧
+        midAgree (P+4) (qkOf (verifierLayout prog s) q) pt) →
+      expect S ((verifyKeccak (P+4) pt out).bind (finish (verifierLayout prog s) rate prior ood)) fresh
+        (fun cs _ => indE (allHold q cs)) ≤ b) :
     expect S (stages (verifierLayout prog s) rate ood bus input) h (fun z _ => indE
       (allHold q z.2 ∧ ¬ PublicStatement.holds (P+4) (qkOf (verifierLayout prog s) q) z.1.1 z.1.2)) ≤
-      ExactZero.loss (P+4) + errE (24*(P+4)+940) := by
+      ExactZero.loss (P+4) + b := by
   let layout := verifierLayout prog s
   let col := qkOf layout q
   obtain ⟨δ,nonzero,witness⟩ := PublicStatement.statement_discrepancy (P+4) col
   let f := fun pt => indE (ZeroOn δ pt (P+4))
-  let b := errE (24*(P+4)+940)
   have height : layout.tableLogHeights[opKeccak]? = some (P+4) := by
     change (tableLogs s)[opKeccak]? = some (P+4)
     simpa [tableLogs,opKeccak] using ht
@@ -246,14 +261,23 @@ theorem stages_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLa
       · apply le_trans _ (show (0:ℝ≥0∞) ≤ b from zero_le); apply cap; intro r t; apply cap; intro cs t'
         exact (indE_of_not (fun z => z.2 good)).le
       · have bad := fun agree => hit (witness pt out len ⟨agree,good⟩)
-        have endBound := keccak_stack_bound prog s q P ht pt out len width rate
-          (bus.claims ++ tableColumnClaims evs ++ pub) ood S fresh bad
+        have endBound := middle pt out len width (bus.claims ++ tableColumnClaims evs ++ pub) fresh bad
         rw [expect_bind] at endBound
         simp only [and_iff_left good]
         exact endBound
   · have draw := uniform_shift (P+4) f [] b
     simp only [List.nil_append] at draw
     exact draw.trans (add_le_add (ExactZero.zero_test δ (P+4) (P+4) [] (by simp) nonzero) le_rfl)
+
+theorem stages_bound (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout prog s).stackLog)
+    (P : Nat) (ht : s.τ 5 = P+4) (rate : Nat) (ood : Verifier.StackClaim) (bus : BusResult)
+    (hf : opKeccak < bus.forms.length) (input : Digest256) (S : Strategy) (h : List Ev) :
+    expect S (stages (verifierLayout prog s) rate ood bus input) h (fun z _ => indE
+      (allHold q z.2 ∧ ¬ PublicStatement.holds (P+4) (qkOf (verifierLayout prog s) q) z.1.1 z.1.2)) ≤
+      ExactZero.loss (P+4) + errE (24*(P+4)+940) := by
+  apply stages_bound_of prog s q P ht rate ood bus hf input S h
+  intro pt out len width prior fresh
+  exact keccak_stack_bound prog s q P ht pt out len width rate prior ood S fresh
 
 /-- Observe the announced layout, table statement and WHIR claim list only on
 successful return. Each instruction is the one in verifyExecution at d3228718. -/
