@@ -183,19 +183,36 @@ private theorem count_fixed {F : Type} [Field F] [Fintype F] (n : Nat) (large : 
   exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
     p.card_roots'.trans (natDegree_X_pow_sub_X large).le
 
+/-- Normalizing the layer divides the Boolean pack's value by the sum of its
+sixteen actual verifier weights. Its nonzero denominator is the result of #271. -/
+noncomputable def normalizedValue {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin 16 → Bit) : F :=
+  packedValue s v / scalarSum (verifierWeights s)
+
 open scoped Classical in
-/-- Count a challenge once if any distinct Boolean packs coincide. The inputs
-may be selected after the challenge. This counts only the Boolean encoder. -/
-theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F]
+/-- Count a challenge once if any two distinct Boolean packs coincide in either
+the raw or the normalized layer. The pair may depend on the challenge. -/
+theorem verifier_pack_separation {F : Type} [Field F] [CharP F 2] [Fintype F] [Algebra Bit F]
     (card : Fintype.card F = 2^128) :
-    (∀ s : F, s^(2^16 : Nat) ≠ s → Function.Injective (packedValue s)) ∧
-    (challenges (fun s : F => ¬Function.Injective (packedValue s))).card ≤ 2^16 := by
+    (∀ s : F, s^(2^16 : Nat) ≠ s →
+      Function.Injective (packedValue s) ∧ Function.Injective (normalizedValue s)) ∧
+    (challenges (fun s : F => ¬(Function.Injective (packedValue s) ∧
+      Function.Injective (normalizedValue s)))).card ≤ 2^16 := by
   classical
-  have good (s : F) (out : s^(2^16 : Nat) ≠ s) : Function.Injective (packedValue s) := by
+  have good (s : F) (out : s^(2^16 : Nat) ≠ s) :
+      Function.Injective (packedValue s) ∧ Function.Injective (normalizedValue s) := by
+    have raw : Function.Injective (packedValue s) := by
+      intro u v eq
+      exact injective_at card s out (by simpa only [evaluation] using eq)
+    have nonzero : scalarSum (verifierWeights s) ≠ 0 :=
+      (deployed.2 F card s 0 0 0 0 0 0).1
+    refine ⟨raw, ?_⟩
     intro u v eq
-    exact injective_at card s out (by simpa only [evaluation] using eq)
+    apply raw
+    have undo := congrArg (fun x => x * scalarSum (verifierWeights s)) eq
+    simpa only [normalizedValue, div_mul_cancel₀ _ nonzero] using undo
   have enough : 1 < (2:Nat)^16 := by decide
-  refine ⟨good, count_fixed (F := F) (2^16) enough (fun s : F => ¬Function.Injective (packedValue s)) ?_⟩
+  refine ⟨good, count_fixed (F := F) (2^16) enough
+    (fun s : F => ¬(Function.Injective (packedValue s) ∧ Function.Injective (normalizedValue s))) ?_⟩
   intro s bad
   by_contra out
   exact bad (good s out)
