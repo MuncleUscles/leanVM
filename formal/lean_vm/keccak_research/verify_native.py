@@ -112,11 +112,20 @@ MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f5416614
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
 EXTRACTED_SCOPES = {"whir-group-certificate", "extracted-commitments"}
+PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 PERMUTATION_SCOPES = {"agreement-permutation", "executed-keccak-rows"}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
+    "packing-weight": (
+        "NativePackingWeight",
+        ["AnnexC.NativePackingWeight.verifier_eq", "AnnexC.NativePackingWeight.padded_path_bound",
+         "AnnexC.NativePackingWeight.unique_signed_inverse", "AnnexC.NativePackingWeight.transcription"],
+        {f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed",
+         "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Verifier.keccakInstanceWeights",
+         "AnnexC.NativePackingWeight.layer_eq", "AnnexC.PackedEvaluation.mulWords",
+         "AnnexC.SignedVerifier.shared_table_bound"}),
     "executed-keccak-rows": (
         "NativeKeccakRowAssignment",
         ["AnnexC.NativeKeccakRowAssignment.signed_bound", "AnnexC.NativeKeccakRowAssignment.signed_105",
@@ -381,6 +390,19 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
+    elif opening == "packing-weight":
+        base = Path(__file__).parent
+        raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
+            raise ValueError("Pinned packing-weight artifact differs from the submitted bytes")
+        bundle = json.loads(raw)
+        imports = "".join(f"import {m}\n" for m in bundle["imports"])
+        if (base / "PackingWeight.lean").read_text() != imports + "\n" + bundle["source"]:
+            raise ValueError("Packing-weight transcription differs from the portable artifact")
+        (extra / "SubmittedPackingWeight.lean").write_text(
+            f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
+        shutil.copy(base / "NativePackingWeight.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativePackingWeight\n")
     elif opening == "ring-fibers":
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-ring-fiber-count.json").read_bytes()
