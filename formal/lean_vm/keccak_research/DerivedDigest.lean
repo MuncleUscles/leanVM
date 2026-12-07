@@ -72,7 +72,7 @@ theorem invalid_of_wrong_replay (prog : LeanIsaProgram) (s : Sizes)
   obtain ⟨x,_,rfl⟩ := List.mem_map.mp hr
   exact valid_rows prog s q valid x
 
-private theorem raw_mono {α : Type} (W : SignedVerifier.WireProver)
+theorem raw_mono {α : Type} (W : SignedVerifier.WireProver)
     (p : VerifierProgram α) (h : List Ev) (f g : α → List Ev → ℝ≥0∞)
     (le : ∀ a h', f a h' ≤ g a h') :
     SignedVerifier.rawExpect W f p h ≤ SignedVerifier.rawExpect W g p h := by
@@ -100,11 +100,9 @@ theorem any_wrong_digest (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifi
     SignedVerifier.rawExpect W (fun z : Option Nat × TablePoint.Observations => fun _ =>
       indE (z.1 = some (P+4) ∧ openings (P+4) (qkOf (verifierLayout prog s) q) z.2.2 ∧
         wrongReplay prog s q))
-      (TablePoint.observedExecution (tablePhase rest) computedBytecodeValue
-        (bytecodeWords prog) (publicInputDigest input)) hist ≤
+      (TablePoint.observedExecution (tablePhase rest) computedBytecodeValue (bytecodeWords prog) (publicInputDigest input)) hist ≤
       (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 := by
-  apply le_trans _ (ChainedExecution.equations P (qkOf (verifierLayout prog s) q) rest
-    computedBytecodeValue (bytecodeWords prog) (publicInputDigest input) W hist)
+  apply le_trans _ (ChainedExecution.equations P (qkOf (verifierLayout prog s) q) rest computedBytecodeValue (bytecodeWords prog) (publicInputDigest input) W hist)
   apply raw_mono
   intro z _
   apply indE_mono

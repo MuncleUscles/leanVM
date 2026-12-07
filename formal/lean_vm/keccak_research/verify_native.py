@@ -98,6 +98,20 @@ FOLDED_THEOREM = f"B_{FOLDED_BUNDLE}.AnnexC.OpeningTables.opening_soundness"
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 OPENING_SCOPES = {
+    "sharp": ("SharpExecution", ["AnnexC.SharpExecution.equations", "AnnexC.SharpExecution.any_wrong_digest",
+               "AnnexC.ExactZero.normalized", "AnnexC.ExactZero.loss_le_union", "AnnexC.OpeningReduction.forget_eq"],
+              {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.ExactZero.zero_test", "AnnexC.ExactZero.complement",
+               "AnnexC.NativeOpeningTables.native_return_bound", "AnnexC.OpeningStrategy.input_budget",
+               "AnnexC.TablePoint.stages_with_zero_test", "LeanVM.Protocol.KeccakGkr.zeroOn_escape",
+               "LeanVM.Protocol.EndToEnd.Front.outCol_getD", "LeanVM.Protocol.EndToEnd.Front.state_eq_inState",
+               "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
+    "consumed": ("StackMiddle", ["AnnexC.StackMiddle.detection", "AnnexC.NativeMiddle.detected_fails"],
+                 {f"B_{MIDDLE_BUNDLE}.AnnexC.PaddedRows.touched_distance", f"B_{PADDING_BUNDLE}.Contribution.result",
+                  "AnnexC.NativeBytes.digest_bytes", "AnnexC.ConsumedRows.witness", "AnnexC.DerivedRoundCompat.round_eq",
+                  "LeanVM.Protocol.KeccakHash.absorbWith", "LeanVM.Protocol.KeccakHash.padBlock",
+                  "LeanVM.Protocol.KeccakHash.keccak256", "LeanVM.Protocol.KeccakGkr.foldT_snoc",
+                  "LeanVM.Protocol.KeccakGkr.midAgree", "LeanVM.Protocol.EndToEnd.Front.outCol_getD",
+                  "LeanVM.Protocol.EndToEnd.Front.state_eq_inState", "LeanVM.Semantics.keccakF1600"}),
     "middle": ("NativeMiddle", ["AnnexC.NativeMiddle.all_challenges", "AnnexC.NativeMiddle.detected_fails",
                "AnnexC.DerivedRoundCompat.segments", "AnnexC.DerivedRoundCompat.permutation"],
                {f"B_{MIDDLE_BUNDLE}.AnnexC.PaddedRows.touched_distance", f"B_{PADDING_BUNDLE}.Contribution.result",
@@ -207,7 +221,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening == "derived":
+    if guest or opening in {"derived", "consumed", "sharp"}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -237,7 +251,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening == "middle":
+    elif opening in {"middle", "consumed"}:
         base = Path(__file__).parent
         for path, digest, module, imports in [
             ("prior-art/keccak-256-padding.json", PADDING_BUNDLE, "CreditedPadding", ""),
@@ -253,7 +267,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 f"{imports}namespace B_{digest}\n{spec['source']}\nend B_{digest}\n")
         for module in ("NativeMiddle", "DerivedRoundCompat"):
             shutil.copy(base / f"{module}.lean", extra)
-        (extra / "AnnexCCertificates.lean").write_text("import NativeMiddle\n")
+        if opening == "consumed":
+            for module in ("NativeBytes", "ConsumedRows", "StackMiddle"):
+                shutil.copy(base / f"{module}.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif opening:
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
@@ -275,9 +292,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"trace", "tables", "chained", "derived"}:
+        if opening in {"trace", "tables", "chained", "derived", "sharp"}:
             shutil.copy(base / "NativeOpeningTrace.lean", extra)
-        if opening in {"tables", "chained", "derived"}:
+        if opening in {"tables", "chained", "derived", "sharp"}:
             raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != FOLDED_BUNDLE:
                 raise ValueError("Fixed-table bundle digest mismatch")
@@ -293,11 +310,14 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 raise ValueError("Native induction or table definitions differ from the scored source")
             for name in ("OpeningTables", "SubmittedTransfer", "NativeOpeningTables"):
                 shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"chained", "derived"}:
+        if opening in {"chained", "derived", "sharp"}:
             for name in ("OpeningStrategy", "ChainedExecution"):
                 shutil.copy(base / f"{name}.lean", extra)
-        if opening == "derived":
+        if opening in {"derived", "sharp"}:
             shutil.copy(base / "DerivedDigest.lean", extra)
+        if opening == "sharp":
+            for module in ("ExactZero", "SharpExecution"):
+                shutil.copy(base / f"{module}.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif public_statement:
         shutil.copy(Path(__file__).with_name("PublicStatement.lean"), extra)
@@ -429,7 +449,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening == "derived":
+        if guest or args.opening in {"derived", "consumed", "sharp"}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         with proof.open("wb") as stream:
@@ -439,7 +459,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
-                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived"})
+                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp"})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,

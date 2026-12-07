@@ -220,16 +220,19 @@ private theorem uniform_add (h : Nat) (f : List E → ℝ≥0∞) (b : ℝ≥0�
     rw [Finset.sum_add_distrib, mul_add]
     exact add_le_add le_rfl hb
 
-private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
+theorem stages_with_zero_test (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
     (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
     (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
     (bad : List E → List E → Prop)
     (discrepancy : ∃ δ : Nat → E, ¬ ZeroOn δ [] (P+4) ∧ ∀ pt ys : List E, pt.length = P+4 →
       ((outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) ∧ bad pt ys) → ZeroOn δ pt (P+4))
-    (opening : InputBudget P col := input_budget P col) :
+    (charge : ℝ≥0∞)
+    (test : ∀ δ : Nat → E, ¬ ZeroOn δ [] (P+4) →
+      draw (fun pt => indE (ZeroOn δ pt (P+4))) (P+4) [] ≤ charge)
+    (opening : InputBudget P col) :
     expect S (stages keccakPhase layout bus input) hist
       (fun z _ => indE (openings (P+4) col z.2 ∧ bad z.1.1 z.1.2)) ≤
-        (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 := by
+        charge + errE (24*(P+4)+938) := by
   let h := P+4
   obtain ⟨δ,hn,witness⟩ := discrepancy
   let f := fun pt => indE (ZeroOn δ pt h)
@@ -257,10 +260,24 @@ private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : B
     simp only [List.nil_append] at zeros
     refine (uniform_add h f b).trans ?_
     rw [zeros]
-    refine (add_le_add (zero_test δ h h [] (by simp) hn) (le_refl b)).trans_eq ?_
-    change errE h + errE (24*h+938) = _
-    rw [← err_add, show h + (24*h+938) = 25*h+938 by omega]
-    simp only [errE, card_E, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, div_eq_mul_inv, h]
+    exact add_le_add (test δ hn) (le_refl b)
+
+private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
+    (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
+    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
+    (bad : List E → List E → Prop)
+    (discrepancy : ∃ δ : Nat → E, ¬ ZeroOn δ [] (P+4) ∧ ∀ pt ys : List E, pt.length = P+4 →
+      ((outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) ∧ bad pt ys) → ZeroOn δ pt (P+4))
+    (opening : InputBudget P col := input_budget P col) :
+    expect S (stages keccakPhase layout bus input) hist
+      (fun z _ => indE (openings (P+4) col z.2 ∧ bad z.1.1 z.1.2)) ≤
+        (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 := by
+  let h := P+4
+  refine (stages_with_zero_test P col layout bus input hh hf S hist bad discrepancy (errE h)
+    (fun δ hn => zero_test δ h h [] (by simp) hn) opening).trans_eq ?_
+  change errE h + errE (24*h+938) = _
+  rw [← err_add, show h + (24*h+938) = 25*h+938 by omega]
+  simp only [errE, card_E, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, div_eq_mul_inv, h]
 
 /-- A single interactive execution, from the actual table prover's scalar
 messages through the original 24-round reduction, with its terminal column and
@@ -412,7 +429,7 @@ private theorem completed_le (layout : Layout) (rate : Nat) (ood : StackClaim) (
   apply expect_cap; intro done finalHist
   exact le_rfl
 
-private theorem execution_bound (P : Nat) (event : Observations → Prop)
+theorem execution_bound (P : Nat) (event : Observations → Prop)
     (check : List K → List E → E → VerifierProgram Unit) (code : List K) (input : Digest256)
     (W : SignedVerifier.WireProver) (hist : List Ev) (b : ℝ≥0∞)
     (bound : ∀ (layout : Layout) (bus : BusResult), layout.tableLogHeights[opKeccak]? = some (P+4) →
