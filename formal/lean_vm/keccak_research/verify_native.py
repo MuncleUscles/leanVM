@@ -104,6 +104,13 @@ PRODUCER_SOURCES = {
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 OPENING_SCOPES = {
+    "guest-hash": ("GuestHashRows", ["AnnexC.GuestHashRows." + name for name in
+                   ("prefix_state", "final_digest", "command_digest", "execution_bound")] +
+                   ["AnnexC.ExactZero.normalized", "AnnexC.OpeningReduction.forget_eq"],
+                   {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.SharpExecution.equations", "AnnexC.DerivedDigest.valid_rows",
+                    "LeanVM.Guest.Ref.satList_sponge", "LeanVM.Guest.Value.Keccak.keccak_final_digest",
+                    "LeanVM.Guest.Value.Keccak.keccak_whole", "LeanVM.Semantics.KeccakCellsRelation",
+                    "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
     "producer": ("ProducerSlices", ["AnnexC.ProducerSlices.responses_iff", "AnnexC.ProducerSlices.native_return_bound"],
                  {ROUND_THEOREM, FOLDED_THEOREM, f"B_{SLICES_BUNDLE}.Ko.slices_spec",
                   "AnnexC.NativeOpeningTables.native_return_bound", "LeanVM.Protocol.KeccakGkr.inputTail",
@@ -222,7 +229,7 @@ def git_tree(repo, pin, dest, *paths):
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
 
-    if guest:
+    if guest or opening == "guest-hash":
         git_tree(upstream, revision, inputs)
         subprocess.run(["cargo", "+1.100.1", "run", "--release", "--locked", "--manifest-path",
                         "scripts/guest-export/Cargo.toml", "--", "."],
@@ -233,7 +240,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp"}:
+    if guest or opening in {"derived", "consumed", "sharp", "guest-hash"}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -286,6 +293,8 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     elif opening:
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
+        # The guest result applies the full sharp execution bound to its command semantics.
+        opening_core = "sharp" if opening == "guest-hash" else opening
         opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
         if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
             raise ValueError("Pinned verifier bundle digest mismatch")
@@ -304,9 +313,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"trace", "tables", "chained", "derived", "sharp", "producer"}:
+        if opening_core in {"trace", "tables", "chained", "derived", "sharp", "producer"}:
             shutil.copy(base / "NativeOpeningTrace.lean", extra)
-        if opening in {"tables", "chained", "derived", "sharp", "producer"}:
+        if opening_core in {"tables", "chained", "derived", "sharp", "producer"}:
             raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != FOLDED_BUNDLE:
                 raise ValueError("Fixed-table bundle digest mismatch")
@@ -331,14 +340,16 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             (extra / "CreditedSlices.lean").write_text(
                 f"{imports}namespace B_{SLICES_BUNDLE}\n{slices['source']}\nend B_{SLICES_BUNDLE}\n")
             shutil.copy(base / "ProducerSlices.lean", extra)
-        if opening in {"chained", "derived", "sharp"}:
+        if opening_core in {"chained", "derived", "sharp"}:
             for name in ("OpeningStrategy", "ChainedExecution"):
                 shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"derived", "sharp"}:
+        if opening_core in {"derived", "sharp"}:
             shutil.copy(base / "DerivedDigest.lean", extra)
-        if opening == "sharp":
+        if opening_core == "sharp":
             for module in ("ExactZero", "SharpExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
+        if opening == "guest-hash":
+            shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif public_statement:
         shutil.copy(Path(__file__).with_name("PublicStatement.lean"), extra)
@@ -370,6 +381,8 @@ def build_inside():
     formal = src / "formal"
     roots = [src / "extra", formal, formal / "lean_vm", formal / "lean_vm/cli", formal / "common", formal / "fast_fields",
              src / "clean", *(src / origin.split("/")[-1] for origin in PACKAGES.values())]
+    if (src / "extra/GuestHashRows.lean").exists():
+        roots.extend((formal / "lean_da", formal / "lean_xmss"))
     sources = {}
     graph = TopologicalSorter()
     imports = re.compile(r"^(?:(?:public|meta|private) +)*import (?:all )?([^\s]+)", re.M)
@@ -450,6 +463,10 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "guest-hash":
+        for path in ("crates/zkdsl_compiler/src/lower/builtins.rs", "formal/lean_vm/LeanVM/Guest/Ref/Keccak.lean",
+                     "formal/lean_vm/LeanVM/Guest/Value/KeccakSponge.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "producer":
         for path, digest in PRODUCER_SOURCES.items():
             if hashlib.sha256(upstream(path)).hexdigest() != digest:
@@ -478,7 +495,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"derived", "consumed", "sharp"}:
+        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash"}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         with proof.open("wb") as stream:
@@ -488,7 +505,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
-                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp"})
+                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp", "guest-hash"})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
@@ -501,6 +518,9 @@ def main():
             data = inputs / "formal/Statement/Data"
             receipt["generated_guest_sources_sha256"] = {
                 p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(data.glob("*.lean"))}
+        if args.opening == "guest-hash":
+            path = "formal/lean_vm/LeanVM/Guest/Data/Consts.lean"
+            receipt["generated_guest_sources_sha256"] = {path: hashlib.sha256((inputs / path).read_bytes()).hexdigest()}
         if args.receipt:
             with tempfile.NamedTemporaryFile("w", dir=args.receipt.parent, delete=False) as receipt_file:
                 json.dump(receipt, receipt_file, indent=2)
