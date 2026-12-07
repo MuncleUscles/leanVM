@@ -112,9 +112,19 @@ MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f5416614
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
 EXTRACTED_SCOPES = {"whir-group-certificate", "extracted-commitments"}
-TRANSCRIPT_SCOPES = {"logged-digest", "agreement-permutation"}
+KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
+PERMUTATION_SCOPES = {"agreement-permutation", "executed-keccak-rows"}
+TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
+    "executed-keccak-rows": (
+        "NativeKeccakRowAssignment",
+        ["AnnexC.NativeKeccakRowAssignment.signed_bound", "AnnexC.NativeKeccakRowAssignment.signed_105",
+         "AnnexC.NativeKeccakRowAssignment.assigned_of_m3", "AnnexC.NativeKeccakRowAssignment.covered"],
+        {f"B_{KECCAK_ROWS_BUNDLE}.AnnexC.KeccakRowAssignment.checkedTable",
+         "AnnexC.CommittedRows.bindings", "AnnexC.CommittedRows.covers_of_m3",
+         "AnnexC.AgreementStack.select_good", "LeanVM.transcriptExtractor",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
     "agreement-permutation": (
         "AgreementPermutation",
         ["AnnexC.AgreementStack.signed_bound", "AnnexC.AgreementStack.signed_105",
@@ -410,8 +420,20 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             opening_core = "derived"
             for name in ("GuestSecurity.lean", "MainDaHash.lean", "MainDaExecution.lean", "LoggedDigest.lean"):
                 shutil.copy(base / name, extra)
-            if opening == "agreement-permutation":
+            if opening in PERMUTATION_SCOPES:
                 for name in ("AgreementStack.lean", "AgreementPermutation.lean"):
+                    shutil.copy(base / name, extra)
+            if opening == "executed-keccak-rows":
+                raw = (base / "research/artifacts/annex-c-executed-keccak-rows.json").read_bytes()
+                if hashlib.sha256(raw).hexdigest() != KECCAK_ROWS_BUNDLE:
+                    raise ValueError("Unexpected portable Keccak row assignment digest")
+                bundle = json.loads(raw)
+                imports = "".join(f"import {m}\n" for m in bundle["imports"])
+                if (base / "KeccakRowAssignment.lean").read_text() != imports + "\n" + bundle["source"]:
+                    raise ValueError("Keccak row assignment source differs from the submitted artifact")
+                (extra / "ScoredKeccakRows.lean").write_text(
+                    f"{imports}namespace B_{KECCAK_ROWS_BUNDLE}\n{bundle['source']}\nend B_{KECCAK_ROWS_BUNDLE}\n")
+                for name in ("CommittedRows.lean", "NativeKeccakRowAssignment.lean"):
                     shutil.copy(base / name, extra)
         opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
         if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
@@ -611,12 +633,18 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Extract.lean",
                      "formal/lean_vm/LeanVM/Protocol/RunWithHash.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening == "agreement-permutation":
+    if args.opening in PERMUTATION_SCOPES:
         for path in ("formal/Statement/LeanVm.lean",
                      "formal/lean_vm/LeanVM/Protocol/KnowledgeSoundness.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/AgreementExtractor.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMSoundAS.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpmAS.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening == "executed-keccak-rows":
+        for path in ("Arithmetization/Soundness/Rows", "Arithmetization/Soundness/StateWalk",
+                     "Arithmetization/Soundness/BytecodeChannel", "Arithmetization/Tables/Keccak",
+                     "Protocol/LeanIsa/Sound"):
+            path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     da_visits = args.guest_security in {"da-visits", "da-extractor"}
     if da_visits or args.opening in TRANSCRIPT_SCOPES:
