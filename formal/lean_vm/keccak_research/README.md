@@ -20,6 +20,12 @@ The theorems are in the `AnnexC` namespace. The native opening proof uses the up
 
 The full-program result uses the native 128-bit binary challenge distribution, a column fixed before sampling and truthful returned openings. The KoalaBear quintic construction represents binary arithmetic with constrained signed bits. Proof that a deployed commitment enforces the opening hypotheses and confirmation from leanVM that it recognizes the representation remain open. At height 17 the bound is `1363/2^128`, about 117.6 bits for the stated event. PR #96 previously derived the normalized numerator and PR #159 analyzed a 24-round schedule. This companion binds the probability to the actual verifier transcript and padded input path. [Annex C soundness section](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L142-L156) · [Prior accounting](https://github.com/MuncleUscles/keccak-proving/pull/96) · [Prior schedule proof](https://github.com/MuncleUscles/keccak-proving/pull/159)
 
+## How the submitted theorem enters the full proof
+
+The clean build checks the hash of PR #237’s bundle and compiles its exact source under that hash. `SubmittedTransfer.result` transports its selected theorem to the native table definitions. `OpeningStrategy.input_budget` then proves the input-opening guarantee for leanVM’s own prover strategy from any prior transcript. The second coefficient sees the first read, and each of the 64 final scalar reads sees the preceding reads. [Signed bundle](https://github.com/MuncleUscles/keccak-proving/blob/da3fe557ee35f8b707e3e320e165fa83d80626c4/research/artifacts/annex-c-folded-input-opening.json) · [Native strategy proof](OpeningStrategy.lean)
+
+`ChainedExecution.equations` and `ChainedExecution.padded_digest` use this opening guarantee in the complete run. The exported declarations include the theorem from the signed bundle, the credited single-round theorem from #88, the original 24-round permutation and the pinned verifier. The false-equation event requires two truthful openings of one column fixed before sampling. The padded-digest event also requires the reported output values to agree with the fixed output table at the sampled point. [Full theorems](ChainedExecution.lean) · [Kernel receipt](opening-signed-execution-check.json)
+
 ## Reproduction
 
 Run from the root of this checkout. The driver requires Python 3.11 or later, Git, Docker and the pinned six-kernel verifier image identified in `verify.py`. It reads the exact protocol revision from Git, fetches the dependency revisions from its lockfile, checks the Rust and Lean constants, and runs proof compilation and kernel checks offline. Use `--package-checkouts DIRECTORY` to reuse local pinned checkouts.
@@ -29,6 +35,7 @@ python3 formal/lean_vm/keccak_research/verify_native.py . --opening tables --rec
 python3 formal/lean_vm/keccak_research/verify_native.py . --opening trace --receipt /tmp/annex-c-opening.json
 python3 formal/lean_vm/keccak_research/verify_native.py . --public-statement --receipt /tmp/annex-c-table.json
 python3 formal/lean_vm/keccak_research/verify_native.py . --opening execution --receipt /tmp/annex-c-execution.json
+python3 formal/lean_vm/keccak_research/verify_native.py . --opening chained --receipt /tmp/annex-c-signed-execution.json
 ```
 
 The driver audits the selected Lean declarations in the proof export. Each success receipt records the export hash, source hashes and six independent kernel results. The track evaluates scored bundles separately. The [maintainer review questions](REVIEW.md) identify the field, commitment and public-statement choices requiring upstream confirmation.

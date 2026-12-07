@@ -1,4 +1,4 @@
-import OpeningTables
+import SubmittedTransfer
 import NativeOpeningTrace
 
 namespace AnnexC.NativeOpeningTables
@@ -144,7 +144,7 @@ theorem native_bound (P : Nat) (col : Nat → K) (c : KeccakClaim) (hc : ClaimSh
     rw [target_eq P col c hc [] (by decide)]
     simpa only [NativeOpeningSumcheck.target,List.length_nil,ite_eq_left (by decide : 0 ≤ 4),Fl_nil,ClaimTrue] using bad
   simpa only [card_E,Nat.cast_pow,Nat.cast_ofNat] using
-    opening_soundness (leftTable P c) (rightTable P col c) M slices tape rest c.value wrong
+    SubmittedTransfer.result (leftTable P c) (rightTable P col c) M slices tape rest c.value wrong
 
 
 private theorem folded_dot (P : Nat) (c : KeccakClaim) (hc : ClaimShape P c)

@@ -93,6 +93,8 @@ GUEST_SCOPES = {
 }
 ROUND_BUNDLE = "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835"
 ROUND_THEOREM = f"B_{ROUND_BUNDLE}.Contribution.result"
+FOLDED_BUNDLE = "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d"
+FOLDED_THEOREM = f"B_{FOLDED_BUNDLE}.AnnexC.OpeningTables.opening_soundness"
 OPENING_SCOPES = {
     "adaptive": ("OpeningSumcheck", ["AnnexC.OpeningSumcheck.input_opening_bound"],
                  {ROUND_THEOREM, "AnnexCTranscript.decode_opening_iff", "AnnexCTranscript.polyEval"}),
@@ -106,10 +108,18 @@ OPENING_SCOPES = {
     "tables": ("NativeOpeningTables", ["AnnexC.NativeOpeningTables." + name for name in
                ("left_fold", "right_fold", "target_eq", "returned_slice", "guard_weight", "native_bound",
                 "native_return_bound")],
-               {ROUND_THEOREM, "AnnexC.OpeningTables.opening_soundness", "AnnexC.NativeOpeningSumcheck.target",
+               {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.SubmittedTransfer.result", "AnnexC.NativeOpeningSumcheck.target",
                 "LeanVM.Protocol.KeccakGkr.slicesTrue", "LeanVM.Protocol.KeccakGkr.fold_in",
                 "LeanVM.Protocol.KeccakGkr.Fl_plainFamily", "LeanVM.Protocol.KeccakGkr.Fs_plainFamily",
                 "LeanVM.Protocol.KeccakGkr.inputTail", "LeanVM.Protocol.Compile.VerifierProgram.after"}),
+    "chained": ("ChainedExecution", ["AnnexC.ChainedExecution.equations", "AnnexC.ChainedExecution.padded_digest",
+               "AnnexC.OpeningReduction.forget_eq"],
+               {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.SubmittedTransfer.result",
+                "AnnexC.NativeOpeningTables.native_return_bound", "AnnexC.OpeningStrategy.experiment",
+                "AnnexC.OpeningStrategy.input_budget", "AnnexC.VerifierBound.verifier_budget_with_input",
+                "AnnexC.TablePoint.execution_equations", "AnnexC.TablePoint.execution_digest",
+                "AnnexC.OpeningReduction.table_phase_eq", "LeanVM.Protocol.KeccakGkr.inputTail",
+                "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
     "execution": ("OpeningReduction", ["AnnexC.OpeningReduction." + name for name in
                   ("conditional_soundness", "forget_eq", "equations", "padded_digest")],
                   {"AnnexCTranscript.decode_opening_iff", "AnnexC.TablePoint.execution_equations",
@@ -234,19 +244,26 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"trace", "tables"}:
+        if opening in {"trace", "tables", "chained"}:
             shutil.copy(base / "NativeOpeningTrace.lean", extra)
-        if opening == "tables":
+        if opening in {"tables", "chained"}:
             raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
-            if hashlib.sha256(raw).hexdigest() != "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d":
+            if hashlib.sha256(raw).hexdigest() != FOLDED_BUNDLE:
                 raise ValueError("Fixed-table bundle digest mismatch")
-            source = json.loads(raw)["source"]
+            bundle = json.loads(raw)
+            source = bundle["source"]
+            signed_imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / "SubmittedOpening.lean").write_text(
+                f"import CreditedRound\n{signed_imports}namespace B_{FOLDED_BUNDLE}\n{source}\nend B_{FOLDED_BUNDLE}\n")
             adaptive = (base / "OpeningSumcheck.lean").read_text().split("/-!", 1)[1]
             adaptive = "/-!" + adaptive.replace("    B_" + ROUND_BUNDLE, "    _root_.B_" + ROUND_BUNDLE)
             table = (base / "OpeningTables.lean").read_text().split("/-!", 1)[1]
             if not source.endswith(adaptive + "\n/-!" + table):
                 raise ValueError("Native induction or table definitions differ from the scored source")
-            for name in ("OpeningTables", "NativeOpeningTables"):
+            for name in ("OpeningTables", "SubmittedTransfer", "NativeOpeningTables"):
+                shutil.copy(base / f"{name}.lean", extra)
+        if opening == "chained":
+            for name in ("OpeningStrategy", "ChainedExecution"):
                 shutil.copy(base / f"{name}.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif public_statement:
@@ -306,7 +323,7 @@ def build_inside():
         opts = ["--trust=0", f"--root={root}"]
         if root == formal or root.parent == formal or root == src / "extra":
             opts += ["-DwarningAsError=true"]
-        if name == "PortableVerifier":
+        if name in {"PortableVerifier", "SubmittedOpening"}:
             # Preserve the signed source, which contains one redundant simp argument.
             opts.append("-Dlinter.unusedSimpArgs=false")
         if root == formal or root.parent == formal or root.name in {"VCVio", "PolyFun", "clean"}:
@@ -389,7 +406,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
-                              serial_con_ron=args.public_statement or args.opening == "execution")
+                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained"})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,

@@ -225,7 +225,8 @@ private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : B
     (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
     (bad : List E → List E → Prop)
     (discrepancy : ∃ δ : Nat → E, ¬ ZeroOn δ [] (P+4) ∧ ∀ pt ys : List E, pt.length = P+4 →
-      ((outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) ∧ bad pt ys) → ZeroOn δ pt (P+4)) :
+      ((outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) ∧ bad pt ys) → ZeroOn δ pt (P+4))
+    (opening : InputBudget P col := input_budget P col) :
     expect S (stages keccakPhase layout bus input) hist
       (fun z _ => indE (openings (P+4) col z.2 ∧ bad z.1.1 z.1.2)) ≤
         (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 := by
@@ -250,7 +251,7 @@ private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : B
     · rw [indE_of hz]
       exact (expect_cap _ _ _ _ 1 (fun _ _ => indE_le_one _)).trans le_self_add
     · rw [indE_of_not hz,zero_add]
-      exact ((verifier_budget P col pt ys len width).carry (bad pt ys)).probability
+      exact ((verifier_budget_with_input P col opening pt ys len width).carry (bad pt ys)).probability
         S h'' (fun passes => hz (witness pt ys len passes))
   · have zeros := uniform_draw h f []
     simp only [List.nil_append] at zeros
@@ -266,11 +267,12 @@ messages through the original 24-round reduction, with its terminal column and
 slice openings true of the same pre-fixed column. -/
 theorem native_equations (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
     (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
-    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev) :
+    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
+    (opening : InputBudget P col := input_budget P col) :
     expect S (stages keccakPhase layout bus input) hist
       (fun z _ => indE (openings (P+4) col z.2 ∧ ¬ PublicStatement.holds (P+4) col z.1.1 z.1.2)) ≤
         (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 :=
-  bad_event P col layout bus input hh hf S hist _ (PublicStatement.statement_discrepancy _ _)
+  bad_event P col layout bus input hh hf S hist _ (PublicStatement.statement_discrepancy _ _) opening
 
 /-- A replay of the actual padded message along fixed committed rows has the
 wrong digest. The table prover must report the committed output lanes at the
@@ -280,11 +282,12 @@ theorem native_digest (P : Nat) (col : Nat → K) (out : Nat → KeccakState)
     (replay : Trace.replay message (path.map (row (P+4) col out)) = some digest)
     (wrong : digest ≠ keccak256 message) (layout : Layout) (bus : BusResult)
     (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
-    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev) :
+    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
+    (opening : InputBudget P col := input_budget P col) :
     expect S (stages keccakPhase layout bus input) hist
       (fun z _ => indE (openings (P+4) col z.2 ∧ z.1.2 = reported (P+4) out z.1.1)) ≤
         (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 := by
-  apply bad_event P col layout bus input hh hf S hist (fun pt ys => ys = reported (P+4) out pt)
+  apply bad_event P col layout bus input hh hf S hist (fun pt ys => ys = reported (P+4) out pt) (opening := opening)
   obtain ⟨δ,hn,atPoint⟩ := fixed_bad_lane (P+4) col out path replay wrong
   refine ⟨δ,hn,?_⟩
   rintro pt _ len ⟨agree,rfl⟩
@@ -440,7 +443,8 @@ private theorem execution_bound (P : Nat) (event : Observations → Prop)
 with truthful openings while at least one of the two Annex C equations fails. -/
 theorem execution_equations (P : Nat) (col : Nat → K)
     (check : List K → List E → E → VerifierProgram Unit) (code : List K) (input : Digest256)
-    (W : SignedVerifier.WireProver) (hist : List Ev) :
+    (W : SignedVerifier.WireProver) (hist : List Ev)
+    (opening : InputBudget P col := input_budget P col) :
     SignedVerifier.rawExpect W (fun z : Option Nat × Observations => fun _ =>
       indE (z.1 = some (P+4) ∧ openings (P+4) col z.2.2 ∧
         ¬ PublicStatement.holds (P+4) col z.2.1.1 z.2.1.2))
@@ -448,7 +452,7 @@ theorem execution_equations (P : Nat) (col : Nat → K)
       (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 :=
   execution_bound P (fun z => openings (P+4) col z.2 ∧ ¬ PublicStatement.holds (P+4) col z.1.1 z.1.2)
     check code input W hist _ (fun layout bus hh hf fresh =>
-      native_equations P col layout bus input hh hf W.decoded fresh)
+      native_equations P col layout bus input hh hf W.decoded fresh opening)
 
 /-- Fix a table with a padded path that yields a wrong digest. Bound the joint
 probability that the original execution returns at the given height with truthful
@@ -457,13 +461,14 @@ theorem execution_digest (P : Nat) (col : Nat → K) (out : Nat → KeccakState)
     (path : List (Fin (2^(P+4)))) {message : List UInt8} {digest : Digest256}
     (replay : Trace.replay message (path.map (row (P+4) col out)) = some digest)
     (wrong : digest ≠ keccak256 message) (check : List K → List E → E → VerifierProgram Unit)
-    (code : List K) (input : Digest256) (W : SignedVerifier.WireProver) (hist : List Ev) :
+    (code : List K) (input : Digest256) (W : SignedVerifier.WireProver) (hist : List Ev)
+    (opening : InputBudget P col := input_budget P col) :
     SignedVerifier.rawExpect W (fun z : Option Nat × Observations => fun _ =>
       indE (z.1 = some (P+4) ∧ openings (P+4) col z.2.2 ∧ z.2.1.2 = reported (P+4) out z.2.1.1))
       (observedExecution Substitution.phase check code input) hist ≤
       (25*((P+4 : Nat) : ℝ≥0∞)+938) / 2^128 :=
   execution_bound P (fun z => openings (P+4) col z.2 ∧ z.1.2 = reported (P+4) out z.1.1)
     check code input W hist _ (fun layout bus hh hf fresh =>
-      native_digest P col out path replay wrong layout bus input hh hf W.decoded fresh)
+      native_digest P col out path replay wrong layout bus input hh hf W.decoded fresh opening)
 
 end AnnexC.TablePoint

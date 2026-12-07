@@ -41,7 +41,13 @@ private theorem open_budget (h first count : Nat) (c : KeccakClaim) (F : List E 
   intro p hp
   exact budget_ret _ _ _ ⟨hp,rfl⟩ id
 
-private theorem input_budget (P : Nat) (col : Nat → K) (c : KeccakClaim) (hs : ClaimShape P c)
+/-- The input-opening guarantee needed after the middle-word opening. -/
+def InputBudget (P : Nat) (col : Nat → K) : Prop :=
+  ∀ (c : KeccakClaim), ClaimShape P c → ∀ outs : List ColumnClaim,
+    Budget (inputTail (P+4) c outs) (ClaimTrue (statesAt (P+4) col 12) P c)
+      (fun r => r.1 = outs) (fun r => slicesTrue (P+4) col r.2.1 r.2.2) 20
+
+theorem input_budget (P : Nat) (col : Nat → K) (c : KeccakClaim) (hs : ClaimShape P c)
     (outs : List ColumnClaim) :
     Budget (inputTail (P+4) c outs) (ClaimTrue (statesAt (P+4) col 12) P c)
       (fun r => r.1 = outs) (fun r => slicesTrue (P+4) col r.2.1 r.2.2) 20 := by
@@ -82,7 +88,8 @@ theorem coordinate_budget (δ : Nat → E) (width : Nat) :
 
 /-- Conditional budget of the pinned verifyKeccak, at the incoming instance
 point from the table phase. The middle-state and output-lane checks are joint. -/
-theorem verifier_budget (P : Nat) (col : Nat → K) (inst output : List E)
+theorem verifier_budget_with_input (P : Nat) (col : Nat → K) (opening : InputBudget P col)
+    (inst output : List E)
     (hi : inst.length = P+4) (ho : output.length = 25) :
     Budget (verifyKeccak (P+4) inst output)
       (outClaimsTrueMid (P+4) col inst output ∧ midAgree (P+4) col inst)
@@ -119,9 +126,16 @@ theorem verifier_budget (P : Nat) (col : Nat → K) (inst output : List E)
   apply (budget_require _ (fun check (both : last ∧ colTrue h col cc) =>
     And.intro (final_out P col hi committed hx.1 word x.2.2 both.2 (hx.2 ▸ check)) both.1)).bind
   intro _ _
-  exact ((input_budget P col c hc [cc]).carry (colTrue h col cc)).change
+  exact ((opening c hc [cc]).carry (colTrue h col cc)).change
     (fun ⟨hlast,hcol⟩ => ⟨hlast,hcol⟩) (fun _ _ => trivial)
     (fun r hr g => ⟨g.2, g.1 cc (hr ▸ List.mem_singleton_self _)⟩)
+
+theorem verifier_budget (P : Nat) (col : Nat → K) (inst output : List E)
+    (hi : inst.length = P+4) (ho : output.length = 25) :
+    Budget (verifyKeccak (P+4) inst output)
+      (outClaimsTrueMid (P+4) col inst output ∧ midAgree (P+4) col inst)
+      (fun _ => True) (openings (P+4) col) (24*(P+4)+938) :=
+  verifier_budget_with_input P col (input_budget P col) inst output hi ho
 
 /-- A wrong replayed Ethereum digest surviving the verifier with all returned
 openings true for one fixed candidate column and claimed output table. The
