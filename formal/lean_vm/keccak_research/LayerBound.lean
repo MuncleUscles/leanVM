@@ -140,6 +140,14 @@ private theorem tail_budget (T : States) (P : Nat) (claim : KeccakClaim) (hs : C
   exact budget_ret _ _ _ ⟨keccakInstanceWeights_length s,hr,keccakLinearTranspose_length _⟩
     (fun h => h.trans (batch_eq T P s res.2 res2.1 hL beta).symm)
 
+/-- The suffix after the pack and segment result, combining the eleven position
+rounds with the final three evaluations and batching challenge. -/
+theorem after_pack_budget (T : States) (P : Nat) (claim : KeccakClaim) (hs : ClaimShape P claim)
+    (s : E) (r : E × List E) (len : r.2.length = P+1) :
+    Budget ((sumcheck r.1 4 (List.replicate keccakLocalBits none)).bind (layerTail claim s r))
+      (r.1 = gt T P s claim.weights r.2) (ClaimShape P) (ClaimTrue T P) 35 :=
+  (position_budget T P s claim.weights r.2 r.1).bind (fun r' h => tail_budget T P claim hs s r len r' h)
+
 /-- Fixed native state table, with all normalized and plain rounds and the terminal
 batch challenge. P is the log number of 16-instance packs. -/
 theorem layer_budget (T : States) (step P : Nat) (claim : KeccakClaim) (hs : ClaimShape P claim) :

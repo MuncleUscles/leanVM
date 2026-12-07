@@ -1,5 +1,22 @@
 # Annex C verifier conformance and interactive soundness
 
+## Padded execution with the stable prover table in every paired layer
+
+Fix an admissible layout and candidate stack before the fresh challenges. At its Keccak height `h`, bound the probability that the observed verifier returns with both Keccak openings true of the candidate and some completed padded replay gives the wrong Keccak-256 digest. Define `A(d) = (2^128 − d)/2^128`. The bound is
+
+```text
+1 − A(1)^(h+1) · A(5) · [A(46) · A(2)^(h−3) · A(35)]^12 · A(20).
+```
+
+The twelve calls check both segments of the 24-round permutation. Within each call the verifier tests the degree-46 projection, draws one fresh challenge per compressed pack/segment coordinate and then checks positions and the terminal batch. The exponent `h−3` counts the pack coordinates and the segment coordinate. The coefficient 35 is the position-round allowance 33 plus the batch allowance 2. At height 16 the result is approximately `3.89676 × 10⁻³⁶`. Compared with grouping the whole layer into one degree allowance, this reduces the upper bound by about `4.17 × 10⁻⁷³`. Its contribution is a traceable proof from the prover table to the whole interactive calculation. [Padded execution](NativeRowExecution.lean#L111) · [Layer composition](NativeRowComposition.lean#L179) · [Earlier grouped bound](NativeAdaptiveSurvival.lean#L99) · [Pinned 24-round permutation and padding](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Keccak.lean#L79-L125)
+
+For an arbitrary starting history, the sender selects its first and second scalar on their respective native read events. The expectation of any continuation agrees with the chronological tape experiment, including the history delivered at return. At the final row, multiplying the normalized χ value by the squared packing weight recovers leanVM’s own `gt`. This lets the true row at each prefix in #316 supply the probability bound for each of the twelve actual calls. The sole exported theorem reaches #316 and its three cited predecessors through its proof body. [Exact transcript law](NativeRowComposition.lean#L26) · [Native endpoint](NativeRowComposition.lean#L79) · [Submitted proof and prior art](https://github.com/MuncleUscles/keccak-proving/pull/316) · [Pinned verifier reads and samples](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L100-L137) · [Pinned prover coefficients](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L137-L149)
+
+The event assumes honest openings against the fixed candidate. The verifier bound quantifies over every sender. Its explicit implementation link uses the regular stable-prover table. The Rust optimization for the first four rounds has separate conformance results in #168, #182 and #193. A commitment-opening probability, Fiat–Shamir security and a 128-bit end-to-end guarantee require additional arguments. The mathematical product estimate has prior art. The pinned paper’s conservative estimate remains consistent with this result. Endorsement of the transcription by a leanVM maintainer is pending. [Pinned paper estimate](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L143-L156) · [Full-verifier erasure](OpeningReduction.lean#L102) · [Earlier adaptive pack proof](NativePackSurvival.lean#L147) · [Skip conformance](https://github.com/MuncleUscles/keccak-proving/pull/168) · [Projection through skip](https://github.com/MuncleUscles/keccak-proving/pull/182) · [Post-skip rows](https://github.com/MuncleUscles/keccak-proving/pull/193)
+
+Reproduce from this directory with `python3 verify_native.py /path/to/leanVM --opening row-execution --receipt /tmp/row-execution.json`. [Pinned kernel results](row-execution-check.json)
+
+
 
 ## Which honest pack transcripts satisfy the credited schedule theorem?
 

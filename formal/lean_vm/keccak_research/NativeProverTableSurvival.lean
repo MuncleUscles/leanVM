@@ -74,6 +74,13 @@ private noncomputable def draw : Nat → (List E → ℚ) → ℚ
   | 0, f => f []
   | n+1, f => (∑ x : E, draw n (fun xs => f (x::xs))) / Fintype.card E
 
+/-- The uniform rational tape average defining the submitted wire experiment. -/
+noncomputable abbrev tapeAverage := draw
+
+theorem tapeAverage_zero (f : List E → ℚ) : tapeAverage 0 f = f [] := rfl
+theorem tapeAverage_succ (n : Nat) (f : List E → ℚ) : tapeAverage (n+1) f =
+    (∑ x : E, tapeAverage n (fun xs => f (x::xs))) / Fintype.card E := rfl
+
 private theorem congr_draw (n : Nat) (f g : List E → ℚ)
     (eq : ∀ xs, xs.length = n → f xs = g xs) : draw n f = draw n g := by
   induction n generalizing f g with
