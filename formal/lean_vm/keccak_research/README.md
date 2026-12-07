@@ -8,7 +8,7 @@ The verifier samples an opening point before reading the prover’s scalar reply
 
 The native proof identifies the transcribed little-endian table polynomial with the deployed `stackAt` and uses the exact selected portable theorem. The signed-entry result also uses the existing 24-round, packing, padding, ring-switch and WHIR opening proofs. [Pinned stack and table](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean#L63-L97) · [Verifier entry](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L110)
 
-Run `python3 verify_native.py /path/to/leanVM --opening adaptive-occupancy --receipt /tmp/occupancy.json` from this directory. The portable submission has a separate six-kernel receipt from the isolated Policy v7 checker. [Portable check](occupancy-portable-check.json)
+Run `python3 verify_native.py /path/to/leanVM --opening adaptive-occupancy --receipt /tmp/occupancy.json` from this directory. The portable submission has a separate six-kernel receipt from the isolated Policy v7 checker. The signed theorem passed all six independent kernels, and a clean 679-module rebuild produced the same 472,929,957-byte export. [Portable check](occupancy-portable-check.json) · [Signed-verifier check](occupancy-native-check.json) · [Research PR](https://github.com/MuncleUscles/keccak-proving/pull/331)
 
 
 ## The stable prover table through the committed opening
