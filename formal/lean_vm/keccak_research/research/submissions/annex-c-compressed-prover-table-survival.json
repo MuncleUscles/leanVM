@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive soundness of compressed Annex C rounds against the honest prover row table",
+  "claim": "Starting from any wrong evaluation of the credited Keccak prover row table, an adaptive sender reaches its correct normalized 1600-position chi sum after t compressed verifier rounds with probability at most 1-(1-2/2^128)^t. The two coefficients precede the fresh challenge. The old coordinate can be zero.",
+  "novelty": "The selected theorem connects the stable prover’s fold_rows, its actual Sumcheck::round polynomial and the normalized terminal row to the two scalars that the pinned verifier reads. The induction keeps the actual folded table at every prefix. No degree or prover-correctness premise is supplied by the caller. The product estimate and normalized endpoint already appear in our native companion. The contribution here is the proof-carrying connection to the separately credited Rust prover transcription.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Bus.lean#L35-L60",
+      "relationship": "Defines the two transmitted coefficients, reconstruction with the incoming equality weight, and subsequent independent evaluation challenge."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L90-L123",
+      "relationship": "Computes the sixteen weights from the real mask table and runs the count-three sumcheck on the incoming point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Provides the credited root count used on each transmitted quadratic and the concrete honest polynomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/94",
+      "relationship": "Prior weighted sumcheck survival product and its tightness in the generic model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Supplies the stable prover’s actual post-skip polynomial and terminal row. GitHub reports identical table.rs (2b11d4066d2e) and layer.rs (4d6606c37ab1) blobs at its daa95928 and at the required d3228718 pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Supplies the rescaling identity and nonvanishing of the verifier packing weight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/306",
+      "relationship": "Prior coefficient witness for raw and normalized partial folds. Studio rejected the standalone witness on merit. The current proof uses the earlier credited prover-table theorem directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/leanVM/blob/a878e1e1c2b6fb1bf834814b831a40a86b5accad/formal/lean_vm/keccak_research/NativePackSurvival.lean#L147",
+      "relationship": "Prior native proof of the same numerical product for the pinned wire verifier, using the multilinear state model. The selected theorem here keeps the stable prover’s row table."
+    }
+  ],
+  "research_direction": "I-D. Bind the soundness of the equality-weighted pack rounds to the credited prover table and the pinned two-scalar verifier.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Bus.lean#L35-L60",
+        "relationship": "Defines the two transmitted coefficients, reconstruction with the incoming equality weight, and subsequent independent evaluation challenge.",
+        "title": "Compressed verifier",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned public verifier source or earlier public proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "relationship": "Supplies the stable prover’s actual post-skip polynomial and terminal row. GitHub reports identical table.rs (2b11d4066d2e) and layer.rs (4d6606c37ab1) blobs at its daa95928 and at the required d3228718 pin.",
+        "title": "Honest stable prover rows",
+        "authors": [
+          "Authors of Keccak PR 166"
+        ],
+        "priority_evidence": "Pinned public verifier source or earlier public proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+        "relationship": "Supplies the rescaling identity and nonvanishing of the verifier packing weight.",
+        "title": "Verifier packing weight",
+        "authors": [
+          "Authors of Keccak PR 271"
+        ],
+        "priority_evidence": "Pinned public verifier source or earlier public proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/leanVM/blob/a878e1e1c2b6fb1bf834814b831a40a86b5accad/formal/lean_vm/keccak_research/NativePackSurvival.lean#L147",
+        "relationship": "Prior native proof of the same numerical product for the pinned wire verifier, using the multilinear state model. The selected theorem here keeps the stable prover’s row table.",
+        "title": "Earlier normalized native proof",
+        "authors": [
+          "Edgars Nemše and Codex"
+        ],
+        "priority_evidence": "Pinned public verifier source or earlier public proof."
+      }
+    ],
+    "discovery_basis": "Compared the credited stable prover transcription, the source of the verifier, the existing adaptive layer proofs and the native normalized product proof. The credited prover polynomial exists at every table and challenge, so its root count can be maintained as the actual table folds. Other related track results are #96 on normalized pack rounds, #144 on the actual wire count, #146 and #155 on adaptive layer error, #159 and #164 on composing layers, and #237 on the ten plain opening rounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-compressed-prover-table-survival.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-compressed-prover-table-survival.json --lean with the pinned Keccak client. The selected theorem is AnnexC.PackRows.survival."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Counts where the transmitted quadratic can agree with the honest polynomial.",
+      "importance": "Gives the conditional two-point root bound."
+    },
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Constructs a quadratic from the actual honest coefficients, identifies its two endpoints and propagates the claim through Kt.fold.",
+      "importance": "Ties the adversarial sender to the stable prover’s true round and terminal row."
+    },
+    {
+      "id": "pr-271-ac672c0d1ce2-8a337febe9c3",
+      "use": "Applies the selected nonzero packing weight theorem and its single-term scaling identity under the 1600-term sum.",
+      "importance": "Identifies the normalized terminal test for the actual verifier masks for every challenge."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše selected I-D. Codex constructed the compressed-packet proof using the credited prover, normalization and root-count results. The cited earlier native proof gives the same product estimate in the verifier’s multilinear representation."
+  },
+  "limitations": "Interactive probability over independent uniform draws in GF(2^128), conditioned on an incorrect entry claim and a fixed table. The stable prover transcription covers the regular rounds after its skip optimization. The selected theorem excludes that optimization, the preceding pack challenge, the remainder of each layer, final commitment openings and Fiat–Shamir. It gives no new numerical full-protocol bound. Maintainer sign-off remains outstanding."
+}

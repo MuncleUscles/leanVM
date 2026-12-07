@@ -1,0 +1,56 @@
+{
+  "audited_declarations": [
+    "AnnexC.NativeProverTableSurvival.verifier_pack_rounds",
+    "AnnexC.NativeSumcheck.native_return",
+    "B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight.deployed",
+    "B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result",
+    "B_beabb5b2edb4ea7ecb8855b07427d8493189b9d766d6eff582dd5d772b2c2285.AnnexC.PackRows.survival",
+    "B_e3933f4c52bb99897314b41c8f98eb9fee3eb1ab3b0050ed48dedefd00960a55.Kt.tail_rounds",
+    "LeanVM.Protocol.KeccakGkr.Gpoly",
+    "LeanVM.Protocol.KeccakGkr.Shat",
+    "LeanVM.Protocol.Verifier.sumcheck"
+  ],
+  "native_wrapper_sha256": "8fb71d7eb4400a034801debf80bd1809fd5626a6dabb447db3dc71c12d8f0f3f",
+  "adaptive_source_sha256": "585e03206017b4872729004d9b10a23465dd015182e758880f12e50dd5f4b778",
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "theorem": "AnnexC.NativeProverTableSurvival.verifier_pack_rounds",
+  "bundle_hash": "beabb5b2edb4ea7ecb8855b07427d8493189b9d766d6eff582dd5d772b2c2285",
+  "table_rs_blob": "2b11d4066d2e0652d5862a336d83fbaeeba325a5",
+  "layer_rs_blob": "4d6606c37ab1b8d723083768c8541dc64583cbe6",
+  "export_sha256": "5d053a9326c07150fe4a2032d8a43137c32c8ad7c1e114468b3f0e814ed38a5b",
+  "export_bytes": 130379679,
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "result": "pass"
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "result": "pass"
+    },
+    {
+      "kernel": "lean4lean",
+      "sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "result": "pass"
+    },
+    {
+      "kernel": "nanoda_bin",
+      "sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "result": "pass"
+    },
+    {
+      "kernel": "con-leche",
+      "sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "result": "pass"
+    },
+    {
+      "kernel": "con-ron",
+      "sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "result": "pass"
+    }
+  ]
+}
