@@ -114,7 +114,7 @@ WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb
 COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
-PACK_SEPARATION_BUNDLE = "32fb740a94b36afc489e8f245f3ef3b6e82ac26605484a4b6e4ff71ee6210f00"
+PACK_SEPARATION_BUNDLE = "a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
 ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
@@ -185,10 +185,12 @@ OPENING_SCOPES = {
          "AnnexC.SignedRounds.badPath"}),
     "pack-separation": (
         "NativePackChallengeBinding", ["AnnexC.NativePackChallengeBinding.native"],
-        {"AnnexC.NativePackChallengeBinding.binding", "AnnexC.NativePackingWeight.transcription",
+        {"AnnexC.NativePackChallengeBinding.binding", "AnnexC.NativePackChallengeBinding.normalized_binding",
+         "AnnexC.NativePackingWeight.transcription",
          "LeanVM.Protocol.Verifier.keccakInstanceWeights",
          f"B_{PACK_SEPARATION_BUNDLE}.AnnexC.PackChallenge.verifier_pack_separation",
-         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.code_eq"}),
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.code_eq",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed"}),
     "packing-weight": (
         "PackingWeightWires",
         ["AnnexC.NativePackingWeight.verifier_eq", "AnnexC.NativePackingWeight.padded_path_bound",

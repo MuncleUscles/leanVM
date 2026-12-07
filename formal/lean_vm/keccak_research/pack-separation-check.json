@@ -3,8 +3,8 @@
   "source_image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
   "runtime_image": "sha256:91e4d1b2290ebfc1bf07f291a15384a9b1a28b068277d12dce2ecfb5386f9f13",
   "runtime_manifest_sha256": "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d34d",
-  "export_sha256": "a1ae8451528cfdb24fd11fc3bdd055640dc5f83b5a3ce58adc27022953c68be2",
-  "export_bytes": 106657803,
+  "export_sha256": "2cc0048558749d992c4f74888661165792fcc4d77cd3a91b2ae0e619fbaef31b",
+  "export_bytes": 124218624,
   "permitted_axioms": [
     "propext",
     "Classical.choice",
@@ -18,15 +18,17 @@
     "con-leche",
     "con-ron"
   ],
-  "companion_commit": "e5a495d6934dea5a5eaced159288b3b048f2f184",
-  "scored_bundle_sha256": "32fb740a94b36afc489e8f245f3ef3b6e82ac26605484a4b6e4ff71ee6210f00",
+  "companion_commit": "d8731cf75ee5d162ccfee085db902ef63b313347",
+  "scored_bundle_sha256": "a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68",
   "native_module": "NativePackChallengeBinding",
   "audited_declarations": [
     "AnnexC.NativePackChallengeBinding.binding",
     "AnnexC.NativePackChallengeBinding.native",
+    "AnnexC.NativePackChallengeBinding.normalized_binding",
     "AnnexC.NativePackingWeight.transcription",
     "B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight.code_eq",
-    "B_32fb740a94b36afc489e8f245f3ef3b6e82ac26605484a4b6e4ff71ee6210f00.AnnexC.PackChallenge.verifier_pack_separation",
+    "B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight.deployed",
+    "B_a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68.AnnexC.PackChallenge.verifier_pack_separation",
     "LeanVM.Protocol.Verifier.keccakInstanceWeights"
   ]
 }
