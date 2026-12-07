@@ -115,6 +115,7 @@ COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness", "reachable-b
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 PACK_ROWS_BUNDLE = "beabb5b2edb4ea7ecb8855b07427d8493189b9d766d6eff582dd5d772b2c2285"
+CREDITED_SCHEDULE_BUNDLE = "53e15cf089540f8185c55e2de656ab08973b0641459bd2f5874e54a10322c1c8"
 PROVER_TABLE_BUNDLE = "e3933f4c52bb99897314b41c8f98eb9fee3eb1ab3b0050ed48dedefd00960a55"
 PACK_SURVIVAL_BUNDLE = "817ee1f67ddfe5d23de71352ea2e96846337c35306ae9d136f15ce526bc096b7"
 PACK_QUADRATICS_BUNDLE = "901c4aaf256b7da92eb24c30c5ee973f8c9f6a39e80a69e7b759d75c2af94aec"
@@ -218,6 +219,15 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
          "LeanVM.Protocol.Verifier.verifyKeccak", "AnnexC.NativePackingWeight.padded_path_bound",
          "AnnexC.SignedRounds.badPath"}),
+    "honest-schedule": (
+        "NativeHonestSchedule",
+        ["AnnexC.HonestSchedule.finite_tape_iff", "AnnexC.HonestSchedule.schedule_bound",
+         "AnnexC.HonestSchedule.universal_tape", "AnnexC.NativeHonestSchedule.honest_native_pack",
+         "AnnexC.NativeHonestSchedule.six_coordinates", "AnnexC.NativeHonestSchedule.honest_fraction"],
+        {f"B_{CREDITED_SCHEDULE_BUNDLE}.Contribution.result", f"B_{PROVER_TABLE_BUNDLE}.Kt.tail_rounds",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
+         "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
+         "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
     "prover-table-survival": (
         "NativeProverTableSurvival", ["AnnexC.NativeProverTableSurvival.verifier_pack_rounds"],
         {"LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Gpoly",
@@ -563,7 +573,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "keccak-height", "layer-survival", "guest-packing-weight"}:
+    elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         prepare_packing_weight(base, extra)
         if opening in {"pack-quadratics", "pack-survival"}:
@@ -576,7 +586,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 f"import SubmittedPackingWeight\n{imports}namespace B_{PACK_QUADRATICS_BUNDLE}\n"
                 f"{bundle['source']}\nend B_{PACK_QUADRATICS_BUNDLE}\n")
             shutil.copy(base / "NativePackQuadratics.lean", extra)
-        if opening == "prover-table-survival":
+        if opening in {"prover-table-survival", "honest-schedule"}:
             prepare_round_dependency(base, extra)
             row_imports = "import CreditedTail\nimport CreditedRound\nimport SubmittedPackingWeight\n"
             for path, digest, module, header in [
@@ -593,6 +603,17 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 (extra / f"{module}.lean").write_text(
                     f"{header}{imports}{gap}namespace B_{digest}\n{bundle['source']}\nend B_{digest}\n")
             shutil.copy(base / "NativeProverTableSurvival.lean", extra)
+        if opening == "honest-schedule":
+            raw = (base / "prior-art/id-sumcheck-soundness.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != CREDITED_SCHEDULE_BUNDLE:
+                raise ValueError("Credited PR 159 schedule artifact digest changed")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            name = f"B_{CREDITED_SCHEDULE_BUNDLE}"
+            (extra / "Credited159.lean").write_text(
+                f"{imports}namespace {name}\n{bundle['source']}\nend {name}\n")
+            for module in ("HonestSchedule", "NativeHonestSchedule"):
+                shutil.copy(base / f"{module}.lean", extra)
         if opening == "pack-survival":
             prepare_round_dependency(base, extra)
             raw = (base / "research/artifacts/annex-c-normalized-pack-survival.json").read_bytes()
@@ -866,6 +887,9 @@ def build_inside(generate_guest=False):
         if name in {"PortableVerifier", "SubmittedOpening", "CreditedPadding", "CreditedTail"}:
             # Preserve the original bundle bytes, including redundant simp arguments.
             opts.append("-Dlinter.unusedSimpArgs=false")
+        if name == "Credited159":
+            # The digest-pinned 800-point predecessor uses older tactic spellings.
+            opts.append("-DwarningAsError=false")
         if name == "CreditedSlices":
             # The signed #174 source uses the older name for ite_eq_left.
             opts.append("-Dlinter.deprecated=false")
@@ -926,7 +950,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -939,6 +963,11 @@ def main():
         for path in ("crates/verifier/src/keccak.rs", "crates/verifier/src/transcript.rs",
                      "formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Keccak.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/SkelDecode.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening == "honest-schedule":
+        for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Keccak.lean",
+                     "formal/Statement/Verifier/Layout.lean", "formal/lean_vm/LeanVM/Protocol/Keccak/LayerSum.lean",
+                     "crates/stable_prover/keccak_gkr/src/table.rs", "crates/stable_prover/keccak_gkr/src/layer.rs"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening in {"query-soundness", "query-budget"}:
         for path in ("formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Bus.lean",

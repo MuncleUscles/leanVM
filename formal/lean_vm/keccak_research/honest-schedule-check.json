@@ -1,0 +1,75 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "b7c5d426307a072f873a7af3509e082eeaa8a28e",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "Credited159": "94b53cbe1de1294db30f6848dfdca35e582523a1b906e240808917a779e1aa8f",
+    "HonestSchedule": "5082ebe118ebdab6174e9511c58f55bb5075b5df3c0782d5d135e044f0d7349f",
+    "NativeHonestSchedule": "48dac134afd742814aaf915053723c2f5954f5c4ca0a27eb2ed80e14efd831d8"
+  },
+  "audited_declarations": [
+    "AnnexC.HonestSchedule.finite_tape_iff",
+    "AnnexC.HonestSchedule.schedule_bound",
+    "AnnexC.HonestSchedule.universal_tape",
+    "AnnexC.NativeHonestSchedule.honest_fraction",
+    "AnnexC.NativeHonestSchedule.honest_native_pack",
+    "AnnexC.NativeHonestSchedule.six_coordinates",
+    "B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight.deployed",
+    "B_53e15cf089540f8185c55e2de656ab08973b0641459bd2f5874e54a10322c1c8.Contribution.result",
+    "B_e3933f4c52bb99897314b41c8f98eb9fee3eb1ab3b0050ed48dedefd00960a55.Kt.tail_rounds",
+    "LeanVM.Protocol.KeccakGkr.Gpoly",
+    "LeanVM.Protocol.KeccakGkr.Shat0",
+    "LeanVM.Protocol.Verifier.keccakLinearTranspose",
+    "LeanVM.Protocol.Verifier.sumcheck",
+    "LeanVM.Protocol.Verifier.sumcheckRoundPoly"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 136898617,
+  "export_sha256": "320c444f1a04907939efe1a7e184071ca12da047d3a7b68bf8f4af319aeceb4c",
+  "targets": [
+    "AnnexC.HonestSchedule.finite_tape_iff",
+    "AnnexC.HonestSchedule.schedule_bound",
+    "AnnexC.HonestSchedule.universal_tape",
+    "AnnexC.NativeHonestSchedule.honest_native_pack",
+    "AnnexC.NativeHonestSchedule.six_coordinates",
+    "AnnexC.NativeHonestSchedule.honest_fraction"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 17.7
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 21.2
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 21.9
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 10.1
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 10.7
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 7.8
+    }
+  ]
+}
