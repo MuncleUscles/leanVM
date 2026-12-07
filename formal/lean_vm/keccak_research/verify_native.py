@@ -128,6 +128,12 @@ TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
 OPENING_SCOPES = {
+    "duplex-count": (
+        "NativeDuplexCount", ["AnnexC.NativeDuplexCount.successful", "AnnexC.NativeDuplexCount.height_sixteen"],
+        {"LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Compile.run", "LeanVM.Protocol.Compile.absorb",
+         "LeanVM.Protocol.Compile.squeeze", "LeanVM.Protocol.Compile.absorbNonce",
+         "LeanVM.Protocol.EndToEnd.Sound.skel_verifyKeccak", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
+         "AnnexC.NativeDuplexCount.counted_history", "AnnexC.NativeDuplexCount.skeleton_count"}),
     "printed-statement": (
         "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
         {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
@@ -511,7 +517,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+    if guest or opening in {"duplex-count", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -612,6 +618,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening == "layer-survival":
             shutil.copy(base / "NativeLayerSurvival.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
+    elif opening == "duplex-count":
+        for name in ("DuplexPrimitives.lean", "DuplexRuns.lean", "NativeDuplexCount.lean"):
+            shutil.copy(Path(__file__).with_name(name), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeDuplexCount\n")
     elif opening == "ring-fibers":
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-ring-fiber-count.json").read_bytes()
@@ -897,7 +907,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch"}:
+    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch", "duplex-count"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -906,6 +916,11 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "duplex-count":
+        for path in ("crates/verifier/src/keccak.rs", "crates/verifier/src/transcript.rs",
+                     "formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Keccak.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/SkelDecode.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "reachable-batch":
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
