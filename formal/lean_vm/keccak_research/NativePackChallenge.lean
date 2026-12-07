@@ -18,24 +18,32 @@ private theorem small_divisor (d : Nat) (small : d ≤ 23) (divides : d ∣ 128)
   have check : ∀ i : Fin 24, i.val ∣ 128 → i.val ∣ 16 := by decide
   exact check ⟨d, by omega⟩ divides
 
+/-- Use a symbolic extension degree when converting from a minimal-polynomial
+divisibility statement to a Frobenius period. -/
+private theorem period {F : Type} [Field F] [Algebra Bit F] (s : F)
+    (integral : IsIntegral Bit s) (n : Nat) :
+    (minpoly Bit s).natDegree ∣ n ↔ s^(2^n) = s := by
+  have irr := minpoly.irreducible integral
+  rw [irr.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X, minpoly.dvd_iff]
+  simp only [map_sub, map_pow, aeval_X, sub_eq_zero]
+  rw [Nat.card_eq_fintype_card, ZMod.card]
+
+private theorem root_period {F : Type} [Field F] [Fintype F] [Algebra Bit F]
+    (s : F) (p : Polynomial Bit) (pn : p ≠ 0) (root : aeval s p = 0)
+    (n k : Nat) (card : Fintype.card F = 2^n)
+    (shorten : ∀ d ≤ p.natDegree, d ∣ n → d ∣ k) : s^(2^k) = s := by
+  have integral : IsIntegral Bit s := isAlgebraic_iff_isIntegral.mp ⟨p, pn, root⟩
+  have deg : (minpoly Bit s).natDegree ≤ p.natDegree := natDegree_le_of_dvd (minpoly.dvd Bit s root) pn
+  have fixed : s^(2^n) = s := card ▸ FiniteField.pow_card s
+  exact (period s integral k).mp (shorten _ deg ((period s integral n).mpr fixed))
+
 /-- All binary polynomials of degree at most 23 are separated at once outside
 the fixed points of the sixteenth Frobenius in the native 128-bit field. -/
 theorem subfield_of_root {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     (card : Fintype.card F = 2^128) (s : F) (p : Polynomial Bit)
     (pn : p ≠ 0) (deg : p.natDegree ≤ 23) (root : aeval s p = 0) :
-    s^(2^16 : Nat) = s := by
-  let m := minpoly Bit s
-  have integ : IsIntegral Bit s := isAlgebraic_iff_isIntegral.mp ⟨p, pn, root⟩
-  have irr : Irreducible m := minpoly.irreducible integ
-  have md : m.natDegree ≤ 23 := (natDegree_le_of_dvd (minpoly.dvd Bit s root) pn).trans deg
-  have big : m ∣ X^(Nat.card Bit ^ 128) - X := by
-    apply minpoly.dvd Bit s
-    simp [Nat.card_eq_fintype_card, ZMod.card, ← card, FiniteField.pow_card]
-  have small := small_divisor m.natDegree md (irr.natDegree_dvd_of_dvd_X_pow_card_pow_sub_X big)
-  have dn := irr.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X.mp small
-  have van : aeval s (X^(Nat.card Bit ^ 16) - X : Polynomial Bit) = 0 :=
-    (minpoly.dvd_iff.mp dn)
-  simpa [Nat.card_eq_fintype_card, ZMod.card, sub_eq_zero] using van
+    s^(2^16 : Nat) = s :=
+  root_period s p pn root 128 16 card (fun d hd => small_divisor d (hd.trans deg))
 
 def encoder : Matrix (Fin 24) (Fin 16) Bit :=
   fun j i => if (masks.getD i.val 0).testBit j.val then 1 else 0
