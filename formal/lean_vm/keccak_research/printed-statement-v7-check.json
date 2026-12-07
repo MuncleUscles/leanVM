@@ -1,0 +1,43 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "companion_sources": "a9309ba641cf8cff667c5452f8f61be7fbf2e3ad",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 237117964,
+  "export_sha256": "b6a3c14ed2fdd850d7b9e0b36a09631d91359fbf58f2766d385fc6c7c2f946fe",
+  "targets": [
+    "AnnexC.PrintedStatement.soundness",
+    "AnnexC.PrintedStatement.erasure"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 52.4
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 61.2
+    },
+    {
+      "kernel": "lean4lean",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 87.1
+    },
+    {
+      "kernel": "nanoda_bin",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 32.3
+    },
+    {
+      "kernel": "con-leche",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 29.1
+    },
+    {
+      "kernel": "con-ron",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 20.9
+    }
+  ]
+}

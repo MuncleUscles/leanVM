@@ -114,6 +114,7 @@ WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb
 COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
+PACK_SURVIVAL_BUNDLE = "817ee1f67ddfe5d23de71352ea2e96846337c35306ae9d136f15ce526bc096b7"
 PACK_QUADRATICS_BUNDLE = "901c4aaf256b7da92eb24c30c5ee973f8c9f6a39e80a69e7b759d75c2af94aec"
 WEIGHTED_PACK_BUNDLE = "81c97b54e74721ab0ca8b4f12eba490bce15c9f34dd1ae1f294bccf923553b3b"
 PACK_SEPARATION_BUNDLE = "a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68"
@@ -185,6 +186,14 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
          "LeanVM.Protocol.Verifier.verifyKeccak", "AnnexC.NativePackingWeight.padded_path_bound",
          "AnnexC.SignedRounds.badPath"}),
+    "pack-survival": (
+        "NativePackSurvival", ["AnnexC.NativePackSurvival.verifier_pack_rounds"],
+        {"LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Gpoly",
+         "LeanVM.Protocol.KeccakGkr.Shat", "AnnexC.NativeSumcheck.native_return",
+         "AnnexC.NativePackQuadratics.normalizedAt",
+         f"B_{PACK_SURVIVAL_BUNDLE}.AnnexC.WeightedPackSurvival.pack_rounds",
+         f"B_{PACK_QUADRATICS_BUNDLE}.AnnexC.WeightedPack.partial_quadratic",
+         f"B_{ROUND_BUNDLE}.Contribution.result"}),
     "pack-quadratics": (
         "NativePackQuadratics", ["AnnexC.NativePackQuadratics.native"],
         {"LeanVM.Protocol.KeccakGkr.FP", "LeanVM.Protocol.KeccakGkr.FP_eqFamily",
@@ -515,10 +524,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "pack-quadratics", "keccak-height", "layer-survival", "guest-packing-weight"}:
+    elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         prepare_packing_weight(base, extra)
-        if opening == "pack-quadratics":
+        if opening in {"pack-quadratics", "pack-survival"}:
             raw = (base / "research/artifacts/annex-c-normalized-pack-quadratics.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != PACK_QUADRATICS_BUNDLE:
                 raise ValueError("Unexpected partial pack quadratic artifact digest")
@@ -528,6 +537,17 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 f"import SubmittedPackingWeight\n{imports}namespace B_{PACK_QUADRATICS_BUNDLE}\n"
                 f"{bundle['source']}\nend B_{PACK_QUADRATICS_BUNDLE}\n")
             shutil.copy(base / "NativePackQuadratics.lean", extra)
+        if opening == "pack-survival":
+            prepare_round_dependency(base, extra)
+            raw = (base / "research/artifacts/annex-c-normalized-pack-survival.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != PACK_SURVIVAL_BUNDLE:
+                raise ValueError("Unexpected multiplicative pack soundness artifact digest")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / "SubmittedPackSurvival.lean").write_text(
+                f"import CreditedRound\nimport SubmittedPackQuadratics\n{imports}namespace B_{PACK_SURVIVAL_BUNDLE}\n"
+                f"{bundle['source']}\nend B_{PACK_SURVIVAL_BUNDLE}\n")
+            shutil.copy(base / "NativePackSurvival.lean", extra)
         if opening == "weighted-pack-rounds":
             prepare_round_dependency(base, extra)
             raw = (base / "research/artifacts/annex-c-weighted-pack-sumcheck.json").read_bytes()
@@ -841,7 +861,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"weighted-pack-rounds", "pack-quadratics"}:
+    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "printed-statement", "committed-soundness"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")

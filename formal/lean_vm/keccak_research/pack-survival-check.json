@@ -1,0 +1,55 @@
+{
+  "audited_declarations": [
+    "AnnexC.NativePackQuadratics.normalizedAt",
+    "AnnexC.NativePackSurvival.verifier_pack_rounds",
+    "AnnexC.NativeSumcheck.native_return",
+    "B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result",
+    "B_817ee1f67ddfe5d23de71352ea2e96846337c35306ae9d136f15ce526bc096b7.AnnexC.WeightedPackSurvival.pack_rounds",
+    "B_901c4aaf256b7da92eb24c30c5ee973f8c9f6a39e80a69e7b759d75c2af94aec.AnnexC.WeightedPack.partial_quadratic",
+    "LeanVM.Protocol.KeccakGkr.Gpoly",
+    "LeanVM.Protocol.KeccakGkr.Shat",
+    "LeanVM.Protocol.Verifier.sumcheck"
+  ],
+  "native_wrapper_sha256": "10b83255ef84f1c0df5985c47ee69290cafbbb5b50d424a0701c2a9e52fe3f97",
+  "adaptive_source_sha256": "a8e11655927fc17559aa4f1a0b29039d3eba9c8405f54b53636fabae5f8745fb",
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "theorem": "AnnexC.NativePackSurvival.verifier_pack_rounds",
+  "bundle_hash": "817ee1f67ddfe5d23de71352ea2e96846337c35306ae9d136f15ce526bc096b7",
+  "quadratic_dependency_sha256": "901c4aaf256b7da92eb24c30c5ee973f8c9f6a39e80a69e7b759d75c2af94aec",
+  "export_sha256": "aa180395bdb45c307899f5107059711e5116b46e7a59ceed9a458ebafbfe1af0",
+  "export_bytes": 130086593,
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "result": "pass"
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "result": "pass"
+    },
+    {
+      "kernel": "lean4lean",
+      "sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "result": "pass"
+    },
+    {
+      "kernel": "nanoda_bin",
+      "sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "result": "pass"
+    },
+    {
+      "kernel": "con-leche",
+      "sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "result": "pass"
+    },
+    {
+      "kernel": "con-ron",
+      "sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "result": "pass"
+    }
+  ]
+}
