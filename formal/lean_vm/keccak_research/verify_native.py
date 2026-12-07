@@ -111,7 +111,8 @@ PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff532
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
-EXTRACTED_SCOPES = {"whir-group-certificate", "extracted-commitments"}
+COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
+EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
@@ -119,8 +120,24 @@ ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
-ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival"}
+ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "printed-statement"}
 OPENING_SCOPES = {
+    "printed-statement": (
+        "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
+        {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
+         "AnnexC.KeccakHeight.height_range", "AnnexC.PublicStatement.holds",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "committed-soundness": (
+        "NativeCommittedSoundness",
+        ["AnnexC.CommittedSoundness." + name for name in
+         ("list_limit", "attained_list", "separation", "batching", "signed_all")]
+        + ["AnnexC.RootSoundness.erase_observed"],
+        {"AnnexC.RootSoundness.from_root_of_stages", "AnnexC.CommitmentSelection.after_commit_of_stages",
+         "AnnexC.StackSurvival.stages", "AnnexC.DerivedDigest.invalid_of_wrong_replay",
+         "AnnexC.WhirCharge.weighted_budget",
+         "AnnexC.WhirSchedule.certified_with_batch", "AnnexC.ExtractedCommitments.valid",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.verifyStackedOpening", "LeanVM.Protocol.Whir.Params.listMax₀"}),
     "stack-survival": (
         "NativeStackSurvival",
         ["AnnexC.StackSurvival.stages", "AnnexC.StackSurvival.admitted_cap", "AnnexC.StackSurvival.committed_cap",
@@ -514,7 +531,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             prepare_packing_weight(base, extra)
             for module in ("NativeKeccakHeight", "NativeLayerSurvival", "NativeAdaptiveSurvival"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening == "stack-survival":
+        if opening == "printed-statement":
+            shutil.copy(base / "NativeAnnexCStatement.lean", extra)
+        if opening in {"stack-survival", "committed-soundness"}:
             shutil.copy(base / "NativeStackSurvival.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
             opening_core = "derived"
@@ -622,8 +641,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             (extra / "SubmittedWhirGroup.lean").write_text(
                 f"{imports}namespace B_{WHIR_GROUP_BUNDLE}\n{bundle['source']}\nend B_{WHIR_GROUP_BUNDLE}\n")
             shutil.copy(base / "NativeWhirGroupCertificate.lean", extra)
-        if opening == "extracted-commitments":
+        if opening in COMMITTED_SCOPES:
             shutil.copy(base / "ExtractedCommitments.lean", extra)
+        if opening == "committed-soundness":
+            shutil.copy(base / "NativeCommittedSoundness.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -764,7 +785,7 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
-    if args.opening == "extracted-commitments":
+    if args.opening in COMMITTED_SCOPES:
         for path in ("formal/lean_vm/LeanVM/Protocol/Compile/Rom/History.lean",
                      "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Extract.lean",
                      "formal/lean_vm/LeanVM/Protocol/RunWithHash.lean"):
@@ -858,7 +879,7 @@ def main():
         with proof.open("rb") as stream:
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
-        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", "extracted-commitments", *TRANSCRIPT_SCOPES},
+        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES},
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,

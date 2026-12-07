@@ -155,6 +155,34 @@ theorem ghost_charge (μ rate : Nat) (cs : List Verifier.StackClaim) :
 
 noncomputable def openingError : ℝ≥0∞ := 65536 / (2 : ℝ≥0∞)^128 + 953764 * (2 : ℝ≥0∞)⁻¹^125
 
+theorem certified_with_batch (batch : ℝ≥0∞)
+    (bound : ∀ {μ rate n}, Whir.Admissible μ rate → n ≤ maxStackedClaims →
+      eBatch n (Whir.Params.listMax₀ μ rate) ≤ batch)
+    (layout : Layout) (rate : Nat) (adm : Whir.Admissible layout.stackLog rate)
+    (prior : List ColumnClaim) (z : List E) (y : E) (r : VerifierBound.Result) (v : E × (List E → E))
+    {events : List Ev} (returned : (ringSwitch r.2.1 r.2.2).after events = some (.ret v))
+    (S : Strategy) (h : List Ev) (root : ShapeOK₀ layout.stackLog rate (commits h))
+    (form : WhirProbability.shaped (verifyStackedOpeningG layout.stackLog rate
+      (WhirOpening.claims layout prior (oodClaim z y) r v)) S h) :
+    let μ := layout.stackLog
+    let cs := WhirOpening.claims layout prior (oodClaim z y) r v
+    expect S (verifyStackedOpening μ rate cs) h (fun _ hist => indE
+      (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits hist) 0), allHold q cs)) ≤ batch + 953764 * (2 : ℝ≥0∞)⁻¹^125 := by
+  dsimp only
+  let cs := WhirOpening.claims layout prior (oodClaim z y) r v
+  by_cases ok : cs.length ≤ maxStackedClaims
+  · rw [←verifyStackedOpeningG_unit,expect_bind]
+    have prob := weighted_budget _ (WhirOpening.closing_spec layout rate adm prior z y r v returned)
+      S h form ((2 : ℝ≥0∞)⁻¹^125) (fun l reach ne move at_ =>
+        WhirOpening.group_budget _ _ _ _ _ _ _ _ returned h l reach ne move at_)
+      953764 (ghost_charge _ _ _) root
+    exact prob.trans (add_le_add (bound adm ok) le_rfl)
+  · have no : ¬ StackedOk cs := ok
+    rw [←verifyStackedOpeningG_unit]
+    simp only [verifyStackedOpeningG]
+    change expect S (((VerifierProgram.require (StackedOk cs)).bind _).bind _) h _ ≤ batch + 953764 * (2 : ℝ≥0∞)⁻¹^125
+    simp [VerifierProgram.require,no,VerifierProgram.bind,expect,evaluate]
+
 theorem certified_opening (layout : Layout) (rate : Nat) (adm : Whir.Admissible layout.stackLog rate)
     (prior : List ColumnClaim) (z : List E) (y : E) (r : VerifierBound.Result) (v : E × (List E → E))
     {events : List Ev} (returned : (ringSwitch r.2.1 r.2.2).after events = some (.ret v))
@@ -164,20 +192,8 @@ theorem certified_opening (layout : Layout) (rate : Nat) (adm : Whir.Admissible 
     let μ := layout.stackLog
     let cs := WhirOpening.claims layout prior (oodClaim z y) r v
     expect S (verifyStackedOpening μ rate cs) h (fun _ hist => indE
-      (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits hist) 0), allHold q cs)) ≤ openingError := by
-  dsimp only
-  let cs := WhirOpening.claims layout prior (oodClaim z y) r v
-  by_cases ok : cs.length ≤ maxStackedClaims
-  · rw [←verifyStackedOpeningG_unit,expect_bind]
-    have prob := weighted_budget _ (WhirOpening.closing_spec layout rate adm prior z y r v returned)
-      S h form ((2 : ℝ≥0∞)⁻¹^125) (fun l reach ne move at_ =>
-        WhirOpening.group_budget _ _ _ _ _ _ _ _ returned h l reach ne move at_)
-      953764 (ghost_charge _ _ _) root
-    exact prob.trans (add_le_add (WhirProbability.batch_cap adm ok) le_rfl)
-  · have no : ¬ StackedOk cs := ok
-    rw [←verifyStackedOpeningG_unit]
-    simp only [verifyStackedOpeningG]
-    change expect S (((VerifierProgram.require (StackedOk cs)).bind _).bind _) h _ ≤ openingError
-    simp [VerifierProgram.require,no,VerifierProgram.bind,expect,evaluate]
+      (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits hist) 0), allHold q cs)) ≤ openingError :=
+  certified_with_batch _ (fun adm ok => WhirProbability.batch_cap adm ok)
+    layout rate adm prior z y r v returned S h root form
 
 end AnnexC.WhirSchedule

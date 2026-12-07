@@ -1,0 +1,38 @@
+{
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "source_image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "runtime_image": "sha256:91e4d1b2290ebfc1bf07f291a15384a9b1a28b068277d12dce2ecfb5386f9f13",
+  "runtime_manifest_sha256": "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d34d",
+  "export_sha256": "a7255ee9dfef279eab9d0ba1034ad67ae90aca66ad3a614b29f682fa54ef5a6f",
+  "export_bytes": 299561353,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron"
+  ],
+  "companion_commit": "cf7f23aa828dd53d9a808f024cf511de2f7e3333",
+  "native_module": "NativeStackSurvival",
+  "audited_declarations": [
+    "AnnexC.AdaptiveSurvival.verifier_rate_le",
+    "AnnexC.DerivedDigest.invalid_of_wrong_replay",
+    "AnnexC.KeccakHeight.height_range",
+    "AnnexC.LayerSurvival.verifier",
+    "AnnexC.RingOpening.false_slices",
+    "AnnexC.RingOpening.forget_eq",
+    "AnnexC.RingOpening.keccak_stack_bound_of",
+    "AnnexC.RingOpening.stages_bound_of",
+    "AnnexC.StackSurvival.admitted_cap",
+    "AnnexC.StackSurvival.stages",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening"
+  ]
+}
