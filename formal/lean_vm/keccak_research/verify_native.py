@@ -120,6 +120,10 @@ OPENING_SCOPES = {
                 "AnnexC.TablePoint.execution_equations", "AnnexC.TablePoint.execution_digest",
                 "AnnexC.OpeningReduction.table_phase_eq", "LeanVM.Protocol.KeccakGkr.inputTail",
                 "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
+    "derived": ("DerivedDigest", ["AnnexC.DerivedDigest.any_wrong_digest", "AnnexC.OpeningReduction.forget_eq"],
+               {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.ChainedExecution.equations", "AnnexC.Trace.replay_sound",
+                "LeanVM.Protocol.EndToEnd.Front.outCol_getD", "LeanVM.Protocol.EndToEnd.Front.state_eq_inState",
+                "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
     "execution": ("OpeningReduction", ["AnnexC.OpeningReduction." + name for name in
                   ("conditional_soundness", "forget_eq", "equations", "padded_digest")],
                   {"AnnexCTranscript.decode_opening_iff", "AnnexC.TablePoint.execution_equations",
@@ -194,7 +198,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     manifest = json.loads((inputs / "formal/lean_vm/lake-manifest.json").read_bytes())
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
-    packages = PACKAGES | {"Clean": "Verified-zkEVM/clean"} if guest else PACKAGES
+    packages = PACKAGES
+    if guest or opening == "derived":
+        packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
         entry = lock[package]
@@ -244,9 +250,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
-        if opening in {"trace", "tables", "chained"}:
+        if opening in {"trace", "tables", "chained", "derived"}:
             shutil.copy(base / "NativeOpeningTrace.lean", extra)
-        if opening in {"tables", "chained"}:
+        if opening in {"tables", "chained", "derived"}:
             raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != FOLDED_BUNDLE:
                 raise ValueError("Fixed-table bundle digest mismatch")
@@ -262,9 +268,11 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 raise ValueError("Native induction or table definitions differ from the scored source")
             for name in ("OpeningTables", "SubmittedTransfer", "NativeOpeningTables"):
                 shutil.copy(base / f"{name}.lean", extra)
-        if opening == "chained":
+        if opening in {"chained", "derived"}:
             for name in ("OpeningStrategy", "ChainedExecution"):
                 shutil.copy(base / f"{name}.lean", extra)
+        if opening == "derived":
+            shutil.copy(base / "DerivedDigest.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif public_statement:
         shutil.copy(Path(__file__).with_name("PublicStatement.lean"), extra)
@@ -396,7 +404,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest:
+        if guest or args.opening == "derived":
             build_dir = tmp / "build"
             build_dir.mkdir()
         with proof.open("wb") as stream:
@@ -406,7 +414,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
-                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained"})
+                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived"})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,

@@ -39,3 +39,9 @@ python3 formal/lean_vm/keccak_research/verify_native.py . --opening chained --re
 ```
 
 The driver audits the selected Lean declarations in the proof export. Each success receipt records the export hash, source hashes and six independent kernel results. The track evaluates scored bundles separately. The [maintainer review questions](REVIEW.md) identify the field, commitment and public-statement choices requiring upstream confirmation.
+
+## Any wrong padded replay on one candidate stack
+
+The pinned verifier derives each of the 25 output lanes from the second twelve rounds on the committed middle state. For a fixed native candidate stack at height `h = P+4`, `DerivedDigest.any_wrong_digest` bounds the joint probability that execution returns at that height with truthful Keccak openings and **there exists** a byte string and a complete row path whose padded replay returns a wrong digest. The bound is `(25h+938)/2^128`. All messages and paths use the same fixed stack. The table prover may choose its reported output values from the transcript. The theorem uses the native public input digest and bytecode for the given program. Binding the application’s choice of hash calls to those paths and authenticating the candidate stack remain separate obligations.
+
+Run `python3 verify_native.py /path/to/leanVM --opening derived` from this directory. The clean build imports the exact #237 opening theorem, the pinned candidate-column definitions and the actual execution verifier. All six kernels accepted the 281,018,166-byte export. [Theorem](DerivedDigest.lean) · [Receipt](derived-padded-digest-check.json)
