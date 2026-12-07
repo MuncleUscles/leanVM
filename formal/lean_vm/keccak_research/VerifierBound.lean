@@ -86,8 +86,64 @@ theorem coordinate_budget (δ : Nat → E) (width : Nat) :
     exact budget_ret (x::xs) _ _ (by simp [hx])
       (by simp only [List.append_assoc, List.singleton_append]; exact id)
 
+private theorem shape_only {α : Type} {p : VerifierProgram α} {A : Prop}
+    {shape good : α → Prop} {n : Nat} (rule : Budget p A shape good n) :
+    Budget p True shape (fun _ => True) 0 := by
+  intro S h pay b cap hcap limit
+  have capOnly := rule S h pay cap cap hcap (fun x t hx =>
+    ⟨(limit x t hx).1, fun _ => (limit x t hx).1⟩)
+  exact ⟨capOnly.1, fun bad => (bad trivial).elim⟩
+
+private theorem larger_budget {α : Type} {p : VerifierProgram α} {A : Prop}
+    {shape good : α → Prop} {n m : Nat} (le : n ≤ m) (rule : Budget p A shape good n) :
+    Budget p A shape good m := by
+  intro S h pay b cap hcap limit
+  have res := rule S h pay b cap hcap limit
+  have inc : errE n ≤ errE m := mul_le_mul_of_nonneg_right (by exact_mod_cast le) zero_le
+  exact ⟨res.1, fun bad => (res.2 bad).trans (add_le_add inc le_rfl)⟩
+
 /-- The two openings following the native twelve-layer loop. The middle word
 and the input slices refer to the same fixed column. -/
+theorem exclusive_closing_budget (P : Nat) (col : Nat → K) (opening : InputBudget P col)
+    (inst output : List E) (hi : inst.length = P+4)
+    (segment lanes : List E) (hs : segment.length = 1) (hl : lanes.length = 5)
+    (committed : E) (c : KeccakClaim) (hc : ClaimShape P c) :
+    Budget ((keccakOpen (P+4) (firstClaim inst segment lanes output committed) 1 1 committed).bind fun x =>
+      VerifierProgram.readScalar.bind fun word =>
+      (VerifierProgram.require (x.2.1.headD 0 * word = x.2.2)).bind fun _ =>
+      inputTail (P+4) c [⟨qkeccak,inst ++ x.1,word⟩])
+      (ClaimTrue (statesAt (P+4) col 12) P c ∧ OpenTrue (P+4) col inst segment lanes committed)
+      (fun _ => True) (openings (P+4) col) 20 := by
+  let h := P+4
+  let first := firstClaim inst segment lanes output committed
+  let last := ClaimTrue (statesAt h col 12) P c
+  have slot := open_budget h 1 1 first _ (Fo_plainFamily h (fun _ : Unit => col) inst segment lanes)
+    committed
+  by_cases trueLast : last
+  · apply larger_budget (n := 12+(0+(0+0))) (by decide)
+    apply ((slot.carry last).change (fun ⟨hv,ht⟩ => ⟨ht,by rwa [Fo_nil h col inst hs hl] at hv⟩)
+      (fun _ h => h) (fun _ _ h => h)).bind
+    intro x hx
+    apply (budget_read _).bind
+    intro word _
+    let cc : ColumnClaim := ⟨qkeccak,inst ++ x.1,word⟩
+    apply (budget_require _ (fun check (both : last ∧ colTrue h col cc) =>
+      And.intro (final_out P col hi committed hx.1 word x.2.2 both.2 (hx.2 ▸ check)) both.1)).bind
+    intro _ _
+    exact ((shape_only (opening c hc [cc])).carry (colTrue h col cc)).change
+      (fun ⟨_, hcol⟩ => ⟨trueLast, hcol⟩) (fun _ _ => trivial)
+      (fun r hr g => ⟨trivial, g.1 cc (hr ▸ List.mem_singleton_self _)⟩)
+  · change Budget _ _ _ _ (0+(0+(0+20)))
+    apply (((shape_only slot).carry last).change
+      (fun g => (trueLast g.2).elim) (fun _ hs' => hs') (fun _ _ live => ⟨trivial, live⟩)).bind
+    intro x _
+    apply (budget_read last).bind
+    intro word _
+    apply (budget_require _ (fun _ (live : last) => live)).bind
+    intro _ _
+    exact (opening c hc [⟨qkeccak,inst ++ x.1,word⟩]).change id
+      (fun _ _ => trivial) (fun _ _ holds => holds.2)
+
 theorem closing_budget (P : Nat) (col : Nat → K) (opening : InputBudget P col)
     (inst output : List E) (hi : inst.length = P+4)
     (segment lanes : List E) (hs : segment.length = 1) (hl : lanes.length = 5)
@@ -98,23 +154,8 @@ theorem closing_budget (P : Nat) (col : Nat → K) (opening : InputBudget P col)
       inputTail (P+4) c [⟨qkeccak,inst ++ x.1,word⟩])
       (ClaimTrue (statesAt (P+4) col 12) P c ∧ OpenTrue (P+4) col inst segment lanes committed)
       (fun _ => True) (openings (P+4) col) (12+(0+(0+20))) := by
-  let h := P+4
-  let first := firstClaim inst segment lanes output committed
-  let last := ClaimTrue (statesAt h col 12) P c
-  have out := (open_budget h 1 1 first _ (Fo_plainFamily h (fun _ : Unit => col) inst segment lanes)
-    committed).carry last
-  apply (out.change (fun ⟨hv,ht⟩ => ⟨ht,by rwa [Fo_nil h col inst hs hl] at hv⟩)
-    (fun _ h => h) (fun _ _ h => h)).bind
-  intro x hx
-  apply (budget_read _).bind
-  intro word _
-  let cc : ColumnClaim := ⟨qkeccak,inst ++ x.1,word⟩
-  apply (budget_require _ (fun check (both : last ∧ colTrue h col cc) =>
-    And.intro (final_out P col hi committed hx.1 word x.2.2 both.2 (hx.2 ▸ check)) both.1)).bind
-  intro _ _
-  exact ((opening c hc [cc]).carry (colTrue h col cc)).change
-    (fun ⟨hlast,hcol⟩ => ⟨hlast,hcol⟩) (fun _ _ => trivial)
-    (fun r hr g => ⟨g.2, g.1 cc (hr ▸ List.mem_singleton_self _)⟩)
+  exact larger_budget (by decide : 20 ≤ 12+(0+(0+20)))
+    (exclusive_closing_budget P col opening inst output hi segment lanes hs hl committed c hc)
 
 /-- Conditional budget of the pinned verifyKeccak, at the incoming instance
 point from the table phase. The middle-state and output-lane checks are joint. -/

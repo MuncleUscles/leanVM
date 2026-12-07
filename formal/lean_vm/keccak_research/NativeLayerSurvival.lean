@@ -129,7 +129,7 @@ noncomputable def verifierRate (P : Nat) (hlayer : 2*(P+4)+75 ≤ Fintype.card E
   (counted 1 (by rw [card_E]; decide)).next
     ((counted 5 (by rw [card_E]; decide)).next
       ((counted 0 (Nat.zero_le _)).next
-        (((counted _ hlayer).repeat 12).next (counted 32 (by rw [card_E]; decide)))))
+        (((counted _ hlayer).repeat 12).next (counted 20 (by rw [card_E]; decide)))))
 
 theorem verifier (P : Nat) (col : Nat → K) (inst output : List E)
     (hi : inst.length = P+4) (ho : output.length = 25) (hlayer : 2*(P+4)+75 ≤ Fintype.card E) :
@@ -154,7 +154,7 @@ theorem verifier (P : Nat) (col : Nat → K) (inst output : List E)
   rw [← List.range_eq_range'] at layers
   apply (layers.pre (fun g => zeroOn_of_first h P rfl col hi hs hl ho committed g.2 g.1)).bind
   intro c hc
-  exact of_budget (closing_budget P col (input_budget P col) inst output hi segment lanes hs hl
+  exact of_budget (exclusive_closing_budget P col (input_budget P col) inst output hi segment lanes hs hl
     committed c hc) _
 
 /-- This is the real verifyKeccak with the instance coordinates sampled first.
@@ -189,7 +189,7 @@ theorem padded_bound (P : Nat) (col : Nat → K) (out : Nat → KeccakState)
     expect S ((VerifierProgram.sampleChallenges (P+4)).bind (fun inst =>
       verifyKeccak (P+4) inst (reported (P+4) out inst))) history
       (fun r _ => indE (openings (P+4) col r ∧ SignedRounds.badPath (P+4) col out)) ≤
-      1 - avoid (P+4) * (avoid 1 * (avoid 5 * (avoid (2*(P+4)+75)^12 * avoid 32))) := by
+      1 - avoid (P+4) * (avoid 1 * (avoid 5 * (avoid (2*(P+4)+75)^12 * avoid 20))) := by
   have zeroCount : (counted 0 (Nat.zero_le _)).survive = 1 := by
     simpa only [counted, errE, Nat.cast_zero, zero_mul, zero_add] using
       (counted 0 (Nat.zero_le _)).total
@@ -206,7 +206,7 @@ theorem after_header (prog : LeanIsaProgram) {l : List Ev} {a : Verifier.Layout 
       expect S ((VerifierProgram.sampleChallenges (s.τ 5)).bind (fun inst =>
         verifyKeccak (s.τ 5) inst (reported (s.τ 5) out inst))) history
         (fun r _ => indE (openings (s.τ 5) col r ∧ SignedRounds.badPath (s.τ 5) col out)) ≤
-        1 - avoid (s.τ 5) * (avoid 1 * (avoid 5 * (avoid (2*s.τ 5+75)^12 * avoid 32))) := by
+        1 - avoid (s.τ 5) * (avoid 1 * (avoid 5 * (avoid (2*s.τ 5+75)^12 * avoid 20))) := by
   obtain ⟨s, ha, _, lay, _⟩ := readSizes_ret_sizes prog header
   obtain ⟨lo, hi⟩ := KeccakHeight.height_range prog s ha
   refine ⟨s, lay, lo, hi, ?_⟩

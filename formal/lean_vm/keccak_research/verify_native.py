@@ -131,7 +131,7 @@ OPENING_SCOPES = {
         "NativeLayerSurvival",
         ["AnnexC.LayerSurvival." + name for name in
          ("paired", "verifier", "padded_bound", "after_header")],
-        {"AnnexC.LayerBound.layer_budget", "AnnexC.VerifierBound.closing_budget",
+        {"AnnexC.LayerBound.layer_budget", "AnnexC.VerifierBound.exclusive_closing_budget",
          "AnnexC.KeccakHeight.height_range", "LeanVM.Protocol.Verifier.verifyKeccak",
          "LeanVM.Protocol.Verifier.verifyKeccakLayer", "AnnexC.SignedRounds.badPath",
          "LeanVM.Protocol.Verifier.readAnnouncedSizes", "LeanVM.Protocol.Verifier.keccakLayers"}),
