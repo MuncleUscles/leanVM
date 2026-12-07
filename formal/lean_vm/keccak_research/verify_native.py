@@ -120,8 +120,13 @@ ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
-ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness"}
+ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "printed-statement"}
 OPENING_SCOPES = {
+    "printed-statement": (
+        "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
+        {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
+         "AnnexC.KeccakHeight.height_range", "AnnexC.PublicStatement.holds",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
     "committed-soundness": (
         "NativeCommittedSoundness",
         ["AnnexC.CommittedSoundness." + name for name in
@@ -526,6 +531,8 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             prepare_packing_weight(base, extra)
             for module in ("NativeKeccakHeight", "NativeLayerSurvival", "NativeAdaptiveSurvival"):
                 shutil.copy(base / f"{module}.lean", extra)
+        if opening == "printed-statement":
+            shutil.copy(base / "NativeAnnexCStatement.lean", extra)
         if opening in {"stack-survival", "committed-soundness"}:
             shutil.copy(base / "NativeStackSurvival.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
