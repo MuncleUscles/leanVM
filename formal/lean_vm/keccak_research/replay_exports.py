@@ -16,6 +16,7 @@ MANIFEST_SHA256 = "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d
 EXPORTS = {
     "packing": "fc680c3888e0ba860dec0c29c5f5be30bc368eb48070755367ea7677374be37b",
     "adaptive": "dadcb3f10f5349c7bcf4d36277eee434be4bc73f863858cae67cebfdf4dd8fbc",
+    "extraction": "dcff37f6d354137f0f87a003224f79cba6a46697fbd0c1960f60d61310aec63d",
     "rows": "a1d0bc6458272c76583f478ce176eb8f87e8162693be4af093bd36f855c0e3e9",
     "height": "c14199ca985ca5ff22707efaf9a7b828c19e94fdc101128f3e7be29c198209f5",
     "guest": "f36d27347ac2566e5eeae6b4b8c9909707a96e02d822b80af6830df4407ee529",
@@ -77,7 +78,7 @@ def replay(label, data, source_image, image):
             print(f"{label} already passed all six checks", flush=True)
             return
     print(f"Checking {label}, {proof.stat().st_size} bytes, SHA-256 {digest}", flush=True)
-    passed = verify.check_export(work, large_guest=label in {"rows", "guest"}, serial_con_ron=True)
+    passed = verify.check_export(work, large_guest=label in {"rows", "guest", "extraction"}, serial_con_ron=True)
     record = dict(upstream_commit=verify.PIN, source_image=source_image, runtime_image=image,
                   runtime_manifest_sha256=MANIFEST_SHA256, export_sha256=digest,
                   export_bytes=proof.stat().st_size, permitted_axioms=verify.AXIOMS, passed_kernels=passed)
@@ -99,5 +100,12 @@ if __name__ == "__main__":
     audit_runtime(image)
     print(f"Verified the runtime files from {source_image} in {image}", flush=True)
     verify.IMAGE = image
+    failed = []
     for label in args.exports:
-        replay(label, args.data, source_image, image)
+        try:
+            replay(label, args.data, source_image, image)
+        except subprocess.CalledProcessError as exc:
+            failed.append(label)
+            print(f"{label} failed during kernel replay: {exc}", flush=True)
+    if failed:
+        raise SystemExit("Failed exports: " + ", ".join(failed))
