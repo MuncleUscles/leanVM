@@ -1,5 +1,22 @@
 # Annex C verifier conformance and interactive soundness
 
+## The stable prover table through the committed opening
+
+For every program, public input and adaptive signed prover, the native interactive verifier has a checked upper bound on accepting without a suitable nearby committed stack. A suitable stack must satisfy the returned claims and yield the correct digest on every completed padded replay. This extends the fixed-candidate calculation through the real ring switch and WHIR opening. The theorem supplies the rules for the verifier’s announced sizes and extracts commitment-valid responses from the prover at the `verifyExecution` entry. [Signed statement](NativeRowCommitment.lean#L71) · [Commitment-opening step](NativeRowCommitment.lean#L29) · [Erasing observations recovers the original verifier](RootSoundness.lean#L339) · [Pinned entry point](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L110)
+
+Let `F = 2^128` and `A(d) = (F−d)/F`. The worst admitted Keccak height is 23. Its Keccak and ring-switch contribution is
+
+```text
+K = (1 − A(1)^23)
+  + (1 − A(1) · A(5) · [A(46) · A(2)^20 · A(35)]^12 · A(20))
+  + 2/F.
+```
+
+The signed theorem bounds the full event by `240030/F + K + 17272/F + 953764/2^125`, approximately `2.31834 × 10⁻³²` or 105.09 bits. It uses the packing bound from #316 in each of the twelve paired calls. The prior reachable-width proof supplies the opening and list-separation terms. Accounting separately for the packing and layer challenges improves its previous `7888917/F` estimate by approximately `9.26 × 10⁻⁷²`. A 128-bit bound for the production Fiat–Shamir protocol and leanVM maintainer endorsement remain open. [Monotonicity in the actual header height](NativeRowCommitment.lean#L57) · [Earlier signed opening bound](NativeReachableBatch.lean#L240) · [Conditional product calculation](NativeRowExecution.lean#L97) · [Submitted pack-stage result](https://github.com/MuncleUscles/keccak-proving/pull/316)
+
+Reproduce from this directory with `python3 verify_native.py /path/to/leanVM --opening row-commitment --receipt /tmp/row-commitment.json`. [Verification receipt](row-commitment-check.json)
+
+
 ## Padded execution with the stable prover table in every paired layer
 
 Fix an admissible layout and candidate stack before the fresh challenges. At its Keccak height `h`, bound the probability that the observed verifier returns with both Keccak openings true of the candidate and some completed padded replay gives the wrong Keccak-256 digest. Define `A(d) = (2^128 − d)/2^128`. The bound is

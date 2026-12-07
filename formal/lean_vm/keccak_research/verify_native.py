@@ -111,7 +111,7 @@ PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff532
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
-COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness", "reachable-batch"}
+COMMITTED_SCOPES = {"row-commitment", "extracted-commitments", "committed-soundness", "reachable-batch"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 PACK_ROWS_BUNDLE = "beabb5b2edb4ea7ecb8855b07427d8493189b9d766d6eff582dd5d772b2c2285"
@@ -127,7 +127,7 @@ ROW_SCOPES = {"executed-keccak-rows", "extraction-budget", "query-soundness", "q
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
-ADAPTIVE_SCOPES = {"row-execution", "adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
+ADAPTIVE_SCOPES = {"row-commitment", "row-execution", "adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
 OPENING_SCOPES = {
     "printed-statement": (
         "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
@@ -228,6 +228,16 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "row-commitment": (
+        "NativeRowCommitment", ["AnnexC.RowCommitment.signed_all"],
+        {"AnnexC.RowCommitment.committed_root", "AnnexC.RowComposition.pack_bound",
+         "AnnexC.NativeReachableBatch.from_width", "AnnexC.NativeReachableBatch.opening",
+         "AnnexC.DerivedDigest.invalid_of_wrong_replay", "AnnexC.ExtractedCommitments.valid",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.verifyStackedOpening", "LeanVM.Semantics.keccakF1600",
+         "LeanVM.Protocol.KeccakHash.padBlock", f"B_{PACK_ROWS_BUNDLE}.AnnexC.PackRows.survival",
+         f"B_{PROVER_TABLE_BUNDLE}.Kt.tail_rounds", f"B_{ROUND_BUNDLE}.Contribution.result",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed"}),
     "row-execution": (
         "NativeRowExecution", ["AnnexC.RowComposition.padded_execution"],
         {"AnnexC.RowComposition.pack_bound", "AnnexC.RowComposition.expect_tape", "AnnexC.RowComposition.layer",
@@ -711,13 +721,13 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             prepare_packing_weight(base, extra)
             for module in ("NativeKeccakHeight", "NativeLayerSurvival", "NativeAdaptiveSurvival"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening == "row-execution":
+        if opening in {"row-execution", "row-commitment"}:
             prepare_prover_rows(base, extra)
             for module in ("NativeRowComposition", "NativeRowExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
         if opening == "printed-statement":
             shutil.copy(base / "NativeAnnexCStatement.lean", extra)
-        if opening in {"stack-survival", "committed-soundness", "reachable-batch"}:
+        if opening in {"stack-survival", "committed-soundness", "reachable-batch", "row-commitment"}:
             shutil.copy(base / "NativeStackSurvival.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
             opening_core = "derived"
@@ -823,10 +833,12 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             shutil.copy(base / "NativeWhirGroupCertificate.lean", extra)
         if opening in COMMITTED_SCOPES:
             shutil.copy(base / "ExtractedCommitments.lean", extra)
-        if opening in {"committed-soundness", "reachable-batch"}:
+        if opening in {"committed-soundness", "reachable-batch", "row-commitment"}:
             shutil.copy(base / "NativeCommittedSoundness.lean", extra)
-        if opening == "reachable-batch":
+        if opening in {"reachable-batch","row-commitment"}:
             shutil.copy(base / "NativeReachableBatch.lean", extra)
+        if opening == "row-commitment":
+            shutil.copy(base / "NativeRowCommitment.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -967,7 +979,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -981,7 +993,7 @@ def main():
                      "formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Keccak.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/SkelDecode.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"honest-schedule", "row-execution"}:
+    if args.opening in {"honest-schedule", "row-execution", "row-commitment"}:
         for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Keccak.lean",
                      "formal/Statement/Verifier/Layout.lean", "formal/lean_vm/LeanVM/Protocol/Keccak/LayerSum.lean",
                      "crates/stable_prover/keccak_gkr/src/table.rs", "crates/stable_prover/keccak_gkr/src/layer.rs"):
@@ -995,7 +1007,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening == "reachable-batch":
+    if args.opening in {"reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
