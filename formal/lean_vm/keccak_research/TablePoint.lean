@@ -207,18 +207,67 @@ noncomputable def stages (phase : Layout → EvalRows → VerifierProgram Result
   let r ← phase layout evs
   return (instanceClaim evs,r)
 
-private theorem uniform_add (h : Nat) (f : List E → ℝ≥0∞) (b : ℝ≥0∞) :
-    uniform h (fun pt => f pt + b) ≤ uniform h f + b := by
+private theorem uniform_affine (h : Nat) (f : List E → ℝ≥0∞) (s b : ℝ≥0∞) :
+    uniform h (fun pt => f pt * s + b) ≤ uniform h f * s + b := by
   induction h generalizing f with
   | zero => exact le_rfl
   | succ h ih =>
     refine (avgE_mono (fun x => ih (fun xs => f (x::xs)))).trans ?_
     have hb := avgE_le_of_le (f := fun _ => b) (c := b) fun _ => le_rfl
-    change avgE (fun x => uniform h (fun xs => f (x::xs)) + b) ≤
-      avgE (fun x => uniform h (fun xs => f (x::xs))) + b
+    change avgE (fun x => uniform h (fun xs => f (x::xs)) * s + b) ≤
+      avgE (fun x => uniform h (fun xs => f (x::xs))) * s + b
     unfold avgE at hb ⊢
-    rw [Finset.sum_add_distrib, mul_add]
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, mul_add, mul_assoc]
     exact add_le_add le_rfl hb
+
+/-- Weight the marginal of the live table sumcheck by the conditional Keccak
+survival. The 25 reported values may depend on the complete table transcript. -/
+theorem stages_with_survival (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
+    (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
+    (hf : opKeccak < bus.forms.length) (S : Strategy) (hist : List Ev)
+    (bad : List E → List E → Prop)
+    (discrepancy : ∃ δ : Nat → E, ¬ ZeroOn δ [] (P+4) ∧ ∀ pt ys : List E, pt.length = P+4 →
+      ((outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) ∧ bad pt ys) → ZeroOn δ pt (P+4))
+    (charge : ℝ≥0∞)
+    (test : ∀ δ : Nat → E, ¬ ZeroOn δ [] (P+4) →
+      draw (fun pt => indE (ZeroOn δ pt (P+4))) (P+4) [] ≤ charge)
+    (survive escape : ℝ≥0∞) (cap : 1 ≤ survive + escape)
+    (middle : ∀ pt ys : List E, pt.length = P+4 → ys.length = 25 →
+      ¬ (outClaimsTrueMid (P+4) col pt ys ∧ midAgree (P+4) col pt) → ∀ fresh,
+      expect S (verifyKeccak (P+4) pt ys) fresh (fun r _ => indE (openings (P+4) col r)) ≤ escape) :
+    expect S (stages keccakPhase layout bus input) hist
+      (fun z _ => indE (openings (P+4) col z.2 ∧ bad z.1.1 z.1.2)) ≤
+        charge * survive + escape := by
+  let h := P+4
+  obtain ⟨δ,hn,witness⟩ := discrepancy
+  let f := fun pt => indE (ZeroOn δ pt h)
+  simp only [stages, VerifierProgram.bind_eq, expect_bind]
+  refine (marginal layout bus hh hf S hist _ (fun pt => f pt * survive + escape) ?_).trans ?_
+  · intro evs h' len
+    apply expect_cap
+    intro _ h''
+    let pt := (instanceClaim evs).1
+    let ys := (instanceClaim evs).2
+    have same : keccakPhase layout evs = verifyKeccak h pt ys := by
+      simp only [keccakPhase,pt,ys,instanceClaim,List.getD_eq_getElem?_getD,hh,Option.getD_some,h]
+    have width : ys.length = 25 := by simp [ys,instanceClaim]
+    change expect S (keccakPhase layout evs) h'' (fun r _ =>
+      indE (openings h col r ∧ bad pt ys)) ≤ indE (ZeroOn δ pt h) * survive + escape
+    rw [same]
+    by_cases hz : ZeroOn δ pt h
+    · rw [indE_of hz, one_mul]
+      exact (expect_cap _ _ _ _ 1 (fun _ _ => indE_le_one _)).trans cap
+    · rw [indE_of_not hz, zero_mul, zero_add]
+      by_cases hb : bad pt ys
+      · simp only [hb, and_true]
+        exact middle pt ys len width (fun both => hz (witness pt ys len ⟨both, hb⟩)) h''
+      · simp only [hb, and_false, indE_of_not not_false, expect_zero]
+        exact zero_le
+  · have zeros := uniform_draw h f []
+    simp only [List.nil_append] at zeros
+    refine (uniform_affine h f survive escape).trans ?_
+    rw [zeros]
+    exact add_le_add (mul_le_mul_of_nonneg_right (test δ hn) zero_le) le_rfl
 
 theorem stages_with_zero_test (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
     (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))
@@ -233,34 +282,10 @@ theorem stages_with_zero_test (P : Nat) (col : Nat → K) (layout : Layout) (bus
     expect S (stages keccakPhase layout bus input) hist
       (fun z _ => indE (openings (P+4) col z.2 ∧ bad z.1.1 z.1.2)) ≤
         charge + errE (24*(P+4)+938) := by
-  let h := P+4
-  obtain ⟨δ,hn,witness⟩ := discrepancy
-  let f := fun pt => indE (ZeroOn δ pt h)
-  let b := errE (24*h+938)
-  simp only [stages, VerifierProgram.bind_eq, expect_bind]
-  refine (marginal layout bus hh hf S hist _ (fun pt => f pt + b) ?_).trans ?_
-  · intro evs h' len
-    apply expect_cap
-    intro _ h''
-    let pt := (instanceClaim evs).1
-    let ys := (instanceClaim evs).2
-    have same : keccakPhase layout evs = verifyKeccak h pt ys := by
-      simp only [keccakPhase,pt,ys,instanceClaim,List.getD_eq_getElem?_getD,hh,Option.getD_some,h]
-    have width : ys.length = 25 := by simp [ys,instanceClaim]
-    change expect S (keccakPhase layout evs) h'' (fun r _ =>
-      indE (openings h col r ∧ bad pt ys)) ≤ indE (ZeroOn δ pt h) + b
-    rw [same]
-    by_cases hz : ZeroOn δ pt h
-    · rw [indE_of hz]
-      exact (expect_cap _ _ _ _ 1 (fun _ _ => indE_le_one _)).trans le_self_add
-    · rw [indE_of_not hz,zero_add]
-      exact ((verifier_budget_with_input P col opening pt ys len width).carry (bad pt ys)).probability
-        S h'' (fun passes => hz (witness pt ys len passes))
-  · have zeros := uniform_draw h f []
-    simp only [List.nil_append] at zeros
-    refine (uniform_add h f b).trans ?_
-    rw [zeros]
-    exact add_le_add (test δ hn) (le_refl b)
+  simpa only [mul_one] using stages_with_survival P col layout bus input hh hf S hist bad
+    discrepancy charge test 1 (errE (24*(P+4)+938)) le_self_add
+    (fun pt ys plen width initial fresh =>
+      (verifier_budget_with_input P col opening pt ys plen width).probability S fresh initial)
 
 private theorem bad_event (P : Nat) (col : Nat → K) (layout : Layout) (bus : BusResult)
     (input : Digest256) (hh : layout.tableLogHeights[opKeccak]? = some (P+4))

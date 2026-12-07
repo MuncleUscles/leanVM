@@ -1,0 +1,30 @@
+--- a/doc/leanvm/body/c-keccak-gkr.tex
++++ b/doc/leanvm/body/c-keccak-gkr.tex
+@@ -156,4 +156,27 @@
+ A round message counts as a whole polynomial of bounded degree, of which the compressed messages of \S\ref{sec:prelim} are a special case, and $(r_{\mathrm{low}},r_{\mathrm{pack}})$ is drawn after $\qkeccak$ is committed. The bound holds over any field of characteristic two in which $x^0,\dots,x^{63}$ are independent over $\Ftwo$, as they are in $\E$. Fiat-Shamir is governed by the largest single term (Definition~\ref{def:rbr}), and $\kpt$, of degree $46$, grinds $3$ bits (\S\ref{sec:grinding}). The coordinates of $(r_{\mathrm{low}},r_{\mathrm{pack}})$ are challenges of the table sumcheck, whose rounds take the one degree added here (\S\ref{sec:air}). The commitment scheme is not accounted for: the two claims are the output, for ring switching and the PCS to discharge.
+ 
++\paragraph{Tighter bound for the two-segment verifier.}
++Let $q=|\E|=2^{128}$ and $a_d=1-d/q$. With fresh uniform
++challenges, the probability of the same event is at most
++\[
++  1-a_1^{\kbatch+1}\,a_5\,a_{2\kbatch+75}^{12}\,a_{20}
++  \;\le\; \frac{25\kbatch+926}{q}.
++\]
++Condition on the transcript while the incoming claim is false. Each of the
++$\kbatch$ instance coordinates and the segment coordinate costs at most one
++root. The five lane coordinates together cost at most five. In each of the
++twelve layers the degree bounds give $46+2(\kbatch-3)+33+2=2\kbatch+75$
++roots. At the two final openings, split on the truth of the incoming state
++claim for the fixed column. If it is true and the reduction is still in
++error, the output opening must conceal a discrepancy, at cost at most
++$12/q$. If it is false, the input opening must conceal it, at cost at most
++$20/q$. This gives the last factor $a_{20}$. Multiplying the conditional
++survival bounds allows every prover message, including the reported output
++lanes, to depend on the preceding transcript.
++
++The accepted table heights of this verifier satisfy $9\le\kbatch\le23$,
++giving a uniform cap of $1501/2^{128}$ for this interactive event.
++The commitment and Fiat--Shamir errors are separate.
++
+ \subsection{Proof of the embedding lemma}\label{keccak:rmfe-proof}
+ 

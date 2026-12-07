@@ -127,6 +127,16 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.Verifier.keccakInstanceWeights", "AnnexC.NativePackingWeight.weight_sum_ne_zero",
          "AnnexC.NativePackingWeight.unique_signed_inverse",
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed"}),
+    "adaptive-survival": (
+        "NativeAdaptiveSurvival",
+        ["AnnexC.AdaptiveSurvival." + name for name in
+         ("equations", "closed", "estimate_window", "padded_execution", "admitted_cap")]
+        + ["AnnexC.OpeningReduction.forget_eq"],
+        {"AnnexC.TablePoint.marginal", "AnnexC.TablePoint.stages_with_survival",
+         "AnnexC.ExactZero.zero_test", "AnnexC.TablePoint.execution_bound",
+         "AnnexC.VerifierBound.exclusive_closing_budget", "AnnexC.LayerSurvival.paired",
+         "AnnexC.DerivedDigest.invalid_of_wrong_replay", "AnnexC.KeccakHeight.height_range",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
     "layer-survival": (
         "NativeLayerSurvival",
         ["AnnexC.LayerSurvival." + name for name in
@@ -381,6 +391,20 @@ def git_tree(repo, pin, dest, *paths):
             raise RuntimeError(f"Could not read the pinned tree {pin} from {repo}")
 
 
+def prepare_packing_weight(base, extra):
+    raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
+        raise ValueError("Pinned packing-weight artifact differs from the submitted bytes")
+    bundle = json.loads(raw)
+    imports = "".join(f"import {m}\n" for m in bundle["imports"])
+    if (base / "PackingWeight.lean").read_text() != imports + "\n" + bundle["source"]:
+        raise ValueError("Packing-weight transcription differs from the portable artifact")
+    (extra / "SubmittedPackingWeight.lean").write_text(
+        f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
+    for module in ("NativePackingWeight", "PackingWeightWires"):
+        shutil.copy(base / f"{module}.lean", extra)
+
+
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
 
@@ -398,7 +422,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+    if guest or opening in {"derived", "consumed", "sharp", "adaptive-survival", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -430,17 +454,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
     elif opening in {"packing-weight", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
-        raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
-            raise ValueError("Pinned packing-weight artifact differs from the submitted bytes")
-        bundle = json.loads(raw)
-        imports = "".join(f"import {m}\n" for m in bundle["imports"])
-        if (base / "PackingWeight.lean").read_text() != imports + "\n" + bundle["source"]:
-            raise ValueError("Packing-weight transcription differs from the portable artifact")
-        (extra / "SubmittedPackingWeight.lean").write_text(
-            f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
-        for module in ("NativePackingWeight", "PackingWeightWires"):
-            shutil.copy(base / f"{module}.lean", extra)
+        prepare_packing_weight(base, extra)
         if opening == "guest-packing-weight":
             from check_guest_weights import check
             check(inputs, inputs / "guest-constants.txt")
@@ -484,7 +498,11 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
         # The guest result applies the full sharp execution bound to its command semantics.
-        opening_core = "sharp" if opening in {"guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
+        opening_core = "sharp" if opening in {"adaptive-survival", "guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
+        if opening == "adaptive-survival":
+            prepare_packing_weight(base, extra)
+            for module in ("NativeKeccakHeight", "NativeLayerSurvival", "NativeAdaptiveSurvival"):
+                shutil.copy(base / f"{module}.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
             opening_core = "derived"
             for name in ("GuestSecurity.lean", "MainDaHash.lean", "MainDaExecution.lean", "LoggedDigest.lean"):
@@ -751,12 +769,17 @@ def main():
                      "Protocol/LeanIsa/Sound"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"keccak-height", "layer-survival"}:
+    if args.opening in {"keccak-height", "layer-survival", "adaptive-survival"}:
         for path in ("crates/verifier/src/layout.rs", "crates/verifier/src/lib.rs",
                      "formal/Statement/Verifier/Layout.lean", "formal/Statement/Verifier/Lib.lean",
                      "formal/lean_vm/LeanVM/Facts/Layout.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/LayoutSizes.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/Sizes.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening == "adaptive-survival":
+        for path in ("crates/verifier/src/bus.rs", "formal/Statement/Keccak.lean",
+                     "formal/Statement/Verifier/Keccak.lean", "doc/leanvm/body/c-keccak-gkr.tex",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/TableMath.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "extraction-budget":
         for path in ("Protocol/Errors", "Protocol/Verifier/Cost"):
@@ -809,7 +832,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", "adaptive-survival", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         if args.opening == "guest-packing-weight":
@@ -823,7 +846,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", "extracted-commitments", *TRANSCRIPT_SCOPES},
-                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
+                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", "adaptive-survival", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
