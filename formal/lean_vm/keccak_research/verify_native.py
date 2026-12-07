@@ -127,6 +127,14 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.Verifier.keccakInstanceWeights", "AnnexC.NativePackingWeight.weight_sum_ne_zero",
          "AnnexC.NativePackingWeight.unique_signed_inverse",
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed"}),
+    "layer-survival": (
+        "NativeLayerSurvival",
+        ["AnnexC.LayerSurvival." + name for name in
+         ("paired", "verifier", "padded_bound", "after_header")],
+        {"AnnexC.LayerBound.layer_budget", "AnnexC.VerifierBound.closing_budget",
+         "AnnexC.KeccakHeight.height_range", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.verifyKeccakLayer", "AnnexC.SignedRounds.badPath",
+         "LeanVM.Protocol.Verifier.readAnnouncedSizes", "LeanVM.Protocol.Verifier.keccakLayers"}),
     "keccak-height": (
         "NativeKeccakHeight",
         ["AnnexC.KeccakHeight." + name for name in
@@ -420,7 +428,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "keccak-height", "guest-packing-weight"}:
+    elif opening in {"packing-weight", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
@@ -437,8 +445,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             from check_guest_weights import check
             check(inputs, inputs / "guest-constants.txt")
             shutil.copy(base / "NativeGuestPackingWeight.lean", extra)
-        if opening == "keccak-height":
+        if opening in {"keccak-height", "layer-survival"}:
             shutil.copy(base / "NativeKeccakHeight.lean", extra)
+        if opening == "layer-survival":
+            shutil.copy(base / "NativeLayerSurvival.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
     elif opening == "ring-fibers":
         base = Path(__file__).parent
@@ -741,7 +751,7 @@ def main():
                      "Protocol/LeanIsa/Sound"):
             path = f"formal/lean_vm/LeanVM/{path}.lean"
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening == "keccak-height":
+    if args.opening in {"keccak-height", "layer-survival"}:
         for path in ("crates/verifier/src/layout.rs", "crates/verifier/src/lib.rs",
                      "formal/Statement/Verifier/Layout.lean", "formal/Statement/Verifier/Lib.lean",
                      "formal/lean_vm/LeanVM/Facts/Layout.lean",
@@ -813,7 +823,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", "extracted-commitments", *TRANSCRIPT_SCOPES},
-                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
+                              serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
