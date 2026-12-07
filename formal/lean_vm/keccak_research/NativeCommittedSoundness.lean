@@ -25,8 +25,11 @@ theorem attained_list : Whir.Params.listMax₀ 30 1 = 127 := by decide +kernel
 
 theorem separation {μ rate : Nat} (adm : Whir.Admissible μ rate) :
     oodError (Whir.Params.listMax₀ μ rate) μ ≤ errE 240030 := by
-  have count : (Whir.Params.listMax₀ μ rate).choose 2 * μ ≤ 240030 :=
-    Nat.mul_le_mul (Nat.choose_le_choose 2 (list_limit adm)) adm.2.1
+  have count := Nat.mul_le_mul (Nat.choose_le_choose 2 (list_limit adm)) adm.2.1
+  have limit : Nat.choose 127 2 * Whir.maxLogStack = 240030 := by
+    rw [Nat.choose_two_right]
+    decide
+  rw [limit] at count
   change ((_ : Nat) : ℝ≥0∞) / Fintype.card E ≤ _
   rw [div_eq_mul_inv, errE]
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr count) zero_le
