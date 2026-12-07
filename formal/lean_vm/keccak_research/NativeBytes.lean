@@ -117,6 +117,31 @@ theorem squeeze_state (s : KeccakState) : squeeze s.toList =
     List.flatMap_cons,List.flatMap_nil,read]
   rfl
 
+section
+open LeanVM.Protocol.KeccakHash
+
+/-- The pinned decoder is injective on each eight-byte word. Fixed word width
+allows cancellation one word at a time for lists of equal length. -/
+private theorem words_injective (xs ys : List UInt64) (size : xs.length = ys.length)
+    (encoded : xs.flatMap wordBytes = ys.flatMap wordBytes) : xs = ys := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at size
+    | cons y ys =>
+      have len : (wordBytes x).length = (wordBytes y).length := by simp [wordBytes]
+      simp only [List.flatMap_cons] at encoded
+      obtain ⟨eq, rest⟩ := List.append_inj encoded len
+      exact congrArg₂ List.cons (wordBytes_injective eq) (ih ys (Nat.succ.inj size) rest)
+
+theorem digest_injective : Function.Injective digestBytes := by
+  intro a b eq
+  apply Vector.toArray_inj.mp
+  apply Array.toList_inj.mp
+  exact words_injective a.toList b.toList (by simp) eq
+end
+
 /-- All byte strings, including the 135-byte suffix and exact multiples of the rate. -/
 theorem digest_bytes (m : List UInt8) : specHash keccakF 1 m = H.digestBytes (H.keccak256 m) := by
   rw [←sponge_eq,vmHash,KeccakHash.keccak256_eq_absorb]

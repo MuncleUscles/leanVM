@@ -103,7 +103,7 @@ theorem any_wrong_replay (h : Nat) (col : Nat → K) (path : List (Fin (2^h))) (
   obtain ⟨tr,st,parts,ids,read,encoded⟩ := witness (row h col) path msg digest ok
   have wrongBytes : squeeze st.toList ≠ specHash keccakF 1 msg := by
     rw [encoded,NativeBytes.digest_bytes]
-    exact fun eq => wrong (KeccakHash.digestBytes_injective eq)
+    exact fun eq => wrong (NativeBytes.digest_injective eq)
   obtain ⟨br,l,mem,ne,bound⟩ := NativeMiddle.all_challenges h col msg tr st.toList parts read wrongBytes
   exact ⟨br.2,l,ids ▸ List.mem_map.mpr ⟨br,mem,rfl⟩,ne,bound⟩
 

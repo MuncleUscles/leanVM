@@ -1,0 +1,86 @@
+{
+  "verification": "local independent kernels",
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "dependency_revisions": {
+    "CompPoly": "afb9b1363984a70f10e24bd597f6ff40ebc8afbb",
+    "ArkLib": "608f550b89b881cc1c9c6c32825fcc61b53c96ab",
+    "VCVio": "f1e63c780de398fb62206dd5890f27e1ad64e0e6",
+    "PolyFun": "528b3b1fda285487e55704409bd1b058dc18fcad",
+    "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309",
+    "clean": "b41c196b10cf0f389d2badf5e19e1435e78e6d98"
+  },
+  "verifier_source_sha256": {
+    "crates/verifier/src/hash.rs": "c277f6a003acd68235efae8425009051970c10a2ff71badfbd9cdae8d2848486",
+    "formal/Statement/Keccak.lean": "500ba8d0139188a1286fd370b2964a784ef13e9e73015b86c2492a59d4e02390",
+    "crates/verifier/src/keccak.rs": "cb6b28d9889987495bd01592f2a3fb243ea9c120b023c21304a6d2403c538da4",
+    "crates/verifier/src/layout.rs": "6528169fc25be29ee723f8a789f3857199739f0157fae3368fc7582bf06664c4",
+    "formal/Statement/Verifier/Keccak.lean": "a584a07a36c811a9197cce3bf5a053fd860fe659e40ab4870a962e916fe875f8",
+    "formal/Statement/Verifier/Layout.lean": "8c7b807d12e1ea2bace506d8752c535406e3b4ccefd8da6872a1a956a4e9fd61"
+  },
+  "source_sha256": {
+    "AnnexCCertificates.lean": "973dfb6239043498f2874af9b7d1bf4f5c3fb257d8461957cbaa4d95f6c9a699",
+    "CertifiedQuintic.lean": "69db89eb8a198df3ab0cbc73fdc09f88a2d78b377e767b32966c6d84d700ac14",
+    "ChallengeEncoding.lean": "a5a2e2fbc83065435d1f0100427fa7cbcdc1d7c0d25ff641cd7400da792cbcca",
+    "ConsumedRows.lean": "d158963d498d5a5e2b4f9f66bd8e2ea605763bdb8f77546ca19aecf4e9129d02",
+    "CreditedPadding.lean": "e67b9306618a6363bb9b4baf36e56840db0637c72b96fa4a933dd681f98f23b5",
+    "DerivedRoundCompat.lean": "bc17ed688213f96b98dd14888f068ce9b38512e5a8e920473b12968b24b183e8",
+    "HonestTable.lean": "73921702889d039910a5b12b5bfee826f7f42251525c24986cf998c5df35cf45",
+    "InteractiveBudget.lean": "dc53772766524ef5633fdb1ccc69ba6ee8c634beb9bfb419af06e3a6027afae0",
+    "LayerBound.lean": "a2a30f0bc58c18b16cd82fae95727af742b895e425ef46796f4801ed75ca8b66",
+    "NativeBinding.lean": "4231da462af02c72427c5299b3ebea39f732c2749048055347c30f2f1aa0aadb",
+    "NativeBytes.lean": "54bbe8269fe9e09345e3c71c3bb37ab636da98fd1bf254a22f5693227b065e11",
+    "NativeMiddle.lean": "65e745bddfac219142bdf22179789751d9804796cb059c63820327d971b682c4",
+    "NativeSumcheck.lean": "e92d72ddae2dfebdfdb769ea6bda601105d84b3839ae57461201dea715ea0711",
+    "PackedEvaluation.lean": "9d4d58699683e10c30ca06db8e380587436dde28d6be700a522b793fefa66de5",
+    "ProposedLane.lean": "b2d24cb03c8b6ac28517c3d285b5fa74febae4ba56e32fc23a8efd3385f5d985",
+    "ProverColumns.lean": "841a6bc1528cc2c35cb1078805cb4abc887418064ceb5d2e72a7cb5a5b1f7298",
+    "SignedArithmetic.lean": "5ac8d9841aef2e46725110c2a0ca1755c9714e4f0e293fcaf93ded2bf4c55ce1",
+    "SignedRounds.lean": "dd2c6de39cc0e3309461d5264aefd90c25d06d6f09290ba3f6af8fa82bba63db",
+    "SignedVerifier.lean": "32bd61f28ee32ccbc2076cd92d607f7d71d892d5a04f947214ca71efc4e9c803",
+    "StackMiddle.lean": "70fd220c3508596ef4441e7718bd3883b1b742f185ddc1e4a468310aba89f972",
+    "TraceBinding.lean": "ecac6f39e1a8869117c1a62244cd88f1240dd770fb15251233d4f8f0c5153255",
+    "VerifierBound.lean": "81224b8ce05580cd4baad496bce9206db7d10e0d1c651e636e9dcc162cc0c8be",
+    "VerifierFiles.lean": "7f355ce7130f1ebb7d2b3145df4076d65dcd7988cebba39bc30c7a2b7e4ff26a",
+    "VerifierSubstitution.lean": "cb773d167a221a8d81afd95be4ff879176e97a44fd1df10e2922d6ef58f6e4b3"
+  },
+  "theorems": [
+    "AnnexC.StackMiddle.detection",
+    "AnnexC.NativeMiddle.detected_fails"
+  ],
+  "checked_declarations": [
+    "AnnexC.ConsumedRows.witness",
+    "AnnexC.DerivedRoundCompat.round_eq",
+    "AnnexC.NativeBytes.digest_bytes",
+    "AnnexC.NativeBytes.digest_injective",
+    "AnnexC.NativeMiddle.detected_fails",
+    "AnnexC.StackMiddle.detection",
+    "B_40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290.Contribution.result",
+    "B_63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145.AnnexC.PaddedRows.touched_distance",
+    "LeanVM.Protocol.EndToEnd.Front.outCol_getD",
+    "LeanVM.Protocol.EndToEnd.Front.state_eq_inState",
+    "LeanVM.Protocol.KeccakGkr.foldT_snoc",
+    "LeanVM.Protocol.KeccakGkr.midAgree",
+    "LeanVM.Protocol.KeccakHash.absorbWith",
+    "LeanVM.Protocol.KeccakHash.keccak256",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.KeccakHash.wordBytes_injective",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "export_bytes": 212712310,
+  "export_sha256": "a2c2bb281781986281f24f73b256b53deb00f7351a5a02c0682b4c8a39ff32a7",
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron"
+  ]
+}
