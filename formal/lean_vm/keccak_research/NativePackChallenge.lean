@@ -8,7 +8,7 @@ The encoder is the 16 by 24 bit table in Statement/Verifier/Keccak.lean:33–37.
 The sampled weights at lines 90–95 and 116–119 come from the credited packing bundle. -/
 namespace AnnexC.PackChallenge
 
-open Polynomial
+open Polynomial hiding eval
 open B_0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211.AnnexC.PackingWeight
 open scoped BigOperators
 
@@ -124,7 +124,7 @@ noncomputable def packedValue {F : Type} [Field F] [Algebra Bit F] (s : F) (v : 
 
 private theorem evaluation {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin 16 → Bit) :
     aeval s (packedPolynomial v) = packedValue s v := by
-  simp only [packedPolynomial, map_sum, aeval_monomial, Matrix.mulVec, dotProduct, map_mul, Finset.sum_mul]
+  simp only [packedPolynomial, map_sum, aeval_monomial, Matrix.mulVec, dotProduct, map_mul]
   rw [Finset.sum_comm]
   unfold packedValue
   apply Finset.sum_congr rfl
@@ -132,7 +132,8 @@ private theorem evaluation {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin
   rw [coordinate, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
-  by_cases b : (masks.getD i.val 0).testBit j.val <;> simp [encoder, b]
+  simp only [encoder]
+  split <;> simp
 
 open scoped Classical in
 /-- Count a challenge once if *any* distinct Boolean packs collide at that
@@ -157,7 +158,7 @@ theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F
       exact (Finset.mem_filter.mp hs).2 (good s out)
     apply Multiset.mem_toFinset.mpr
     rw [mem_roots pn]
-    simpa [p, IsRoot, fixed]
+    simpa only [p, IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero] using fixed
   exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
     p.card_roots'.trans (natDegree_X_pow_sub_X large).le
 
