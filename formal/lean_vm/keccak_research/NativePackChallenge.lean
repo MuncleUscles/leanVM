@@ -90,4 +90,75 @@ theorem injective_at {F : Type} [Field F] [Fintype F] [Algebra Bit F]
   funext j
   simpa only [coefficient] using congrArg (fun p : Polynomial Bit => p.coeff j) h
 
+private theorem append_bit {F : Type} [Field F] (s : F) (bs : List Bool) (b : Bool) :
+    eval s (bs ++ [b]) = eval s bs + s^bs.length * (if b then 1 else 0) := by
+  induction bs with
+  | nil => simp [eval]
+  | cons c cs ih =>
+    simp only [List.cons_append, eval, List.length_cons, pow_succ, ih]
+    ring
+
+private theorem from_bits {F : Type} [Field F] (s : F) (m n : Nat) :
+    eval s ((List.range n).map m.testBit) =
+      ∑ j ∈ Finset.range n, (if m.testBit j then (1:F) else 0) * s^j := by
+  induction n with
+  | zero => simp [eval]
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.map_singleton, append_bit, ih, Finset.sum_range_succ]
+    simp [mul_comm]
+
+private theorem coordinate {F : Type} [Field F] (s : F) (i : Fin 16) :
+    (verifierWeights s).getD i.val 0 =
+      ∑ j : Fin 24, (if (masks.getD i.val 0).testBit j.val then (1:F) else 0) * s^j.val := by
+  have bounded : i.val < masks.length := i.isLt
+  rw [code_eq, weights, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem bounded]
+  change eval s (bits masks[i.val]) = _
+  rw [show masks.getD i.val 0 = masks[i.val] from by simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem bounded]]
+  rw [bits, from_bits]
+  exact (Fin.sum_univ_eq_sum_range _ _).symm
+
+/-- The linear combination uses the actual table of powers and its mask lookups
+from lines 90–95, as transcribed in credited bundle #271. -/
+noncomputable def packedValue {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin 16 → Bit) : F :=
+  ∑ i : Fin 16, algebraMap Bit F (v i) * (verifierWeights s).getD i.val 0
+
+private theorem evaluation {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin 16 → Bit) :
+    aeval s (packedPolynomial v) = packedValue s v := by
+  simp only [packedPolynomial, map_sum, aeval_monomial, Matrix.mulVec, dotProduct, map_mul, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  unfold packedValue
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [coordinate, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases b : (masks.getD i.val 0).testBit j.val <;> simp [encoder, b]
+
+open scoped Classical in
+/-- Count a challenge once if *any* distinct Boolean packs collide at that
+challenge. Inputs may be selected after the challenge. This counts only the
+Boolean encoder, not arbitrary field-valued messages in a GKR sumcheck. -/
+theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F]
+    (card : Fintype.card F = 2^128) :
+    (∀ s : F, s^(2^16 : Nat) ≠ s → Function.Injective (packedValue s)) ∧
+    (Finset.univ.filter (fun s : F => ¬Function.Injective (packedValue s))).card ≤ 2^16 := by
+  classical
+  have good (s : F) (out : s^(2^16 : Nat) ≠ s) : Function.Injective (packedValue s) := by
+    intro u v eq
+    exact injective_at card s out (by simpa only [evaluation] using eq)
+  refine ⟨good, ?_⟩
+  let p : Polynomial F := X^(2^16 : Nat) - X
+  have large : 1 < 2^16 := by decide
+  have pn : p ≠ 0 := X_pow_sub_X_ne_zero large
+  have subset : Finset.univ.filter (fun s : F => ¬Function.Injective (packedValue s)) ⊆ p.roots.toFinset := by
+    intro s hs
+    have fixed : s^(2^16 : Nat) = s := by
+      by_contra out
+      exact (Finset.mem_filter.mp hs).2 (good s out)
+    apply Multiset.mem_toFinset.mpr
+    rw [mem_roots pn]
+    simpa [p, IsRoot, fixed]
+  exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
+    p.card_roots'.trans (natDegree_X_pow_sub_X large).le
+
 end AnnexC.PackChallenge
