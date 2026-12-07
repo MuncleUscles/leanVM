@@ -1,0 +1,41 @@
+{
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "source_image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "runtime_image": "sha256:91e4d1b2290ebfc1bf07f291a15384a9b1a28b068277d12dce2ecfb5386f9f13",
+  "runtime_manifest_sha256": "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d34d",
+  "export_sha256": "dadcb3f10f5349c7bcf4d36277eee434be4bc73f863858cae67cebfdf4dd8fbc",
+  "export_bytes": 277267118,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron"
+  ],
+  "companion_commit": "d04ef48a4d49af5599ccdbb4e2ee9decf8960505",
+  "native_module": "NativeAdaptiveSurvival",
+  "audited_declarations": [
+    "AnnexC.AdaptiveSurvival.admitted_cap",
+    "AnnexC.AdaptiveSurvival.closed",
+    "AnnexC.AdaptiveSurvival.equations",
+    "AnnexC.AdaptiveSurvival.estimate_window",
+    "AnnexC.AdaptiveSurvival.padded_execution",
+    "AnnexC.DerivedDigest.invalid_of_wrong_replay",
+    "AnnexC.ExactZero.zero_test",
+    "AnnexC.KeccakHeight.height_range",
+    "AnnexC.LayerSurvival.paired",
+    "AnnexC.OpeningReduction.forget_eq",
+    "AnnexC.TablePoint.execution_bound",
+    "AnnexC.TablePoint.marginal",
+    "AnnexC.TablePoint.stages_with_survival",
+    "AnnexC.VerifierBound.exclusive_closing_budget",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ]
+}

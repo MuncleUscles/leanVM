@@ -10,6 +10,8 @@ Rebuild with `python3 verify_native.py /path/to/leanVM --opening adaptive-surviv
 
 All six pinned kernels accepted the native packing and header-height proofs. The packing export includes the credited bundle, leanVM’s `verifyKeccak`, and the signed-wire inverse theorem. [Packing receipt](packing-weight-native-check.json) · [Header-height receipt](keccak-height-check.json)
 
+The six independent kernels also accepted the 277,267,118-byte export of the adaptive bound. Its audited dependencies include `verifyExecution`, `verifyKeccak`, the table marginal and the erasure theorem. [Adaptive execution receipt](adaptive-survival-check.json)
+
 ## Result at the bounty revision
 
 The production transcript extractor now has a bound for one committed stack, all of its padded Keccak replays, and the execution it returns in leanVM’s single-permutation experiment. With at most 1,032,191 adversary calls to the forward or inverse permutation, the probability of acceptance without that joint result is at most `2^-105`. Extraction reads only the adversary’s transcript. The pinned Lean 4.36 compiler checked the theorem. [Signed statement](AgreementPermutation.lean#L244) · [Selected stack](AgreementStack.lean#L142)
