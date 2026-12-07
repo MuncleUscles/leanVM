@@ -95,7 +95,15 @@ ROUND_BUNDLE = "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835
 ROUND_THEOREM = f"B_{ROUND_BUNDLE}.Contribution.result"
 FOLDED_BUNDLE = "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d"
 FOLDED_THEOREM = f"B_{FOLDED_BUNDLE}.AnnexC.OpeningTables.opening_soundness"
+PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
+MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 OPENING_SCOPES = {
+    "middle": ("NativeMiddle", ["AnnexC.NativeMiddle.all_challenges", "AnnexC.NativeMiddle.detected_fails",
+               "AnnexC.DerivedRoundCompat.segments", "AnnexC.DerivedRoundCompat.permutation"],
+               {f"B_{MIDDLE_BUNDLE}.AnnexC.PaddedRows.touched_distance", f"B_{PADDING_BUNDLE}.Contribution.result",
+                "AnnexC.DerivedRoundCompat.round_eq", "LeanVM.Protocol.KeccakGkr.foldT_snoc",
+                "LeanVM.Protocol.KeccakGkr.inState", "LeanVM.Protocol.KeccakGkr.midAgree",
+                "LeanVM.Protocol.KeccakGkr.roundsFrom", "LeanVM.Semantics.keccakF1600"}),
     "adaptive": ("OpeningSumcheck", ["AnnexC.OpeningSumcheck.input_opening_bound"],
                  {ROUND_THEOREM, "AnnexCTranscript.decode_opening_iff", "AnnexCTranscript.polyEval"}),
     "native": ("NativeOpeningSumcheck", ["AnnexC.NativeOpeningSumcheck.native_bound"],
@@ -229,6 +237,23 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
+    elif opening == "middle":
+        base = Path(__file__).parent
+        for path, digest, module, imports in [
+            ("prior-art/keccak-256-padding.json", PADDING_BUNDLE, "CreditedPadding", ""),
+            ("research/artifacts/annex-c-padded-lane-distance.json", MIDDLE_BUNDLE, "ProposedLane",
+             "import CreditedPadding\n"),
+        ]:
+            raw = (base / path).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError(f"Unexpected proof bundle digest at {path}")
+            spec = json.loads(raw)
+            imports += "".join(f"import {m}\n" for m in spec["imports"])
+            (extra / f"{module}.lean").write_text(
+                f"{imports}namespace B_{digest}\n{spec['source']}\nend B_{digest}\n")
+        for module in ("NativeMiddle", "DerivedRoundCompat"):
+            shutil.copy(base / f"{module}.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeMiddle\n")
     elif opening:
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
@@ -331,8 +356,8 @@ def build_inside():
         opts = ["--trust=0", f"--root={root}"]
         if root == formal or root.parent == formal or root == src / "extra":
             opts += ["-DwarningAsError=true"]
-        if name in {"PortableVerifier", "SubmittedOpening"}:
-            # Preserve the signed source, which contains one redundant simp argument.
+        if name in {"PortableVerifier", "SubmittedOpening", "CreditedPadding"}:
+            # Preserve the original bundle bytes, including redundant simp arguments.
             opts.append("-Dlinter.unusedSimpArgs=false")
         if root == formal or root.parent == formal or root.name in {"VCVio", "PolyFun", "clean"}:
             opts += ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
