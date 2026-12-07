@@ -1,15 +1,32 @@
-# Annex C verifier conformance
+# Annex C verifier conformance and interactive soundness
 
-The parent of this research commit is leanEthereum/leanVM `d3228718029c792de015f75f469624ba2ac8f080`. `PortableVerifier.lean` contains the same source as the Keccak-track bundle after its two Mathlib imports. `PortableConformance.lean` imports the deployed protocol's formal verifier at that revision.
+The protocol revision is leanEthereum/leanVM `d3228718029c792de015f75f469624ba2ac8f080`. The first companion commit adds the verifier transcription and proves that it denotes the native verifier for every height, point and list of output values. PR #236 selected the exact terminal decoding theorem. Its signed proof passed the production checks and Studio awarded zero credit. The subsequent quantitative theorem uses the credited single-round bound from #88. [First companion commit](https://github.com/MuncleUscles/leanVM/commit/c6d1400768796fb38308e792f392e0dd100041a2) · [Research PR #236](https://github.com/MuncleUscles/keccak-proving/pull/236)
 
-`AnnexC.PortableConformance.verifier_eq` identifies the whole program for every height, point and list of output values using the native extension field, scalar injection, instructions and column type. `native_terminal_replay` identifies the terminal 64-read check with the executable tape decoder. Its multiplier and folded row come from the preceding sumchecks. `AnnexCTranscript.opening_trace` describes the two returned opening points and the final read suffix in the transcribed program. The selected research theorem is `AnnexCTranscript.decode_opening_iff`.
+## Statements
 
-Run from `formal/lean_vm` with the repository's pinned Lean 4.36 toolchain.
+| Theorem | Event or equality |
+| --- | --- |
+| `PortableConformance.verifier_eq` | Instantiating the transcription with leanVM's native instructions and field gives the pinned verifier program for every input. |
+| `OpeningTables.opening_soundness` | From a false Boolean-cube sum of two fixed 64-lane tables, the probability of passing all ten adaptive compressed rounds with truthful right-table slices is at most `20/|F|`. The proof constructs all honest quadratic round polynomials. |
+| `NativeOpeningTables.target_eq`, `guard_weight`, `returned_slice`, `native_bound` | The fixed tables come from the pinned claim and column. Their remaining sum agrees with the actual protocol at every prefix. Their entries give the native guard coefficients and accepted true bit slices. At the pinned field the bound specializes to `20/2^128`. |
+| `NativeOpeningTrace.native_success_bound` | From a false, well-shaped claim, the native program returns the expected opening point and truthful slices of a fixed column with probability at most `20/2^128`. Each of the two transmitted coefficients in each of ten rounds may depend on earlier draws. All 64 terminal answers may depend on the complete challenge vector. |
+| `TablePoint.execution_equations` | For a fixed column, the probability of a return at height `h = P+4` with truthful openings and a false Annex C equation is at most `(25h + 938)/2^128`. The table sumcheck supplies the point and the prover supplies the 25 lane evaluations. |
+| `OpeningReduction.padded_digest` | Fix a path through the input and output rows that produces a wrong Ethereum Keccak-256 digest. The same bound applies when the actual output evaluations agree with the reported table and the openings are true. This covers the 136-byte rate, terminal padding block, all 24 rounds and paired-layer packing. |
+| `OpeningReduction.forget_eq` | Erasing the recorded height and opening results gives the pinned seven-phase `verifyExecution` program. |
+
+The theorems are in the `AnnexC` namespace. The native opening proof uses the upstream honest polynomials on the four instance coordinates and six slot coordinates, and leanVM's `VerifierProgram.after` for the transcript. It instantiates the adaptive induction in `OpeningSumcheck.lean` using the single-round root count from PR #88 and the terminal decoder from PR #236. [Pinned input opening and final relation](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Gkr.lean#L713-L752) · [Single-round theorem](https://github.com/MuncleUscles/keccak-proving/pull/88)
+
+The full-program result uses the native 128-bit binary challenge distribution, a column fixed before sampling and truthful returned openings. The KoalaBear quintic construction represents binary arithmetic with constrained signed bits. Proof that a deployed commitment enforces the opening hypotheses and confirmation from leanVM that it recognizes the representation remain open. At height 17 the bound is `1363/2^128`, about 117.6 bits for the stated event. PR #96 previously derived the normalized numerator and PR #159 analyzed a 24-round schedule. This companion binds the probability to the actual verifier transcript and padded input path. [Annex C soundness section](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L142-L156) · [Prior accounting](https://github.com/MuncleUscles/keccak-proving/pull/96) · [Prior schedule proof](https://github.com/MuncleUscles/keccak-proving/pull/159)
+
+## Reproduction
+
+Run from the root of this checkout. The driver requires Python 3.11 or later, Git, Docker and the pinned six-kernel verifier image identified in `verify.py`. It reads the exact protocol revision from Git, fetches the dependency revisions from its lockfile, checks the Rust and Lean constants, and runs proof compilation and kernel checks offline. Use `--package-checkouts DIRECTORY` to reuse local pinned checkouts.
 
 ```sh
-lake build +LeanVM.Protocol.Compile.Prog
-lake env lean --trust=0 --root=keccak_research -o keccak_research/PortableVerifier.olean keccak_research/PortableVerifier.lean
-lake env sh -c 'export LEAN_PATH="$PWD/keccak_research:$LEAN_PATH"; exec lean --trust=0 --root=keccak_research keccak_research/PortableConformance.lean'
+python3 formal/lean_vm/keccak_research/verify_native.py . --opening tables --receipt /tmp/annex-c-tables.json
+python3 formal/lean_vm/keccak_research/verify_native.py . --opening trace --receipt /tmp/annex-c-opening.json
+python3 formal/lean_vm/keccak_research/verify_native.py . --public-statement --receipt /tmp/annex-c-table.json
+python3 formal/lean_vm/keccak_research/verify_native.py . --opening execution --receipt /tmp/annex-c-execution.json
 ```
 
-This contribution establishes operational conformance. The end-to-end probability bound, the intended KoalaBear representation and maintainer sign-off remain open.
+The driver audits the selected Lean declarations in the proof export. Each success receipt records the export hash, source hashes and six independent kernel results. The track evaluates scored bundles separately. The [maintainer review questions](REVIEW.md) identify the field, commitment and public-statement choices requiring upstream confirmation.

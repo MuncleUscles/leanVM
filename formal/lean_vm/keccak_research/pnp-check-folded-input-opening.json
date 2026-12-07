@@ -1,0 +1,366 @@
+{
+  "result": "pass",
+  "mode": "isolated",
+  "verified": true,
+  "production_verified": true,
+  "verification": "verified",
+  "checker": "open-mathematics-v5",
+  "problem": "keccak-proving",
+  "repository": "MuncleUscles/keccak-proving",
+  "head": "1111111111111111111111111111111111111111",
+  "base": "2222222222222222222222222222222222222222",
+  "protocol_commit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
+  "policy": "2016e8845a707e5d6fe5c01ae59dd43fc9eb2e1cc675aaae92accdd8bb7f8722",
+  "toolchain": "lean4:4.36.0",
+  "image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "bundle_hash": "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d",
+  "artifact_hash": "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d",
+  "assembly_hash": "189b01d92f783b893d381403a4d538afc3c9467398fbf5f873e0a6fe52b6409a",
+  "proof_hash": "92b0ad67f191aff44a682e53570ed61badf5f8d1136093cf0a3572bdd0772258",
+  "statement_hash": "f05bf3d97070ce423a1e35149d0e78f587b0ecced068b722c4e5a51abb7e182d",
+  "proposition_hash": "664d5ea915fb13a2db47203465c31a04abf46d2a8cd0bfc4f71e46f9458f74ed",
+  "formal_statement": "theorem : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app Fintype.{0} #1) (forall (app DecidableEq.{(succ 0)} #2) (forall (app (app (app CharP.{0} #3) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #3) (app (app Ring.toAddGroupWithOne.{0} #3) (app (app DivisionRing.toRing.{0} #3) (app (app Field.toDivisionRing.{0} #3) #2))))) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2))) (forall (app SELF.AnnexC.OpeningTables.Table #4) (forall (app SELF.AnnexC.OpeningTables.Table #5) (forall (forall (app List.{0} #6) (forall #7 (app (app Prod.{0,0} #8) #8))) (forall (forall (app List.{0} #7) (app List.{0} #8)) (forall (forall (app List.{0} #8) (app List.{0} (app Option.{0} #9))) (forall (forall (app List.{0} #9) (app List.{0} (app Option.{0} #10))) (forall #10 (forall (app (app (app Ne.{(succ 0)} #11) #0) (app (app (app (app (app SELF.AnnexC.OpeningTables.target #11) #10) #6) #5) (app List.nil.{0} #11))) (app (app (app (app LE.le.{0} Rat) Rat.instLE) (app (app (app (app (app (app (app (app SELF.AnnexC.OpeningSumcheck.average #12) #11) #10) #5) (app (app (app (app (app (app (app (app SELF.AnnexC.OpeningTables.success #12) #11) #9) #7) #6) #4) #3) #2)) (app (app (app OfNat.ofNat.{0} Nat) 10) (app instOfNatNat 10))) (app List.nil.{0} #12)) #1)) (app (app (app (app (app (app HDiv.hDiv.{0,0,0} Rat) Rat) Rat) (app (app instHDiv.{0} Rat) Rat.instDiv)) (app (app (app OfNat.ofNat.{0} Rat) 20) (app Rat.instOfNat 20))) (app (app (app Nat.cast.{0} Rat) Rat.instNatCast) (app (app Fintype.card.{0} #12) #10)))))))))))))))))\ndef SELF.AnnexC.OpeningSumcheck.average : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app Fintype.{0} #1) (forall (forall (app List.{0} #2) (forall #3 (app (app Prod.{0,0} #4) #4))) (forall (forall (app List.{0} #3) (forall #4 Rat)) (forall Nat (forall (app List.{0} #5) (forall #6 Rat)))))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app Fintype.{0} #1) (lambda (forall (app List.{0} #2) (forall #3 (app (app Prod.{0,0} #4) #4))) (lambda (forall (app List.{0} #3) (forall #4 Rat)) (lambda Nat (lambda (app List.{0} #5) (lambda #6 (app (app (app (app (app Nat.brecOn.{(succ 0)} (lambda Nat (forall (app List.{0} #8) (forall #9 Rat)))) #2) (app (app (app (app (app SELF.AnnexC.OpeningSumcheck.average._f #7) #6) #5) #4) #3)) #1) #0)))))))))\ndef SELF.AnnexC.OpeningSumcheck.average._f : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app Fintype.{0} #1) (forall (forall (app List.{0} #2) (forall #3 (app (app Prod.{0,0} #4) #4))) (forall (forall (app List.{0} #3) (forall #4 Rat)) (forall Nat (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #6) (forall #7 Rat)))) #0) (forall (app List.{0} #6) (forall #7 Rat))))))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app Fintype.{0} #1) (lambda (forall (app List.{0} #2) (forall #3 (app (app Prod.{0,0} #4) #4))) (lambda (forall (app List.{0} #3) (forall #4 Rat)) (lambda Nat (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #6) (forall #7 Rat)))) #0) (lambda (app List.{0} #6) (lambda #7 (app (app (app (app (app (app (app (app SELF.AnnexC.OpeningSumcheck.average.match_1.{(succ 0)} #8) (lambda Nat (lambda (app List.{0} #9) (lambda #10 (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #12) (forall #13 Rat)))) #2) Rat))))) #3) #1) #0) (lambda (app List.{0} #8) (lambda #9 (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #11) (forall #12 Rat)))) (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) (app (app #7 #2) #1))))) (lambda Nat (lambda (app List.{0} #9) (lambda #10 (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #12) (forall #13 Rat)))) (app Nat.succ #2)) (app (app (app (app (app (app HDiv.hDiv.{0,0,0} Rat) Rat) Rat) (app (app instHDiv.{0} Rat) Rat.instDiv)) (app (app (app (app (app Finset.sum.{0,0} #12) Rat) Rat.addCommMonoid) (app (app Finset.univ.{0} #12) #10)) (lambda #12 (app (app (proj PProd 0 #1) (app (app (app (app (app (app HAppend.hAppend.{0,0,0} (app List.{0} #13)) (app List.{0} #13)) (app List.{0} #13)) (app (app instHAppendOfAppend.{0} (app List.{0} #13)) (app List.instAppend.{0} #13))) #3) (app (app (app List.cons.{0} #13) #0) (app List.nil.{0} #13)))) (app (app (app (app (app SELF.AnnexC.OpeningSumcheck.packetEval #13) #12) (app (app #10 #3) #2)) #2) #0))))) (app (app (app Nat.cast.{0} Rat) Rat.instNatCast) (app (app Fintype.card.{0} #12) #10)))))))) #2))))))))))\ndef SELF.AnnexC.OpeningSumcheck.average.match_1 : (forall (Sort (succ 0)) (forall (forall Nat (forall (app List.{0} #1) (forall #2 (Sort u0)))) (forall Nat (forall (app List.{0} #2) (forall #3 (forall (forall (app List.{0} #4) (forall #5 (app (app (app #5 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #1) #0))) (forall (forall Nat (forall (app List.{0} #6) (forall #7 (app (app (app #7 (app Nat.succ #2)) #1) #0)))) (app (app (app #5 #4) #3) #2)))))))) := (lambda (Sort (succ 0)) (lambda (forall Nat (forall (app List.{0} #1) (forall #2 (Sort u0)))) (lambda Nat (lambda (app List.{0} #2) (lambda #3 (lambda (forall (app List.{0} #4) (forall #5 (app (app (app #5 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #1) #0))) (lambda (forall Nat (forall (app List.{0} #6) (forall #7 (app (app (app #7 (app Nat.succ #2)) #1) #0)))) (app (app (app (app Nat.casesOn.{u0} (lambda Nat (app (app (app #6 #0) #4) #3))) #4) (app (app #1 #3) #2)) (lambda Nat (app (app (app #1 #0) #4) #3))))))))))\ndef SELF.AnnexC.OpeningSumcheck.packetEval : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app (app Prod.{0,0} #1) #1) (forall #2 (forall #3 #4))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app (app Prod.{0,0} #1) #1) (lambda #2 (lambda #3 (app (app (app (app SELF.AnnexCTranscript.polyEval #4) (app (app CommSemiring.toSemiring.{0} #4) (app (app Semifield.toCommSemiring.{0} #4) (app (app Field.toSemifield.{0} #4) #3)))) (app (app (app List.cons.{0} #4) (app (app (app Prod.fst.{0,0} #4) #4) #2)) (app (app (app List.cons.{0} #4) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} #4) #4) #4) (app (app instHAdd.{0} #4) (app (app Distrib.toAdd.{0} #4) (app (app instDistribOfSemiring.{0} #4) (app (app CommSemiring.toSemiring.{0} #4) (app (app Semifield.toCommSemiring.{0} #4) (app (app Field.toSemifield.{0} #4) #3))))))) #1) (app (app (app Prod.snd.{0,0} #4) #4) #2))) (app (app (app List.cons.{0} #4) (app (app (app Prod.snd.{0,0} #4) #4) #2)) (app List.nil.{0} #4))))) #0))))))\ndef SELF.AnnexC.OpeningTables.Table : (forall (Sort (succ 0)) (Sort (succ 0))) := (lambda (Sort (succ 0)) (forall (app Fin (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))) (forall Nat #2)))\ndef SELF.AnnexC.OpeningTables.success : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app DecidableEq.{(succ 0)} #1) (forall (app SELF.AnnexC.OpeningTables.Table #2) (forall (app SELF.AnnexC.OpeningTables.Table #3) (forall (forall (app List.{0} #4) (app List.{0} #5)) (forall (forall (app List.{0} #5) (app List.{0} (app Option.{0} #6))) (forall (forall (app List.{0} #6) (app List.{0} (app Option.{0} #7))) (forall (app List.{0} #7) (forall #8 Rat)))))))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app DecidableEq.{(succ 0)} #1) (lambda (app SELF.AnnexC.OpeningTables.Table #2) (lambda (app SELF.AnnexC.OpeningTables.Table #3) (lambda (forall (app List.{0} #4) (app List.{0} #5)) (lambda (forall (app List.{0} #5) (app List.{0} (app Option.{0} #6))) (lambda (forall (app List.{0} #6) (app List.{0} (app Option.{0} #7))) (lambda (app List.{0} #7) (lambda #8 (app (app (app (app (app ite.{(succ 0)} Rat) (app (app And (app (app (app Eq.{(succ 0)} (app Option.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))))) (app (app (app (app (app (app (app SELF.AnnexCTranscript.decodeOpening #9) (app (app CommSemiring.toSemiring.{0} #9) (app (app Semifield.toCommSemiring.{0} #9) (app (app Field.toSemifield.{0} #9) #8)))) #7) (app (app (app OfNat.ofNat.{0} #9) 1) (app (app One.toOfNat1.{0} #9) (app (app AddMonoidWithOne.toOne.{0} #9) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #9) (app (app Ring.toAddGroupWithOne.{0} #9) (app (app DivisionRing.toRing.{0} #9) (app (app Field.toDivisionRing.{0} #9) #8)))))))) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #6) #1)) #0) (app #3 #1))) (app (app Option.some.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9)))) (app (app (app (app Prod.mk.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))) (app #4 #1)) (app #2 #1))))) (app (app (app Eq.{(succ 0)} (app List.{0} #9)) (app #4 #1)) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #5) #1)))) (app (app (app (app instDecidableAnd (app (app (app Eq.{(succ 0)} (app Option.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))))) (app (app (app (app (app (app (app SELF.AnnexCTranscript.decodeOpening #9) (app (app CommSemiring.toSemiring.{0} #9) (app (app Semifield.toCommSemiring.{0} #9) (app (app Field.toSemifield.{0} #9) #8)))) #7) (app (app (app OfNat.ofNat.{0} #9) 1) (app (app One.toOfNat1.{0} #9) (app (app AddMonoidWithOne.toOne.{0} #9) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #9) (app (app Ring.toAddGroupWithOne.{0} #9) (app (app DivisionRing.toRing.{0} #9) (app (app Field.toDivisionRing.{0} #9) #8)))))))) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #6) #1)) #0) (app #3 #1))) (app (app Option.some.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9)))) (app (app (app (app Prod.mk.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))) (app #4 #1)) (app #2 #1))))) (app (app (app Eq.{(succ 0)} (app List.{0} #9)) (app #4 #1)) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #5) #1))) (app (app (app (app Option.instDecidableEq.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9)))) (lambda (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))) (lambda (app (app Prod.{0,0} (app List.{0} #10)) (app List.{0} (app Option.{0} #10))) (app (app (app (app (app (app instDecidableEqProd.{0,0} (app List.{0} #11)) (app List.{0} (app Option.{0} #11))) (lambda (app List.{0} #11) (lambda (app List.{0} #12) (app (app (app (app instDecidableEqList.{0} #13) #11) #1) #0)))) (lambda (app List.{0} (app Option.{0} #11)) (lambda (app List.{0} (app Option.{0} #12)) (app (app (app (app instDecidableEqList.{0} (app Option.{0} #13)) (lambda (app Option.{0} #13) (lambda (app Option.{0} #14) (app (app (app (app Option.instDecidableEq.{0} #15) #13) #1) #0)))) #1) #0)))) #1) #0)))) (app (app (app (app (app (app (app SELF.AnnexCTranscript.decodeOpening #9) (app (app CommSemiring.toSemiring.{0} #9) (app (app Semifield.toCommSemiring.{0} #9) (app (app Field.toSemifield.{0} #9) #8)))) #7) (app (app (app OfNat.ofNat.{0} #9) 1) (app (app One.toOfNat1.{0} #9) (app (app AddMonoidWithOne.toOne.{0} #9) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #9) (app (app Ring.toAddGroupWithOne.{0} #9) (app (app DivisionRing.toRing.{0} #9) (app (app Field.toDivisionRing.{0} #9) #8)))))))) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #6) #1)) #0) (app #3 #1))) (app (app Option.some.{0} (app (app Prod.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9)))) (app (app (app (app Prod.mk.{0,0} (app List.{0} #9)) (app List.{0} (app Option.{0} #9))) (app #4 #1)) (app #2 #1))))) (app (app (app (app instDecidableEqList.{0} #9) #7) (app #4 #1)) (app (app (app (app SELF.AnnexC.OpeningTables.rows #9) #8) #5) #1)))) (app (app (app OfNat.ofNat.{0} Rat) 1) (app Rat.instOfNat 1))) (app (app (app OfNat.ofNat.{0} Rat) 0) (app Rat.instOfNat 0)))))))))))))\ndef SELF.AnnexC.OpeningTables.rows : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app SELF.AnnexC.OpeningTables.Table #1) (forall (app List.{0} #2) (app List.{0} #3))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app SELF.AnnexC.OpeningTables.Table #1) (lambda (app List.{0} #2) (app (app (app List.ofFn.{0} #3) (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))) (lambda (app Fin (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))) (app (app (app (app SELF.AnnexC.OpeningTables.fold #4) #3) (app #2 #0)) #1)))))))\ndef SELF.AnnexC.OpeningTables.fold : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (forall Nat #2) (forall (app List.{0} #2) #3)))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (forall Nat #2) (lambda (app List.{0} #2) (app (app (app (app (app Finset.sum.{0,0} Nat) #3) (app (app Semiring.toAddCommMonoid.{0} #3) (app (app CommSemiring.toSemiring.{0} #3) (app (app Semifield.toCommSemiring.{0} #3) (app (app Field.toSemifield.{0} #3) #2))))) (app Finset.range (app (app (app OfNat.ofNat.{0} Nat) 1024) (app instOfNatNat 1024)))) (lambda Nat (app (app (app (app (app (app HMul.hMul.{0,0,0} #4) #4) #4) (app (app instHMul.{0} #4) (app (app Distrib.toMul.{0} #4) (app (app instDistribOfSemiring.{0} #4) (app (app CommSemiring.toSemiring.{0} #4) (app (app Semifield.toCommSemiring.{0} #4) (app (app Field.toSemifield.{0} #4) #3))))))) (app (app (app (app SELF.AnnexC.OpeningTables.eqWeight #4) #3) #1) #0)) (app #2 #0))))))))\ndef SELF.AnnexC.OpeningTables.eqWeight : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app List.{0} #1) (forall Nat #3)))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app List.{0} #1) (lambda Nat (app (app (app (app (app List.brecOn.{(succ 0),0} #3) (lambda (app List.{0} #3) (forall Nat #5))) #1) (app (app SELF.AnnexC.OpeningTables.eqWeight._f #3) #2)) #0)))))\ndef SELF.AnnexC.OpeningTables.eqWeight._f : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app List.{0} #1) (forall (app (app (app List.below.{(succ 0),0} #2) (lambda (app List.{0} #2) (forall Nat #4))) #0) (forall Nat #4))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app List.{0} #1) (lambda (app (app (app List.below.{(succ 0),0} #2) (lambda (app List.{0} #2) (forall Nat #4))) #0) (lambda Nat (app (app (app (app (app (app (app SELF.AnnexC.OpeningTables.eqWeight.match_1.{(succ 0)} #4) (lambda (app List.{0} #4) (lambda Nat (forall (app (app (app List.below.{(succ 0),0} #6) (lambda (app List.{0} #6) (forall Nat #8))) #1) #7)))) #2) #0) (lambda Nat (lambda (app (app (app List.below.{(succ 0),0} #5) (lambda (app List.{0} #5) (forall Nat #7))) (app List.nil.{0} #5)) (app (app (app OfNat.ofNat.{0} #6) 1) (app (app One.toOfNat1.{0} #6) (app (app AddMonoidWithOne.toOne.{0} #6) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #6) (app (app Ring.toAddGroupWithOne.{0} #6) (app (app DivisionRing.toRing.{0} #6) (app (app Field.toDivisionRing.{0} #6) #5)))))))))) (lambda #4 (lambda (app List.{0} #5) (lambda Nat (lambda (app (app (app List.below.{(succ 0),0} #7) (lambda (app List.{0} #7) (forall Nat #9))) (app (app (app List.cons.{0} #7) #2) #1)) (app (app (app (app (app (app HMul.hMul.{0,0,0} #8) #8) #8) (app (app instHMul.{0} #8) (app (app Distrib.toMul.{0} #8) (app (app instDistribOfSemiring.{0} #8) (app (app CommSemiring.toSemiring.{0} #8) (app (app Semifield.toCommSemiring.{0} #8) (app (app Field.toSemifield.{0} #8) #7))))))) (app (app (app (app (app ite.{(succ 0)} #8) (app (app (app Eq.{(succ 0)} Nat) (app (app (app (app (app (app HMod.hMod.{0,0,0} Nat) Nat) Nat) (app (app instHMod.{0} Nat) Nat.instMod)) #1) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2)))) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1)))) (app (app instDecidableEqNat (app (app (app (app (app (app HMod.hMod.{0,0,0} Nat) Nat) Nat) (app (app instHMod.{0} Nat) Nat.instMod)) #1) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2)))) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1)))) #3) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} #8) #8) #8) (app (app instHAdd.{0} #8) (app (app Distrib.toAdd.{0} #8) (app (app instDistribOfSemiring.{0} #8) (app (app CommSemiring.toSemiring.{0} #8) (app (app Semifield.toCommSemiring.{0} #8) (app (app Field.toSemifield.{0} #8) #7))))))) (app (app (app OfNat.ofNat.{0} #8) 1) (app (app One.toOfNat1.{0} #8) (app (app AddMonoidWithOne.toOne.{0} #8) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #8) (app (app Ring.toAddGroupWithOne.{0} #8) (app (app DivisionRing.toRing.{0} #8) (app (app Field.toDivisionRing.{0} #8) #7)))))))) #3))) (app (proj PProd 0 #0) (app (app (app (app (app (app HDiv.hDiv.{0,0,0} Nat) Nat) Nat) (app (app instHDiv.{0} Nat) Nat.instDiv)) #1) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2)))))))))) #1))))))\ndef SELF.AnnexC.OpeningTables.eqWeight.match_1 : (forall (Sort (succ 0)) (forall (forall (app List.{0} #0) (forall Nat (Sort u0))) (forall (app List.{0} #1) (forall Nat (forall (forall Nat (app (app #3 (app List.nil.{0} #4)) #0)) (forall (forall #4 (forall (app List.{0} #5) (forall Nat (app (app #6 (app (app (app List.cons.{0} #7) #2) #1)) #0)))) (app (app #4 #3) #2))))))) := (lambda (Sort (succ 0)) (lambda (forall (app List.{0} #0) (forall Nat (Sort u0))) (lambda (app List.{0} #1) (lambda Nat (lambda (forall Nat (app (app #3 (app List.nil.{0} #4)) #0)) (lambda (forall #4 (forall (app List.{0} #5) (forall Nat (app (app #6 (app (app (app List.cons.{0} #7) #2) #1)) #0)))) (app (app (app (app (app List.casesOn.{u0,0} #5) (lambda (app List.{0} #5) (app (app #5 #0) #3))) #3) (app #1 #2)) (lambda #5 (lambda (app List.{0} #6) (app (app (app #2 #1) #0) #4))))))))))\ndef SELF.AnnexC.OpeningTables.target : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app SELF.AnnexC.OpeningTables.Table #1) (forall (app SELF.AnnexC.OpeningTables.Table #2) (forall (app List.{0} #3) #4))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app SELF.AnnexC.OpeningTables.Table #1) (lambda (app SELF.AnnexC.OpeningTables.Table #2) (lambda (app List.{0} #3) (app (app (app (app (app SELF.AnnexC.OpeningTables.cube #4) #3) (app (app (app (app SELF.AnnexC.OpeningTables.folded #4) #3) #2) #1)) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) (app (app (app OfNat.ofNat.{0} Nat) 10) (app instOfNatNat 10))) (app (app List.length.{0} #4) #0))) #0))))))\ndef SELF.AnnexC.OpeningTables.cube : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (forall (app List.{0} #1) #2) (forall Nat (forall (app List.{0} #3) #4))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (forall (app List.{0} #1) #2) (lambda Nat (lambda (app List.{0} #3) (app (app (app (app Nat.brecOn.{(succ 0)} (lambda Nat (forall (app List.{0} #5) #6))) #1) (app (app (app SELF.AnnexC.OpeningTables.cube._f #4) #3) #2)) #0))))))\ndef SELF.AnnexC.OpeningTables.cube._f : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (forall (app List.{0} #1) #2) (forall Nat (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #4) #5))) #0) (forall (app List.{0} #4) #5)))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (forall (app List.{0} #1) #2) (lambda Nat (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #4) #5))) #0) (lambda (app List.{0} #4) (app (app (app (app (app (app (app SELF.AnnexC.OpeningTables.cube.match_1.{(succ 0)} #5) (lambda Nat (lambda (app List.{0} #6) (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #8) #9))) #1) #8)))) #2) #0) (lambda (app List.{0} #5) (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #7) #8))) (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) (app #5 #1)))) (lambda Nat (lambda (app List.{0} #6) (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall (app List.{0} #8) #9))) (app Nat.succ #1)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} #8) #8) #8) (app (app instHAdd.{0} #8) (app (app Distrib.toAdd.{0} #8) (app (app instDistribOfSemiring.{0} #8) (app (app CommSemiring.toSemiring.{0} #8) (app (app Semifield.toCommSemiring.{0} #8) (app (app Field.toSemifield.{0} #8) #7))))))) (app (proj PProd 0 #0) (app (app (app (app (app (app HAppend.hAppend.{0,0,0} (app List.{0} #8)) (app List.{0} #8)) (app List.{0} #8)) (app (app instHAppendOfAppend.{0} (app List.{0} #8)) (app List.instAppend.{0} #8))) #1) (app (app (app List.cons.{0} #8) (app (app (app OfNat.ofNat.{0} #8) 0) (app (app Zero.toOfNat0.{0} #8) (app (app MulZeroClass.toZero.{0} #8) (app (app instMulZeroClassOfSemiring.{0} #8) (app (app CommSemiring.toSemiring.{0} #8) (app (app Semifield.toCommSemiring.{0} #8) (app (app Field.toSemifield.{0} #8) #7)))))))) (app List.nil.{0} #8))))) (app (proj PProd 0 #0) (app (app (app (app (app (app HAppend.hAppend.{0,0,0} (app List.{0} #8)) (app List.{0} #8)) (app List.{0} #8)) (app (app instHAppendOfAppend.{0} (app List.{0} #8)) (app List.instAppend.{0} #8))) #1) (app (app (app List.cons.{0} #8) (app (app (app OfNat.ofNat.{0} #8) 1) (app (app One.toOfNat1.{0} #8) (app (app AddMonoidWithOne.toOne.{0} #8) (app (app AddGroupWithOne.toAddMonoidWithOne.{0} #8) (app (app Ring.toAddGroupWithOne.{0} #8) (app (app DivisionRing.toRing.{0} #8) (app (app Field.toDivisionRing.{0} #8) #7)))))))) (app List.nil.{0} #8))))))))) #1)))))))\ndef SELF.AnnexC.OpeningTables.cube.match_1 : (forall (Sort (succ 0)) (forall (forall Nat (forall (app List.{0} #1) (Sort u0))) (forall Nat (forall (app List.{0} #2) (forall (forall (app List.{0} #3) (app (app #3 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #0)) (forall (forall Nat (forall (app List.{0} #5) (app (app #5 (app Nat.succ #1)) #0))) (app (app #4 #3) #2))))))) := (lambda (Sort (succ 0)) (lambda (forall Nat (forall (app List.{0} #1) (Sort u0))) (lambda Nat (lambda (app List.{0} #2) (lambda (forall (app List.{0} #3) (app (app #3 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #0)) (lambda (forall Nat (forall (app List.{0} #5) (app (app #5 (app Nat.succ #1)) #0))) (app (app (app (app Nat.casesOn.{u0} (lambda Nat (app (app #5 #0) #3))) #3) (app #1 #2)) (lambda Nat (app (app #1 #0) #3)))))))))\ndef SELF.AnnexC.OpeningTables.folded : (forall (Sort (succ 0)) (forall (app Field.{0} #0) (forall (app SELF.AnnexC.OpeningTables.Table #1) (forall (app SELF.AnnexC.OpeningTables.Table #2) (forall (app List.{0} #3) #4))))) := (lambda (Sort (succ 0)) (lambda (app Field.{0} #0) (lambda (app SELF.AnnexC.OpeningTables.Table #1) (lambda (app SELF.AnnexC.OpeningTables.Table #2) (lambda (app List.{0} #3) (app (app (app (app (app Finset.sum.{0,0} (app Fin (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64)))) #4) (app (app Semiring.toAddCommMonoid.{0} #4) (app (app CommSemiring.toSemiring.{0} #4) (app (app Semifield.toCommSemiring.{0} #4) (app (app Field.toSemifield.{0} #4) #3))))) (app (app Finset.univ.{0} (app Fin (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64)))) (app Fin.fintype (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))))) (lambda (app Fin (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))) (app (app (app (app (app (app HMul.hMul.{0,0,0} #5) #5) #5) (app (app instHMul.{0} #5) (app (app Distrib.toMul.{0} #5) (app (app instDistribOfSemiring.{0} #5) (app (app CommSemiring.toSemiring.{0} #5) (app (app Semifield.toCommSemiring.{0} #5) (app (app Field.toSemifield.{0} #5) #4))))))) (app (app (app (app SELF.AnnexC.OpeningTables.fold #5) #4) (app #3 #0)) #1)) (app (app (app (app SELF.AnnexC.OpeningTables.fold #5) #4) (app #2 #0)) #1)))))))))\ndef SELF.AnnexCTranscript.decodeOpening : (forall (Sort (succ 0)) (forall (app Semiring.{0} #0) (forall (app DecidableEq.{(succ 0)} #1) (forall #2 (forall (app List.{0} #3) (forall #4 (forall (app List.{0} (app Option.{0} #5)) (app Option.{0} (app (app Prod.{0,0} (app List.{0} #6)) (app List.{0} (app Option.{0} #6))))))))))) := (lambda (Sort (succ 0)) (lambda (app Semiring.{0} #0) (lambda (app DecidableEq.{(succ 0)} #1) (lambda #2 (lambda (app List.{0} #3) (lambda #4 (lambda (app List.{0} (app Option.{0} #5)) (let (app List.{0} (app Option.{0} #6)) (app (app (app List.take.{0} (app Option.{0} #6)) SELF.AnnexCTranscript.kBits) #0) (let (app List.{0} #7) (app (app (app (app List.filterMap.{0,0} (app Option.{0} #7)) #7) (app id.{(succ 0)} (app Option.{0} #7))) #0) (app (app (app (app (app ite.{(succ 0)} (app Option.{0} (app (app Prod.{0,0} (app List.{0} #8)) (app List.{0} (app Option.{0} #8))))) (app (app And (app (app (app Eq.{(succ 0)} Nat) (app (app List.length.{0} #8) #0)) SELF.AnnexCTranscript.kBits)) (app (app And (app (app (app Eq.{(succ 0)} (app List.{0} (app Option.{0} #8))) #1) (app (app (app (app List.map.{0,0} #8) (app Option.{0} #8)) (app Option.some.{0} #8)) #0))) (app (app (app Eq.{(succ 0)} #8) (app (app (app (app (app (app HMul.hMul.{0,0,0} #8) #8) #8) (app (app instHMul.{0} #8) (app (app Distrib.toMul.{0} #8) (app (app instDistribOfSemiring.{0} #8) #7)))) #5) (app (app (app (app SELF.AnnexCTranscript.dot #8) #7) #4) #0))) #3)))) (app (app (app (app instDecidableAnd (app (app (app Eq.{(succ 0)} Nat) (app (app List.length.{0} #8) #0)) SELF.AnnexCTranscript.kBits)) (app (app And (app (app (app Eq.{(succ 0)} (app List.{0} (app Option.{0} #8))) #1) (app (app (app (app List.map.{0,0} #8) (app Option.{0} #8)) (app Option.some.{0} #8)) #0))) (app (app (app Eq.{(succ 0)} #8) (app (app (app (app (app (app HMul.hMul.{0,0,0} #8) #8) #8) (app (app instHMul.{0} #8) (app (app Distrib.toMul.{0} #8) (app (app instDistribOfSemiring.{0} #8) #7)))) #5) (app (app (app (app SELF.AnnexCTranscript.dot #8) #7) #4) #0))) #3))) (app (app instDecidableEqNat (app (app List.length.{0} #8) #0)) SELF.AnnexCTranscript.kBits)) (app (app (app (app instDecidableAnd (app (app (app Eq.{(succ 0)} (app List.{0} (app Option.{0} #8))) #1) (app (app (app (app List.map.{0,0} #8) (app Option.{0} #8)) (app Option.some.{0} #8)) #0))) (app (app (app Eq.{(succ 0)} #8) (app (app (app (app (app (app HMul.hMul.{0,0,0} #8) #8) #8) (app (app instHMul.{0} #8) (app (app Distrib.toMul.{0} #8) (app (app instDistribOfSemiring.{0} #8) #7)))) #5) (app (app (app (app SELF.AnnexCTranscript.dot #8) #7) #4) #0))) #3)) (app (app (app (app instDecidableEqList.{0} (app Option.{0} #8)) (lambda (app Option.{0} #8) (lambda (app Option.{0} #9) (app (app (app (app Option.instDecidableEq.{0} #10) #8) #1) #0)))) #1) (app (app (app (app List.map.{0,0} #8) (app Option.{0} #8)) (app Option.some.{0} #8)) #0))) (app (app #6 (app (app (app (app (app (app HMul.hMul.{0,0,0} #8) #8) #8) (app (app instHMul.{0} #8) (app (app Distrib.toMul.{0} #8) (app (app instDistribOfSemiring.{0} #8) #7)))) #5) (app (app (app (app SELF.AnnexCTranscript.dot #8) #7) #4) #0))) #3)))) (app (app Option.some.{0} (app (app Prod.{0,0} (app List.{0} #8)) (app List.{0} (app Option.{0} #8)))) (app (app (app (app Prod.mk.{0,0} (app List.{0} #8)) (app List.{0} (app Option.{0} #8))) #0) (app (app (app List.drop.{0} (app Option.{0} #8)) SELF.AnnexCTranscript.kBits) #2)))) (app Option.none.{0} (app (app Prod.{0,0} (app List.{0} #8)) (app List.{0} (app Option.{0} #8))))))))))))))\ndef SELF.AnnexCTranscript.dot : (forall (Sort (succ 0)) (forall (app Semiring.{0} #0) (forall (app List.{0} #1) (forall (app List.{0} #2) #3)))) := (lambda (Sort (succ 0)) (lambda (app Semiring.{0} #0) (lambda (app List.{0} #1) (lambda (app List.{0} #2) (app (app (app (app (app List.foldl.{0,0} #3) #3) (lambda #3 (lambda #4 (app (app (app (app (app (app HAdd.hAdd.{0,0,0} #5) #5) #5) (app (app instHAdd.{0} #5) (app (app Distrib.toAdd.{0} #5) (app (app instDistribOfSemiring.{0} #5) #4)))) #1) #0)))) (app (app (app OfNat.ofNat.{0} #3) 0) (app (app Zero.toOfNat0.{0} #3) (app (app MulZeroClass.toZero.{0} #3) (app (app instMulZeroClassOfSemiring.{0} #3) #2))))) (app (app (app (app (app (app List.zipWith.{0,0,0} #3) #3) #3) (lambda #3 (lambda #4 (app (app (app (app (app (app HMul.hMul.{0,0,0} #5) #5) #5) (app (app instHMul.{0} #5) (app (app Distrib.toMul.{0} #5) (app (app instDistribOfSemiring.{0} #5) #4)))) #1) #0)))) #1) #0))))))\ndef SELF.AnnexCTranscript.kBits : Nat := (app (app (app OfNat.ofNat.{0} Nat) 64) (app instOfNatNat 64))\ndef SELF.AnnexCTranscript.polyEval : (forall (Sort (succ 0)) (forall (app Semiring.{0} #0) (forall (app List.{0} #1) (forall #2 #3)))) := (lambda (Sort (succ 0)) (lambda (app Semiring.{0} #0) (lambda (app List.{0} #1) (lambda #2 (app (app (app (app (app List.foldr.{0,0} #3) #3) (lambda #3 (lambda #4 (app (app (app (app (app (app HAdd.hAdd.{0,0,0} #5) #5) #5) (app (app instHAdd.{0} #5) (app (app Distrib.toAdd.{0} #5) (app (app instDistribOfSemiring.{0} #5) #4)))) (app (app (app (app (app (app HMul.hMul.{0,0,0} #5) #5) #5) (app (app instHMul.{0} #5) (app (app Distrib.toMul.{0} #5) (app (app instDistribOfSemiring.{0} #5) #4)))) #0) #2)) #1)))) (app (app (app OfNat.ofNat.{0} #3) 0) (app (app Zero.toOfNat0.{0} #3) (app (app MulZeroClass.toZero.{0} #3) (app (app instMulZeroClassOfSemiring.{0} #3) #2))))) #1)))))",
+  "canonical_semantics": {
+    "definitions": [
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningSumcheck",
+          "average"
+        ],
+        "type": "43e8db9e798aa3ede840e6a9da38c12642bf769781eb99cb52b7e0adc5f3a2d4",
+        "value": "4967a30a6bd7741e3c4c1f435cf75a39331acaf1c62530c81f930b9858e62aee"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningSumcheck",
+          "average",
+          "_f"
+        ],
+        "type": "5bc051c6cbe3f99a118e2841244c84397f7f923a88925a67c4eaa224995876b7",
+        "value": "76109a112c48c6843407f25c6be6c358f7bf2df8fdf700bd355acbef5a40be1d"
+      },
+      {
+        "kind": "def",
+        "levelParams": [
+          0
+        ],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningSumcheck",
+          "average",
+          "match_1"
+        ],
+        "type": "1c9a72080c68724da327e9fd8e96fbaa50b762506c1ec0a736e72889ad5f45bc",
+        "value": "cd2eaf7727009759912732da1a7a23c95572e7f89209c75b8f9dee630c717db6"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningSumcheck",
+          "packetEval"
+        ],
+        "type": "0ef6466a10085e9c12dc77052720a35dc2fb1da1007123dc632bdf411dd38808",
+        "value": "25110b4e73e636d41247fc7f57c71e558f4932abe93349aa94f76b4864fa5f56"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "Table"
+        ],
+        "type": "5b5e360e61d841c77f43f2b3bfefcece50347daa8b9010cfff2fb1bf33c49a29",
+        "value": "810393b21cafe2b9f3f51f33f79be3b77ee389d12a52d1a2db5b7fa661a161fd"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "success"
+        ],
+        "type": "b0a6ab44a35c45fbdd032e565bcc3ff3308f1b218e48606e924d543fc6114e20",
+        "value": "f78832f68fc62fb427d2510ef8a03cc6ac391e883ca555fe0185f34e3e938965"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "rows"
+        ],
+        "type": "d0eba1b7bca571d26bb58e96973396a70c1cb5b350cba77c51f12cf078ac3c83",
+        "value": "125e349c259322ffdb52acf7a48749de70da03805c8bb09d1930a30d8e2343c0"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "fold"
+        ],
+        "type": "b28892e948ee344edec28759da145ac7222c25442cfe92e1871eeb4b4207a749",
+        "value": "9850adf5ff30bb4b3201dad91fddfe5caec39de54e872f297bb1c748995e77b2"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "eqWeight"
+        ],
+        "type": "13e540308758cd202d46f2ca26b2957d3b0c7c64b8181f63524fc8b9e91efd4a",
+        "value": "2ff24082be733a7d6167d26903d3e1c9710c01b9e2d0d6d250b992fec1e762f7"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "eqWeight",
+          "_f"
+        ],
+        "type": "c5f872c0ed9e421fb1378402db297228330c4a4de82a6fabfb7b94af3a708b31",
+        "value": "19bb378a770e5952b833fdb085146648d91b01e6bfe1b89be453dc46b94cb9c1"
+      },
+      {
+        "kind": "def",
+        "levelParams": [
+          0
+        ],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "eqWeight",
+          "match_1"
+        ],
+        "type": "7a4c3ec96432f27bd18aa900fddf004b5cefa8ce09d86733899b0aa9655a4a19",
+        "value": "6fe454a0bbb248a23c27a87034afdd0a75e9271b27c2f45145b2f9a2cbe480fc"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "target"
+        ],
+        "type": "6b50645302816748ea1e9b9023ee4210c0fe2800241f07c80e5f5b1c8ceb77f0",
+        "value": "1a10463b6ed21de85f57bdd8436d6ef44e6a074fb496fa7f1229c2d3fb33adb0"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "cube"
+        ],
+        "type": "773397e86836938ebf867949975f41751b00dd455c12cfd2a05d2380c0dc4e7e",
+        "value": "1c8385d2883012b7783bd0cd614e519d1311b03ff6a619fe367aa177486df394"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "cube",
+          "_f"
+        ],
+        "type": "243ce007dce0f884c170b62c9f2871f8513f2a4b6b7a12f7f75457fbe32f61ac",
+        "value": "aacc4d9c0aa2ddfd9692e95800f82c0f3e58f07e50d74ac4c61c592f81cc4c1c"
+      },
+      {
+        "kind": "def",
+        "levelParams": [
+          0
+        ],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "cube",
+          "match_1"
+        ],
+        "type": "fe79d1124bb7c5fba26203f66739aaf617c1576395cdb2a222cc87410265ef84",
+        "value": "aa5ca396121d3f0ccd820665ec3eac39fa27f6fb530b49c315410cee3f517f72"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "OpeningTables",
+          "folded"
+        ],
+        "type": "6b50645302816748ea1e9b9023ee4210c0fe2800241f07c80e5f5b1c8ceb77f0",
+        "value": "0e03b645ca360076f2542405622a21e3e8f8fef58bd08726782a0bc858760096"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexCTranscript",
+          "decodeOpening"
+        ],
+        "type": "8055462bc8ac35160dd41336685dc55038821d45e9f0a9e9808eca7e8f5fdb0f",
+        "value": "824c3b6b0df4c2cf328754641d3719ef0b3c5df9bc93277717e8d6767cedc07d"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexCTranscript",
+          "dot"
+        ],
+        "type": "5e421d5420a5b293ab90317a99790e718a9634d005ff96d68eff9b92d9f3c2c5",
+        "value": "5f419f546240bbf5341ddead8ed023363df7dad7c1e192b8ccf09cd960e6fe0d"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexCTranscript",
+          "kBits"
+        ],
+        "type": "7e97fa339c63d3c6208f697d5bf28ab087be09652d32314968c14d6aac85bf9b",
+        "value": "1cde9e226c5b7f782be708a5fb0efd705dd76010b3da7ac1c3e9aac0a27eacda"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexCTranscript",
+          "polyEval"
+        ],
+        "type": "c73a4ead50a3570394dd39c81559d79b6394b4f3a1f6835d03f2bd377a756c54",
+        "value": "f25c33c558fbed71ecd8bb02482198754b86bd7a0a6f07507c1c8b00ecc6fe19"
+      }
+    ],
+    "levelParams": [],
+    "type": "90560734f0cddffd21cd9ebe7ed0fd487bcf94f13d848db85cd441869276b832",
+    "version": 1
+  },
+  "theorem": "B_282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d.AnnexC.OpeningTables.opening_soundness",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "declaration_axioms": {
+    "B_282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d.AnnexC.OpeningTables.opening_soundness": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sorry": false,
+  "proof_body_uses": [
+    "pr-88-06ecc1b9e3ad-4dbda1379290"
+  ],
+  "verified_dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "artifact_hash": "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835",
+      "proof_body_use": true,
+      "constant": "B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result"
+    }
+  ],
+  "dependency_bundle_hashes": {
+    "pr-88-06ecc1b9e3ad-4dbda1379290": "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835"
+  },
+  "dependency_artifact_hashes": {
+    "pr-88-06ecc1b9e3ad-4dbda1379290": "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835"
+  },
+  "dependency_theorems": {
+    "pr-88-06ecc1b9e3ad-4dbda1379290": "B_430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835.Contribution.result"
+  },
+  "definition_closure_hash": "753b2fbe0350c0b54ad48ade6bdae4c66ace39a89110847125489952fec36115",
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "export_hash": "4b75ce2931f6c087a9a2704b02c5395f0e3cf94c45161657b34258773114df31",
+    "baseline_hash": "fb8c3694386cc5e05454a192d83370508b54c82494179bedf7c3f1f2d61eac8e",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "log": "",
+  "legacy_adapters": {},
+  "reuse_limit": "Direct references after bounded beta/zeta/constructor-projection reduction; not necessity, novelty, independence or allocation.",
+  "commit_binding": "Trusted caller resolves immutable accepted records and exact Git commits; checker binds identifiers and bytes.",
+  "local_check": true,
+  "diagnostics": {
+    "sourceBytes": 16215,
+    "bundleBytes": 16969,
+    "reachableDefinitions": [
+      "Table",
+      "target",
+      "average",
+      "success",
+      "cube",
+      "folded",
+      "packetEval",
+      "decodeOpening",
+      "rows",
+      "fold",
+      "polyEval",
+      "kBits",
+      "dot",
+      "eqWeight"
+    ],
+    "rawSpecBytes": 2266,
+    "estimatedStatementBytes": 13970,
+    "statementLimitBytes": 32768,
+    "estimatedEvidenceBytes": 33439,
+    "evidenceLimitBytes": 65536,
+    "verifierTimeoutSeconds": 1100,
+    "warnings": []
+  },
+  "assessment": "Isolated proof check of these local files. The worker must independently check the exact signed PR; this is not a merit decision or an award."
+}

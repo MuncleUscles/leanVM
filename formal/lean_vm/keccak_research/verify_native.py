@@ -1,0 +1,415 @@
+"""Rebuild the native Annex C GKR certificate from the bounty pin and verify its export."""
+
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+PACKAGES = {
+    "CompPoly": "Verified-zkEVM/CompPoly",
+    "Arklib": "Verified-zkEVM/ArkLib",
+    "VCVio": "Verified-zkEVM/VCVio",
+    "PolyFun": "Verified-zkEVM/PolyFun",
+    "cslib": "leanprover/cslib",
+}
+TARGETS = ["AnnexC.Native." + name for name in
+           ("wrong_digest_native_gkr", "wrong_digest_first_claim", "zero_test",
+            "sampler_lanes", "native_field_map_impossible")]
+TARGETS.extend("AnnexC.PackedEvaluation." + name for name in
+               ("canonical_iff", "mul_correct", "horner_correct", "constrained_packed_escape"))
+TARGETS.extend("AnnexC.NativeSumcheck." + name for name in
+               ("all_challenges_iff", "honest_linear_round", "native_return",
+                "native_pack_soundness", "packed_through_sumcheck"))
+TARGETS += [
+    "AnnexC.Interactive.deterministic_evaluate",
+    "AnnexC.LayerBound.layer_budget",
+    "AnnexC.LayerBound.all_layers_soundness",
+    "AnnexC.VerifierBound.verifier_budget",
+    "AnnexC.VerifierBound.wrong_digest_bound",
+    "AnnexC.SignedRounds.readRound_eq", "AnnexC.SignedRounds.rounds_eq",
+    "AnnexC.SignedRounds.verifier_eq", "AnnexC.SignedRounds.shared_table_bound",
+    "AnnexC.SignedVerifier.layer_eq", "AnnexC.SignedVerifier.open_eq",
+    "AnnexC.SignedVerifier.verifier_eq", "AnnexC.SignedVerifier.checkedVerifier_eq",
+    "AnnexC.SignedVerifier.raw_exact", "AnnexC.SignedVerifier.constrained_table_bound",
+    "AnnexC.Substitution.phase_eq", "AnnexC.Substitution.execution_eq",
+    "AnnexC.Substitution.fullVerifier_eq", "AnnexC.Substitution.deferred_eq",
+    "AnnexC.Substitution.experiment_eq", "AnnexC.Substitution.knowledge_iff",
+    "AnnexC.HonestTable.padded_witness",
+    "AnnexC.ProverColumns.build_rows", "AnnexC.ProverColumns.witness_replay",
+    "AnnexC.VerifierFiles.decoded_eq", "AnnexC.VerifierFiles.wire_eq",
+    "AnnexC.VerifierFiles.structured_eq",
+]
+NATIVE_DECLARATIONS = {
+    "LeanVM.Protocol.KeccakHash.padBlock", "LeanVM.Semantics.keccakF1600",
+    "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Verifier.rmfeProject",
+    "LeanVM.Protocol.Compile.grindingBits_discount", "LeanVM.Protocol.KeccakGkr.projE_bilin",
+    "LeanVM.Protocol.KeccakGkr.layerSpec", "LeanVM.Protocol.KeccakGkr.inputSpec",
+    "LeanVM.Protocol.KeccakGkr.midSpec", "LeanVM.Protocol.KeccakGkr.gkrSpec",
+    "LeanVM.Protocol.KeccakGkr.Gpoly", "LeanVM.Protocol.KeccakGkr.s_escape",
+    "LeanVM.Protocol.Verifier.polyEval",
+    "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
+    "LeanVM.Protocol.KeccakGkr.FP_eqFamily", "LeanVM.Protocol.Compile.VerifierProgram.after",
+    "LeanVM.Protocol.Compile.Strategy.runFrom", "LeanVM.Protocol.Verifier.verifyKeccakLayer",
+    "LeanVM.Protocol.Verifier.keccakLayers", "LeanVM.Protocol.Verifier.keccakOpen",
+    "LeanVM.Protocol.KeccakGkr.FX_plainFamily", "LeanVM.Protocol.KeccakGkr.final_in",
+    "LeanVM.Protocol.KeccakGkr.final_out", "LeanVM.Protocol.KeccakGkr.zeroOn_of_first",
+    "LeanVM.Protocol.Verifier.keccakLinearTranspose", "LeanVM.Protocol.Verifier.keccakSlotWeights",
+    "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.tablePhase",
+    "LeanVM.Protocol.Verifier.ringSwitch", "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Protocol.Compile.runProof", "LeanVM.Protocol.Verifier.verifyWith",
+    "LeanVM.Protocol.Verifier.verifyDeferredWith", "LeanVM.knowledgeSoundnessExperiment",
+    "LeanVM.Protocol.KeccakGkr.follows_keccak",
+    "LeanVM.Prover.witness?", "LeanVM.Prover.buildWitness", "LeanVM.Prover.colsOf",
+    "LeanVM.Prover.qkeccakColumn", "LeanVM.Prover.midStates", "LeanVM.Prover.outStates",
+    "LeanvmVerify.verifyWire", "LeanvmVerify.verifyStructured", "LeanvmVerify.readPhasesFile",
+    "LeanVM.Protocol.Verifier.verify", "LeanVM.Protocol.Compile.Proof.fromBytes",
+}
+
+
+GUEST_TARGETS = ["AnnexC.GuestSecurity.signed_knowledge", "AnnexC.GuestSecurity.signature_claims_bound",
+                 "AnnexC.GuestSecurity.estimate_floor"]
+GUEST_DECLARATIONS = {
+    "LeanVM.knowledgeSoundness_holds", "LeanVM.transcriptExtractor",
+    "LeanVM.knowledgeSoundnessBound", "LeanVM.Node.SignatureClaimsHeld", "LeanVM.Node.AggregateSound",
+    "LeanVM.Guest.guestProgram", "AnnexC.Substitution.experiment_eq",
+}
+EXTRACTOR_TARGETS = ["AnnexC.GuestSecurity.signed_knowledge", "AnnexC.GuestSecurity.estimate_floor"]
+EXTRACTOR_DECLARATIONS = {"LeanVM.knowledgeSoundness_holds", "LeanVM.transcriptExtractor",
+                          "LeanVM.knowledgeSoundnessBound", "AnnexC.Substitution.experiment_eq"}
+GUEST_SCOPES = {
+    "all": (GUEST_TARGETS, GUEST_DECLARATIONS),
+    "extractor": (EXTRACTOR_TARGETS, EXTRACTOR_DECLARATIONS),
+    "signatures": (["AnnexC.GuestSecurity.signature_claims_bound"],
+                   {"LeanVM.Node.SignatureClaimsHeld", "LeanVM.Node.AggregateSound", "LeanVM.Guest.guestProgram",
+                    "LeanVM.knowledgeSoundnessBound", "AnnexC.Substitution.experiment_eq"}),
+    "estimate": (["AnnexC.GuestSecurity.estimate_floor"], {"LeanVM.knowledgeSoundnessBound"}),
+}
+ROUND_BUNDLE = "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835"
+ROUND_THEOREM = f"B_{ROUND_BUNDLE}.Contribution.result"
+OPENING_SCOPES = {
+    "adaptive": ("OpeningSumcheck", ["AnnexC.OpeningSumcheck.input_opening_bound"],
+                 {ROUND_THEOREM, "AnnexCTranscript.decode_opening_iff", "AnnexCTranscript.polyEval"}),
+    "native": ("NativeOpeningSumcheck", ["AnnexC.NativeOpeningSumcheck.native_bound"],
+               {ROUND_THEOREM, "AnnexCTranscript.decode_opening_iff", "LeanVM.Protocol.KeccakGkr.final_in",
+                "LeanVM.Protocol.KeccakGkr.Fl_plainFamily", "LeanVM.Protocol.KeccakGkr.Fs_plainFamily"}),
+    "trace": ("NativeOpeningTrace", ["AnnexC.NativeOpeningTrace.native_success_bound"],
+              {ROUND_THEOREM, "AnnexCTranscript.decode_opening_iff",
+               "AnnexC.NativeOpeningSumcheck.native_bound", "LeanVM.Protocol.KeccakGkr.inputTail",
+               "LeanVM.Protocol.KeccakGkr.final_in", "LeanVM.Protocol.Compile.VerifierProgram.after"}),
+    "tables": ("NativeOpeningTables", ["AnnexC.NativeOpeningTables." + name for name in
+               ("left_fold", "right_fold", "target_eq", "returned_slice", "guard_weight", "native_bound")],
+               {ROUND_THEOREM, "AnnexC.OpeningTables.opening_soundness", "AnnexC.NativeOpeningSumcheck.target",
+                "LeanVM.Protocol.KeccakGkr.slicesTrue", "LeanVM.Protocol.KeccakGkr.fold_in",
+                "LeanVM.Protocol.KeccakGkr.Fl_plainFamily", "LeanVM.Protocol.KeccakGkr.Fs_plainFamily"}),
+    "execution": ("OpeningReduction", ["AnnexC.OpeningReduction." + name for name in
+                  ("conditional_soundness", "forget_eq", "equations", "padded_digest")],
+                  {"AnnexCTranscript.decode_opening_iff", "AnnexC.TablePoint.execution_equations",
+                   "AnnexC.TablePoint.execution_digest", "LeanVM.Protocol.Verifier.verifyExecution"}),
+}
+
+PUBLIC_TARGETS = ["AnnexC.PublicStatement.native_equations", "AnnexC.PublicStatement.wire_equations"]
+PUBLIC_TARGETS += ["AnnexC.TablePoint." + name for name in
+                   ("marginal", "native_equations", "wire_equations", "native_digest", "wire_digest",
+                    "bus_forms", "forget_eq", "execution_equations", "execution_digest")]
+PUBLIC_DECLARATIONS = {
+    "AnnexC.TablePoint.observedExecution", "AnnexC.TablePoint.completed", "AnnexC.TablePoint.stages",
+    "AnnexC.Native.fixed_bad_lane", "AnnexC.Trace.replay",
+    "LeanVM.Protocol.KeccakHash.padBlock", "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+    "LeanVM.Protocol.Verifier.verifyBusBalance", "LeanVM.Protocol.Verifier.tablePhase",
+    "LeanVM.Protocol.Verifier.tableSumcheck", "LeanVM.Protocol.Verifier.tableTerms",
+    "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.Verifier.publicInputPhase",
+    "LeanVM.Protocol.Verifier.keccakPhase", "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.ringSwitch", "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "AnnexC.PublicStatement.holds", "AnnexC.PublicStatement.withPoint",
+    "AnnexC.SignedVerifier.checkedVerifier", "AnnexC.SignedVerifier.rawExpect",
+    "AnnexC.VerifierBound.verifier_budget", "AnnexC.VerifierBound.openings",
+    "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Semantics.keccakF1600",
+    "LeanVM.Protocol.KeccakGkr.RegionValid", "LeanVM.Protocol.KeccakGkr.outClaimsTrue",
+    "LeanVM.Protocol.KeccakGkr.midAgree", "LeanVM.Protocol.KeccakGkr.outClaimsTrueMid",
+}
+
+
+def exported_dependencies(proof, required=None):
+    """Audit the declarations actually serialized, including the native packed-layer proof."""
+    names = {0: ""}
+    found = set()
+    if required is None:
+        required = NATIVE_DECLARATIONS | set(TARGETS)
+    with proof.open("rb") as stream:
+        for line in stream:
+            if line.startswith(b'{"in":'):
+                data = json.loads(line)
+                part = data.get("str") or data.get("num")
+                if part:
+                    suffix = part["str"] if "str" in part else str(part["i"])
+                    parent = names[part["pre"]]
+                    names[data["in"]] = f"{parent}.{suffix}" if parent else suffix
+            elif line.startswith((b'{"def":', b'{"thm":', b'{"theorem":', b'{"opaque":')):
+                decl = next(iter(json.loads(line).values()))
+                name = names[decl["name"]]
+                if name in required:
+                    found.add(name)
+    if found != required:
+        raise ValueError(f"Native proof export is missing {sorted(required - found)}")
+    return sorted(found)
+
+
+def git_tree(repo, pin, dest, *paths):
+    dest.mkdir(parents=True, exist_ok=True)
+    with subprocess.Popen(["git", "-C", repo, "archive", pin, *paths], stdout=subprocess.PIPE) as archive:
+        subprocess.run(["tar", "-xf", "-", "-C", dest], stdin=archive.stdout, check=True)
+        if archive.wait():
+            raise RuntimeError(f"Could not read the pinned tree {pin} from {repo}")
+
+
+def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
+    from verify import quintic_source
+
+    if guest:
+        git_tree(upstream, revision, inputs)
+        subprocess.run(["cargo", "+1.100.1", "run", "--release", "--locked", "--manifest-path",
+                        "scripts/guest-export/Cargo.toml", "--", "."],
+                       cwd=inputs / "formal/lean_vm", check=True)
+    else:
+        git_tree(upstream, revision, inputs, "formal")
+    manifest = json.loads((inputs / "formal/lean_vm/lake-manifest.json").read_bytes())
+    lock = {p["name"]: p for p in manifest["packages"]}
+    pins = {}
+    packages = PACKAGES | {"Clean": "Verified-zkEVM/clean"} if guest else PACKAGES
+    for package, origin in packages.items():
+        name = origin.split("/")[-1]
+        entry = lock[package]
+        url = f"https://github.com/{origin}"
+        pin = entry["rev"]
+        if entry["url"].removesuffix(".git") != url or not re.fullmatch("[0-9a-f]{40}", pin):
+            raise ValueError(f"Unexpected dependency in the pinned manifest: {package}")
+        if checkouts is None:
+            repo = downloads / name
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            subprocess.run(["git", "-C", repo, "fetch", "--depth=1", "--no-tags", url, pin], check=True)
+        else:
+            repo = checkouts / name
+            if not repo.is_dir():
+                repo = checkouts / package
+        git_tree(repo, pin, inputs / name)
+        pins[name] = pin
+    extra = inputs / "extra"
+    extra.mkdir()
+    for name in ["NativeBinding.lean", "PackedEvaluation.lean", "NativeSumcheck.lean",
+                 "TraceBinding.lean", "ChallengeEncoding.lean", "InteractiveBudget.lean",
+                 "LayerBound.lean", "VerifierBound.lean", "SignedRounds.lean",
+                 "SignedArithmetic.lean", "SignedVerifier.lean", "VerifierSubstitution.lean",
+                 "HonestTable.lean", "ProverColumns.lean", "VerifierFiles.lean"]:
+        shutil.copy(Path(__file__).with_name(name), extra / name)
+    if guest:
+        shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
+    elif opening:
+        # Keep the scored artifact and the companion's stand-alone source in sync.
+        base = Path(__file__).parent
+        opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
+        if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
+            raise ValueError("Pinned verifier bundle digest mismatch")
+        spec = json.loads(opening_bundle)
+        portable = (base / "PortableVerifier.lean").read_text()
+        if portable != "".join(f"import {m}\n" for m in spec["imports"]) + "\n" + spec["source"]:
+            raise ValueError("Companion source differs from the submitted verifier bundle")
+        raw = (base / "prior-art/single-round-sumcheck-sz.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != ROUND_BUNDLE:
+            raise ValueError("Credited single-round bound digest mismatch")
+        record = json.loads(raw)
+        imports = "".join(f"import {m}\n" for m in record["imports"])
+        namespace = f"B_{ROUND_BUNDLE}"
+        (extra / "CreditedRound.lean").write_text(
+            f"{imports}namespace {namespace}\n{record['source']}\nend {namespace}\n")
+        for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
+                     "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
+            shutil.copy(base / f"{name}.lean", extra)
+        if opening in {"trace", "tables"}:
+            shutil.copy(base / "NativeOpeningTrace.lean", extra)
+        if opening == "tables":
+            raw = (base / "research/artifacts/annex-c-folded-input-opening.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != "282cbefd0f7b3cb128c13454cc12523c75e3ab3a6cad4a7939fc68ab1899604d":
+                raise ValueError("Fixed-table bundle digest mismatch")
+            source = json.loads(raw)["source"]
+            adaptive = (base / "OpeningSumcheck.lean").read_text().split("/-!", 1)[1]
+            adaptive = "/-!" + adaptive.replace("    B_" + ROUND_BUNDLE, "    _root_.B_" + ROUND_BUNDLE)
+            table = (base / "OpeningTables.lean").read_text().split("/-!", 1)[1]
+            if not source.endswith(adaptive + "\n/-!" + table):
+                raise ValueError("Native induction or table definitions differ from the scored source")
+            for name in ("OpeningTables", "NativeOpeningTables"):
+                shutil.copy(base / f"{name}.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
+    elif public_statement:
+        shutil.copy(Path(__file__).with_name("PublicStatement.lean"), extra)
+        shutil.copy(Path(__file__).with_name("TablePoint.lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import TablePoint\n")
+    else:
+        (extra / "AnnexCCertificates.lean").write_text(
+            "import NativeSumcheck\nimport VerifierFiles\nimport ProverColumns\n")
+    (extra / "CertifiedQuintic.lean").write_text(quintic_source())
+    shutil.copy(__file__, inputs)
+    (inputs / "mathlib-revision").write_text(lock["mathlib"]["rev"])
+    return pins
+
+
+def build_inside():
+    from graphlib import TopologicalSorter
+
+    src = Path("/input")
+    build = Path("/tmp/build")
+    build.mkdir(exist_ok=True)
+    lib = Path("/opt/full-lean")
+    revision = subprocess.check_output(
+        ["git", "-c", f"safe.directory={lib}", "-C", lib, "rev-parse", "HEAD"], text=True).strip()
+    if revision != (src / "mathlib-revision").read_text():
+        raise ValueError("The verifier image and leanVM pin require different Mathlib revisions")
+    installed = [lib / ".lake/build/lib/lean", *lib.glob(".lake/packages/*/.lake/build/lib/lean"),
+                 Path("/opt/lean/lib/lean")]
+    os.environ["LEAN_PATH"] = ":".join(str(d) for d in [build, *installed])
+    formal = src / "formal"
+    roots = [src / "extra", formal, formal / "lean_vm", formal / "lean_vm/cli", formal / "common", formal / "fast_fields",
+             src / "clean", *(src / origin.split("/")[-1] for origin in PACKAGES.values())]
+    sources = {}
+    graph = TopologicalSorter()
+    imports = re.compile(r"^(?:(?:public|meta|private) +)*import (?:all )?([^\s]+)", re.M)
+
+    def visit(name):
+        rel = Path(*name.split(".")).with_suffix(".lean")
+        root = next((r for r in roots if (r / rel).is_file()), None)
+        if root is None:
+            if not any((d / rel.with_suffix(".olean")).is_file() for d in installed):
+                raise ValueError(f"Missing pinned import {name}")
+            return False
+        if name not in sources:
+            sources[name] = (root, rel)
+            deps = imports.findall((root / rel).read_text())
+            graph.add(name, *(d for d in deps if visit(d)))
+        return True
+
+    visit("AnnexCCertificates")
+    graph.prepare()
+
+    def compile_one(name):
+        root, rel = sources[name]
+        output = (build / rel).with_suffix(".olean")
+        output.parent.mkdir(exist_ok=True, parents=True)
+        opts = ["--trust=0", f"--root={root}"]
+        if root == formal or root.parent == formal or root == src / "extra":
+            opts += ["-DwarningAsError=true"]
+        if name == "PortableVerifier":
+            # Preserve the signed source, which contains one redundant simp argument.
+            opts.append("-Dlinter.unusedSimpArgs=false")
+        if root == formal or root.parent == formal or root.name in {"VCVio", "PolyFun", "clean"}:
+            opts += ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+        elif root.name == "ArkLib":
+            opts.append("-DautoImplicit=false")
+        subprocess.run(["lean", *opts, "-o", output, root / rel], stdout=sys.stderr, check=True)
+
+    print(f"Compiling {len(sources)} source modules on the pinned Mathlib", file=sys.stderr, flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        running = {}
+        while graph.is_active():
+            for name in graph.get_ready():
+                running[pool.submit(compile_one, name)] = name
+            completed, _ = concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED)
+            for future in completed:
+                future.result()
+                graph.done(running.pop(future))
+    subprocess.run(["leanexport", (src / "export-module").read_text(), "--",
+                    *json.loads((src / "export-targets").read_text()),
+                    *json.loads((src / "export-primitives").read_text())], check=True)
+
+
+def main():
+    from verify import AXIOMS, IMAGE, PIN, PRIMITIVES, check_challenge, check_export, check_packing, check_parameters, docker
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("upstream", type=Path, help="leanVM checkout containing the bounty revision")
+    parser.add_argument("--revision", default=PIN, help="full leanVM commit to check (default: the I-D pin)")
+    parser.add_argument("--package-checkouts", type=Path,
+                        help="use local pinned dependency checkouts instead of fetching them")
+    parser.add_argument("--receipt", type=Path, help="save a JSON receipt after all six kernels accept")
+    parser.add_argument("--export-dir", type=Path,
+                        help="keep the exact proof and kernel configuration in a new directory for rechecking")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--guest-security", nargs="?", const="all", choices=GUEST_SCOPES,
+                       help="regenerate the deployed guest and select the security theorems to export")
+    scope.add_argument("--public-statement", action="store_true",
+                       help="check the Annex C equations and padded-digest bound on the actual table transcript")
+    scope.add_argument("--opening", choices=OPENING_SCOPES,
+                       help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        parser.error("--revision requires a full lowercase 40-character Git commit")
+
+    def upstream(path):
+        return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
+
+    source_hashes = check_parameters(upstream)
+    check_packing(upstream)
+    check_challenge(upstream)
+    with tempfile.TemporaryDirectory() as temp:
+        tmp = Path(temp)
+        inputs = tmp / "inputs"
+        downloads = tmp / "downloads"
+        downloads.mkdir()
+        guest = args.guest_security is not None
+        pins = prepare(inputs, args.upstream, args.revision, args.package_checkouts, downloads, guest,
+                       args.public_statement, args.opening)
+        targets, audited = GUEST_SCOPES[args.guest_security] if guest else (TARGETS, NATIVE_DECLARATIONS)
+        if args.public_statement:
+            targets, audited = PUBLIC_TARGETS, PUBLIC_DECLARATIONS
+        export_module = "GuestSecurity" if guest and args.guest_security != "all" else "AnnexCCertificates"
+        if args.opening:
+            export_module, targets, audited = OPENING_SCOPES[args.opening]
+        (inputs / "export-module").write_text(export_module)
+        (inputs / "export-targets").write_text(json.dumps(targets))
+        (inputs / "export-primitives").write_text(json.dumps(PRIMITIVES + AXIOMS))
+        export = args.export_dir.resolve() if args.export_dir else tmp / "export"
+        export.mkdir()
+        proof = export / "proof.ndjson"
+        build_dir = None
+        if guest:
+            build_dir = tmp / "build"
+            build_dir.mkdir()
+        with proof.open("wb") as stream:
+            docker(inputs, ["python3", "/input/verify_native.py", "--in-image"], build_dir=build_dir, stdout=stream)
+        declarations = exported_dependencies(proof, audited | set(targets))
+        with proof.open("rb") as stream:
+            sha = hashlib.file_digest(stream, "sha256").hexdigest()
+        print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
+        passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
+                              serial_con_ron=args.public_statement or args.opening == "execution")
+        receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
+                   "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
+                   "verifier_source_sha256": source_hashes,
+                   "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                     for p in sorted((inputs / "extra").glob("*.lean"))},
+                   "theorems": targets, "checked_declarations": declarations,
+                   "permitted_axioms": AXIOMS, "export_bytes": proof.stat().st_size,
+                   "export_sha256": sha, "passed_kernels": passed}
+        if guest:
+            data = inputs / "formal/Statement/Data"
+            receipt["generated_guest_sources_sha256"] = {
+                p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(data.glob("*.lean"))}
+        if args.receipt:
+            with tempfile.NamedTemporaryFile("w", dir=args.receipt.parent, delete=False) as receipt_file:
+                json.dump(receipt, receipt_file, indent=2)
+                receipt_file.write("\n")
+            os.replace(receipt_file.name, args.receipt)
+        print(f"Verified the pinned native GKR certificate, export SHA-256 {sha}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--in-image"]:
+        build_inside()
+    else:
+        main()
