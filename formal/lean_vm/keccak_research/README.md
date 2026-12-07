@@ -1,5 +1,16 @@
 # Annex C verifier conformance and interactive soundness
 
+## Adaptive opening of the committed stack
+
+For arbitrary signed prover replies at the pinned verifier entry, the probability of a successful return without a nearby committed stack satisfying the opening claims and all its completed padded Keccak replays is at most `7,648,888 / 2^128`. The previous uniform bound was `7,888,917 / 2^128`. This reduces the upper bound by 3.04% and gives 105.13 bits for the interactive experiment. Production Fiat–Shamir security, the 128-bit target and independent leanVM maintainer review remain open. [Signed entry theorem](OccupancyCommitment.lean#L140) · [Earlier uniform theorem](NativeReachableBatch.lean#L240)
+
+The verifier samples an opening point before reading the prover’s scalar reply. Several candidate stacks may have the same value at that point. Each candidate consistent with the scalar still has to pass the remaining verifier. Count the largest possible group of consistent candidates at each point. Over independent uniform coordinates, its expected size is at most `1 + choose(L, 2) m / Q` for `L` candidate tables of height `m` over a field of size `Q`. The proof allows the reply to depend on the sampled point and the previous transcript. It uses no independence assumption between the candidate stacks’ failures. [Portable table theorem](research/artifacts/annex-c-adaptive-stack-occupancy.json) · [Native conditional bound](NativeOodOccupancy.lean#L37) · [Native opening bound](NativeOodOccupancy.lean#L137)
+
+The native proof identifies the transcribed little-endian table polynomial with the deployed `stackAt` and uses the exact selected portable theorem. The signed-entry result also uses the existing 24-round, packing, padding, ring-switch and WHIR opening proofs. [Pinned stack and table](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean#L63-L97) · [Verifier entry](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L110)
+
+Run `python3 verify_native.py /path/to/leanVM --opening adaptive-occupancy --receipt /tmp/occupancy.json` from this directory. The portable submission has a separate six-kernel receipt from the isolated Policy v7 checker. [Portable check](occupancy-portable-check.json)
+
+
 ## The stable prover table through the committed opening
 
 For every program, public input and adaptive signed prover, the native interactive verifier has a checked upper bound on accepting without a suitable nearby committed stack. A suitable stack must satisfy the returned claims and yield the correct digest on every completed padded replay. This extends the fixed-candidate calculation through the real ring switch and WHIR opening. The theorem supplies the rules for the verifier’s announced sizes and extracts commitment-valid responses from the prover at the `verifyExecution` entry. [Signed statement](NativeRowCommitment.lean#L71) · [Commitment-opening step](NativeRowCommitment.lean#L29) · [Erasing observations recovers the original verifier](RootSoundness.lean#L339) · [Pinned entry point](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L110)

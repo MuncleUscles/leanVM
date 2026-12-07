@@ -1,0 +1,63 @@
+{
+  "result": "pass",
+  "mode": "isolated",
+  "verified": true,
+  "production_verified": true,
+  "repository": "MuncleUscles/keccak-proving",
+  "protocol_commit": "47db91f27e8b8b750ddd44c251fd1539e3932a6a",
+  "toolchain": "lean4:4.36.0",
+  "policy": "17f7d25457629c32bb42468c3f573a492fb2d72f81e4b1fd6d9e46575bc386f5",
+  "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10",
+  "bundle_hash": "024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b",
+  "assembly_hash": "45f1b065a35f3a5d6082548447f19a27ba8601285d614a9f48d70b0ee51c6b25",
+  "proof_hash": "282c2a127647974ff357ddd956931f9ff23c32a19eb5fb404c2d110ef9b6e248",
+  "statement_hash": "e974484d6ca1e0271b9464499ba011ca4f16077506a1204a9889c12e2bcbdf89",
+  "proposition_hash": "cb0ed016bee302f0abfbae0dab5125b8cef4d053e049a658509e77b9fa3ac50f",
+  "theorem": "B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sorry": false,
+  "proof_body_uses": [],
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "libraries": [
+      {
+        "prefix": "EthLib",
+        "repository": "ethereum/EthLib",
+        "commit": "212d502f4cdecf59985e427a7c31e5a623be5416"
+      },
+      {
+        "prefix": "VCVio",
+        "repository": "Verified-zkEVM/VCVio",
+        "commit": "de1c84d6a948a3f7f6b379d94dd4358904188b34"
+      },
+      {
+        "prefix": "QuantumFoundations",
+        "repository": "lean-crypto-foundations/QuantumFoundations",
+        "commit": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+      },
+      {
+        "prefix": "PolyFun",
+        "repository": "Verified-zkEVM/PolyFun",
+        "commit": "7f64d8b21a0e52d5f84b1a9477e9e65e44edf429"
+      }
+    ],
+    "export_hash": "3482041d1f8c5c73133001ec775b42871bf10f48086e300412272426c7590ad4",
+    "baseline_hash": "7d87a6b91003e26c48e511f80af6cbf93287003cc9ee9fd6b3419b297edc2965",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "source_bytes": 7910,
+  "formal_statement_bytes": 17278
+}

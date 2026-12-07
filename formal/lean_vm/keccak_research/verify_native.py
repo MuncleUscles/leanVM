@@ -228,6 +228,13 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "adaptive-occupancy": (
+        "OccupancyCommitment", ["AnnexC.OccupancyCommitment.signed_all"],
+        {"B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+         "AnnexC.NativeOodOccupancy.after_commit", "AnnexC.NativeOodOccupancy.stages_fiber",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak",
+         "LeanVM.Protocol.Verifier.verifyStackedOpening", "LeanVM.Protocol.KeccakHash.padBlock",
+         "LeanVM.Semantics.keccakF1600"}),
     "row-commitment": (
         "NativeRowCommitment", ["AnnexC.RowCommitment.signed_all"],
         {"AnnexC.RowCommitment.committed_root", "AnnexC.RowComposition.pack_bound",
@@ -565,6 +572,23 @@ def prepare_prover_rows(base, extra):
 
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
+
+    if opening == "adaptive-occupancy":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="row-commitment")
+        base = Path(__file__).parent
+        extra = inputs / "extra"
+        raw = (base / "research/artifacts/annex-c-adaptive-stack-occupancy.json").read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != "024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b":
+            raise ValueError("Unexpected adaptive-opening bundle digest")
+        bundle = json.loads(raw)
+        imports = "".join(f"import {m}\n" for m in bundle["imports"])
+        (extra / "SubmittedOccupancy.lean").write_text(
+            f"{imports}\nnamespace B_{digest}\n{bundle['source']}end B_{digest}\n")
+        for module in ("NativeOodOccupancy", "OccupancyCommitment"):
+            shutil.copy(base / f"{module}.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text("import OccupancyCommitment\n")
+        return pins
 
     if guest or opening in {"guest-hash", "guest-packing-weight", *TRANSCRIPT_SCOPES}:
         git_tree(upstream, revision, inputs)
@@ -979,7 +1003,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -988,6 +1012,11 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "adaptive-occupancy":
+        for path in ("formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean",
+                     "formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean",
+                     "formal/Statement/Verifier/Lib.lean", "formal/Statement/Verifier/Keccak.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "duplex-count":
         for path in ("crates/verifier/src/keccak.rs", "crates/verifier/src/transcript.rs",
                      "formal/Statement/Verifier/Transcript.lean", "formal/Statement/Verifier/Keccak.lean",
@@ -1007,7 +1036,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"reachable-batch","row-commitment"}:
+    if args.opening in {"adaptive-occupancy","reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
@@ -1093,7 +1122,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if guest or args.opening in {"adaptive-occupancy", "guest-packing-weight", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         if args.opening == "guest-packing-weight":
