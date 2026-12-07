@@ -25,7 +25,7 @@ theorem subfield_of_root {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     (pn : p ≠ 0) (deg : p.natDegree ≤ 23) (root : aeval s p = 0) :
     s^(2^16 : Nat) = s := by
   let m := minpoly Bit s
-  have integ : IsIntegral Bit s := isIntegral_of_finite Bit s
+  have integ : IsIntegral Bit s := isAlgebraic_iff_isIntegral.mp ⟨p, pn, root⟩
   have irr : Irreducible m := minpoly.irreducible integ
   have md : m.natDegree ≤ 23 := (natDegree_le_of_dvd (minpoly.dvd Bit s root) pn).trans deg
   have big : m ∣ X^(Nat.card Bit ^ 128) - X := by
@@ -51,22 +51,27 @@ theorem encoder_injective : Function.Injective encoder.mulVec := by
   have eq := congrArg decoder.mulVec h
   simpa only [Matrix.mulVec_mulVec, left_inverse, Matrix.one_mulVec] using eq
 
-def packedPolynomial (v : Fin 16 → Bit) : Polynomial Bit :=
+noncomputable def packedPolynomial (v : Fin 16 → Bit) : Polynomial Bit :=
   ∑ j : Fin 24, monomial j.val (encoder.mulVec v j)
 
 private theorem coefficient (v : Fin 16 → Bit) (j : Fin 24) :
     (packedPolynomial v).coeff j = encoder.mulVec v j := by
   classical
-  simp [packedPolynomial, finset_sum_coeff, coeff_monomial, Fin.ext_iff]
+  rw [packedPolynomial, finsetSum_coeff, Finset.sum_eq_single j]
+  · simp [coeff_monomial]
+  · intro i _ ne
+    rw [coeff_monomial]
+    exact Finsupp.single_eq_of_ne (fun eq => ne (Fin.ext eq.symm))
+  · simp
 
 private theorem degree (v : Fin 16 → Bit) : (packedPolynomial v).natDegree ≤ 23 := by
   apply natDegree_le_iff_coeff_eq_zero.mpr
   intro n hn
-  simp only [packedPolynomial, finset_sum_coeff]
+  simp only [packedPolynomial, finsetSum_coeff]
   apply Finset.sum_eq_zero
   intro j hj
   rw [coeff_monomial]
-  simp [show (j.val : Nat) ≠ n by omega]
+  exact Finsupp.single_eq_of_ne (show n ≠ j.val by omega)
 
 /-- At every challenge outside the 65,536-element subfield, one evaluation
 separates all Boolean inputs of the pinned packing simultaneously. -/
@@ -79,7 +84,8 @@ theorem injective_at {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     apply outside
     apply subfield_of_root card s (packedPolynomial u - packedPolynomial v) (sub_ne_zero.mpr ne)
     · exact (natDegree_sub_le _ _).trans (max_le (degree u) (degree v))
-    · simpa only [map_sub, sub_eq_zero] using eq
+    · rw [map_sub, sub_eq_zero]
+      exact eq
   apply encoder_injective
   funext j
   simpa only [coefficient] using congrArg (fun p : Polynomial Bit => p.coeff j) h
