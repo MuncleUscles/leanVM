@@ -148,20 +148,19 @@ noncomputable def nativePay (M : Messages) (P : Nat) (col : Nat → K) (c : Kecc
   if (inputTail (P+4) c out).after (a.1 ++ (b.1 ++ xs.map Ev.read)) =
       some (.ret (out,pt,xs)) ∧ slicesTrue (P+4) col pt xs then 1 else 0
 
-/-- An exact rational bound on native successful transcripts. The ten draw
-coordinates are independently uniform in leanVM's actual challenge field.
-The prover chooses both compressed coefficients after any earlier draws, and
-all 64 terminal scalar responses may depend on all ten draws. -/
-theorem native_success_bound (M : Messages) (P : Nat) (col : Nat → K) (c : KeccakClaim)
-    (hc : ClaimShape P c) (out : List ColumnClaim) (slices : List E → Fin 64 → E)
-    (bad : ¬ ClaimTrue (statesAt (P+4) col 12) P c) :
-    uniformTapes 10 (nativePay M P col c out slices) ≤ (20 : ℚ) / 2^128 := by
+/-- The measured success event of the actual native program equals the
+adaptive evaluator with the native decoder and truthful bit-slice predicate. -/
+theorem native_experiment (M : Messages) (P : Nat) (col : Nat → K) (c : KeccakClaim)
+    (out : List ColumnClaim) (slices : List E → Fin 64 → E) :
+    uniformTapes 10 (nativePay M P col c out slices) =
+      average M (NativeOpeningSumcheck.accepted P col c (fun p => List.ofFn (slices p))
+        (fun p => (List.ofFn (slices p)).map some) (fun _ => [])) 10 [] c.value := by
   classical
   let xs := fun p => List.ofFn (slices p)
   let tape := fun p => (xs p).map some
-  have bound := NativeOpeningSumcheck.native_bound P col c hc M xs tape (fun _ => []) bad
-  rw [as_tapes] at bound
-  refine le_trans (le_of_eq (uniform_congr_at 10 _ _ ?_)) bound
+  change _ = average M (NativeOpeningSumcheck.accepted P col c xs tape _) 10 [] c.value
+  rw [as_tapes]
+  apply uniform_congr_at
   intro p hp
   have hlo : (p.take 4).length = 4 := by simp [hp]
   have hslot : (p.drop 4).length = 6 := by simp [hp]
@@ -177,5 +176,16 @@ theorem native_success_bound (M : Messages) (P : Nat) (col : Nat → K) (c : Kec
   split <;> rename_i shape
   · simp only [shape,eq_self,true_and,xs]
   · simp only [shape,false_and,ite_false,reduceCtorEq,Option.some.injEq]
+
+/-- An exact rational bound on native successful transcripts. The ten draw
+coordinates are independently uniform in leanVM's actual challenge field.
+The prover chooses both compressed coefficients after any earlier draws, and
+all 64 terminal scalar responses may depend on all ten draws. -/
+theorem native_success_bound (M : Messages) (P : Nat) (col : Nat → K) (c : KeccakClaim)
+    (hc : ClaimShape P c) (out : List ColumnClaim) (slices : List E → Fin 64 → E)
+    (bad : ¬ ClaimTrue (statesAt (P+4) col 12) P c) :
+    uniformTapes 10 (nativePay M P col c out slices) ≤ (20 : ℚ) / 2^128 := by
+  rw [native_experiment]
+  exact NativeOpeningSumcheck.native_bound P col c hc M _ _ _ bad
 
 end AnnexC.NativeOpeningTrace

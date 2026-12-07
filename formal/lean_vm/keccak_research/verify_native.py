@@ -104,10 +104,12 @@ OPENING_SCOPES = {
                "AnnexC.NativeOpeningSumcheck.native_bound", "LeanVM.Protocol.KeccakGkr.inputTail",
                "LeanVM.Protocol.KeccakGkr.final_in", "LeanVM.Protocol.Compile.VerifierProgram.after"}),
     "tables": ("NativeOpeningTables", ["AnnexC.NativeOpeningTables." + name for name in
-               ("left_fold", "right_fold", "target_eq", "returned_slice", "guard_weight", "native_bound")],
+               ("left_fold", "right_fold", "target_eq", "returned_slice", "guard_weight", "native_bound",
+                "native_return_bound")],
                {ROUND_THEOREM, "AnnexC.OpeningTables.opening_soundness", "AnnexC.NativeOpeningSumcheck.target",
                 "LeanVM.Protocol.KeccakGkr.slicesTrue", "LeanVM.Protocol.KeccakGkr.fold_in",
-                "LeanVM.Protocol.KeccakGkr.Fl_plainFamily", "LeanVM.Protocol.KeccakGkr.Fs_plainFamily"}),
+                "LeanVM.Protocol.KeccakGkr.Fl_plainFamily", "LeanVM.Protocol.KeccakGkr.Fs_plainFamily",
+                "LeanVM.Protocol.KeccakGkr.inputTail", "LeanVM.Protocol.Compile.VerifierProgram.after"}),
     "execution": ("OpeningReduction", ["AnnexC.OpeningReduction." + name for name in
                   ("conditional_soundness", "forget_eq", "equations", "padded_digest")],
                   {"AnnexCTranscript.decode_opening_iff", "AnnexC.TablePoint.execution_equations",

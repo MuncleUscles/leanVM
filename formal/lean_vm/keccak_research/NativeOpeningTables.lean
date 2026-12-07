@@ -146,4 +146,67 @@ theorem native_bound (P : Nat) (col : Nat → K) (c : KeccakClaim) (hc : ClaimSh
   simpa only [card_E,Nat.cast_pow,Nat.cast_ofNat] using
     opening_soundness (leftTable P c) (rightTable P col c) M slices tape rest c.value wrong
 
+
+private theorem folded_dot (P : Nat) (c : KeccakClaim) (hc : ClaimShape P c)
+    (lo slot xs : List E) (hl : lo.length=4) (hs : slot.length=6) (hx : xs.length=64) :
+    AnnexCTranscript.dot (rows (leftTable P c) (lo++slot)) xs =
+      multilinearEval c.mu lo * dot ((foldAll slot (keccakSlotWeights (P+4) c 0 keccakSegments)).headD []) xs := by
+  change dot _ _ = _
+  have len : (rows (leftTable P c) (lo++slot)).length = 64 := by simp [rows]
+  rw [dot_eq _ xs (len.trans hx.symm),dot_eq _ xs ((fold_in_length P c hs).trans hx.symm),len,
+    fold_in_length P c hs,Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have bound := Finset.mem_range.mp hi
+  let z : Fin 64 := ⟨i,bound⟩
+  have weight := guard_weight P c hc lo slot hl hs z
+  have inside : i < (rows (leftTable P c) (lo++slot)).length := by simpa only [len] using bound
+  rw [List.getD_eq_getElem _ _ inside]
+  simp only [rows,List.getElem_ofFn]
+  rw [weight,mul_assoc]
+
+/-- Transfer the scored table proof to the measured event that the pinned
+program actually returns and its 64 outputs open the fixed column. -/
+theorem native_return_bound (P : Nat) (col : Nat → K) (c : KeccakClaim) (hc : ClaimShape P c)
+    (M : NativeOpeningTrace.Messages) (out : List ColumnClaim) (resp : List E → Fin 64 → E)
+    (bad : ¬ ClaimTrue (statesAt (P+4) col 12) P c) :
+    NativeOpeningTrace.uniformTapes 10 (NativeOpeningTrace.nativePay M P col c out resp) ≤
+      (20:ℚ)/2^128 := by
+  classical
+  let xs := fun p => List.ofFn (resp p)
+  let tape := fun p => (xs p).map some
+  let L := leftTable P c
+  let R := rightTable P col c
+  rw [NativeOpeningTrace.native_experiment]
+  apply le_trans _ (native_bound P col c hc M xs tape (fun _ => []) bad)
+  apply OpeningSumcheck.average_mono_at _ _ _ _ _ _ 10 rfl
+  intro p v len
+  change NativeOpeningSumcheck.accepted P col c xs tape _ p v ≤ success L R xs tape _ p v
+  unfold NativeOpeningSumcheck.accepted
+  split
+  · rename_i ok
+    let lo := p.take 4
+    let slot := p.drop 4
+    have hl : lo.length=4 := by simp [lo,len]
+    have hs : slot.length=6 := by simp [slot,len]
+    have ls : lo++slot=p := List.take_append_drop 4 p
+    have hx : (xs p).length = 64 := by simp [xs]
+    have receipts : xs p = rows R p := by
+      apply List.ext_getElem (by simp [xs,rows])
+      intro i hi hj
+      let z : Fin 64 := ⟨i,by simpa only [hx] using hi⟩
+      have value := returned_slice P col c hc lo slot (xs p) hl hs ok.2 z
+      rw [ls,List.getD_eq_getElem _ _ hi] at value
+      simpa only [rows,List.getElem_ofFn,R] using value
+    have guard := (AnnexCTranscript.decode_opening_iff ..).mp ok.1
+    have dotVal : 1 * AnnexCTranscript.dot (rows L p) (xs p) = v := by
+      rw [one_mul,← ls,folded_dot P c hc lo slot (xs (lo++slot)) hl hs (by simp [xs]),ls]
+      exact guard.2.2
+    have dec := (AnnexCTranscript.decode_opening_iff 1 (rows L p) v (tape p) [] (xs p)).mpr
+      ⟨hx,by simp [tape],dotVal⟩
+    unfold success
+    rw [ite_eq_left ⟨dec,receipts⟩]
+  · unfold success
+    split <;> norm_num
+
 end AnnexC.NativeOpeningTables
