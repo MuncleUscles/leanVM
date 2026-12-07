@@ -169,7 +169,8 @@ theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F
   have good (s : F) (out : s^(2^16 : Nat) ≠ s) : Function.Injective (packedValue s) := by
     intro u v eq
     exact injective_at card s out (by simpa only [evaluation] using eq)
-  refine ⟨good, count_fixed (2^16) (by decide) _ ?_⟩
+  have enough : 1 < (2:Nat)^16 := by decide
+  refine ⟨good, count_fixed (F := F) (2^16) enough (fun s : F => ¬Function.Injective (packedValue s)) ?_⟩
   intro s bad
   by_contra out
   exact bad (good s out)
