@@ -104,7 +104,15 @@ PRODUCER_SOURCES = {
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
+ROOT_SCOPES = {"root-soundness", "announced-soundness"}
 OPENING_SCOPES = {
+    "announced-soundness": ("AnnouncedSoundness",
+                           ["AnnexC.AnnouncedSoundness.signed_all", "AnnexC.AnnouncedSoundness.uniform_bound",
+                            "AnnexC.RootSoundness.erase_observed"],
+                           {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.RootSoundness.from_root",
+                            "AnnexC.WhirProbability.real_opening", "LeanVM.Protocol.Whir.Params.ood_row",
+                            "LeanVM.Protocol.EndToEnd.Front.readSizes_ret_sizes",
+                            "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
     "root-soundness": ("RootSoundness",
                        ["AnnexC.RootSoundness." + name for name in
                         ("front_split", "integrated", "from_root", "erase_observed", "signed_execution")] +
@@ -279,7 +287,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", "root-soundness"}:
+    if guest or opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -343,7 +351,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         # Keep the scored artifact and the companion's stand-alone source in sync.
         base = Path(__file__).parent
         # The guest result applies the full sharp execution bound to its command semantics.
-        opening_core = "sharp" if opening in {"guest-hash", "ring-stack", "selected-stack", "whir-opening", "root-soundness"} else opening
+        opening_core = "sharp" if opening in {"guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
         opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
         if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
             raise ValueError("Pinned verifier bundle digest mismatch")
@@ -397,15 +405,17 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening_core == "sharp":
             for module in ("ExactZero", "SharpExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening in {"ring-stack", "selected-stack", "whir-opening", "root-soundness"}:
+        if opening in {"ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "RingOpening.lean", extra)
-        if opening in {"selected-stack", "whir-opening", "root-soundness"}:
+        if opening in {"selected-stack", "whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "CommitmentSelection.lean", extra)
-        if opening in {"whir-opening", "root-soundness"}:
+        if opening in {"whir-opening", *ROOT_SCOPES}:
             shutil.copy(base / "WhirOpening.lean", extra)
-        if opening == "root-soundness":
+        if opening in ROOT_SCOPES:
             for module in ("WhirProbability", "RootSoundness"):
                 shutil.copy(base / f"{module}.lean", extra)
+        if opening == "announced-soundness":
+            shutil.copy(base / "AnnouncedSoundness.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -525,7 +535,7 @@ def main():
         for path in ("crates/zkdsl_compiler/src/lower/builtins.rs", "formal/lean_vm/LeanVM/Guest/Ref/Keccak.lean",
                      "formal/lean_vm/LeanVM/Guest/Value/KeccakSponge.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ring-stack", "ring-fibers", "selected-stack", "whir-opening", "root-soundness"}:
+    if args.opening in {"ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         for path in ("crates/verifier/src/ring_switch.rs", "crates/verifier/src/lib.rs",
                      "formal/Statement/Verifier/Lib.lean", "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/RingFidelity.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
@@ -557,7 +567,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", "root-soundness"}:
+        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         with proof.open("wb") as stream:
@@ -567,7 +577,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
-                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", "root-soundness"})
+                              serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
