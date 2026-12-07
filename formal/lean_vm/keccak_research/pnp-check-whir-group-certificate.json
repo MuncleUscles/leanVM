@@ -1,0 +1,388 @@
+{
+  "result": "pass",
+  "mode": "isolated",
+  "verified": true,
+  "production_verified": true,
+  "verification": "verified",
+  "checker": "open-mathematics-v5",
+  "problem": "keccak-proving",
+  "repository": "MuncleUscles/keccak-proving",
+  "head": "1111111111111111111111111111111111111111",
+  "base": "2222222222222222222222222222222222222222",
+  "protocol_commit": "a2a28236abd2f4f91cd637333a4c75b36e625b31",
+  "policy": "2016e8845a707e5d6fe5c01ae59dd43fc9eb2e1cc675aaae92accdd8bb7f8722",
+  "toolchain": "lean4:4.36.0",
+  "image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "bundle_hash": "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9",
+  "artifact_hash": "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9",
+  "assembly_hash": "08f21e995b2f68fd35c55c1cf1dc4dbcbbb0e93c59e592e424f6690c87537507",
+  "proof_hash": "e425d238fb2226c6be3f12a040aa8cde403c301b9aa48846c34c745255908e6d",
+  "statement_hash": "071e77aec09983c70939accd94647524bb8c2d17f5a9838297d46fb3414218c8",
+  "proposition_hash": "3bb3657c244f8c12c4dd1a9dc597cdc3f26009d72fe213e5e010f5dabb242378",
+  "formal_statement": "theorem : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall (app Nonempty.{(succ 0)} #1) (forall Nat (forall (app (app (app (app LE.le.{0} Nat) instLENat) (app (app (app OfNat.ofNat.{0} Nat) 16) (app instOfNatNat 16))) #0) (forall (app (app (app (app LE.le.{0} Nat) instLENat) #1) (app (app (app OfNat.ofNat.{0} Nat) 30) (app instOfNatNat 30))) (forall ENNReal (forall ENNReal (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) #0) (app (app (app (app (app (app HDiv.hDiv.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHDiv.{0} ENNReal) (app (app DivInvMonoid.toDiv.{0} ENNReal) ENNReal.instDivInvMonoid))) (app (app (app OfNat.ofNat.{0} ENNReal) 65536) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 65536) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 65535) (app instOfNatNat 65535))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 65534) (app instOfNatNat 65534))))))) (app (app (app (app (app (app HPow.hPow.{0,0,0} ENNReal) Nat) ENNReal) (app (app (app instHPow.{0,0} ENNReal) Nat) (app (app NPow.toPow.{0} ENNReal) (app (app Monoid.toNPow.{0} ENNReal) (app (app Semiring.toMonoid.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring)))))) (app (app (app OfNat.ofNat.{0} ENNReal) 2) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 2) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))))))) (app (app (app OfNat.ofNat.{0} Nat) 128) (app instOfNatNat 128))))) (forall (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #8) #7) (app (app (app (app (app (app HPow.hPow.{0,0,0} ENNReal) Nat) ENNReal) (app (app (app instHPow.{0,0} ENNReal) Nat) (app (app NPow.toPow.{0} ENNReal) (app (app Monoid.toNPow.{0} ENNReal) (app (app Semiring.toMonoid.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring)))))) (app (app (app Inv.inv.{0} ENNReal) ENNReal.instInv) (app (app (app OfNat.ofNat.{0} ENNReal) 2) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 2) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0)))))))) (app (app (app OfNat.ofNat.{0} Nat) 125) (app instOfNatNat 125)))) #2) #1) (app (app SELF.AnnexC.WhirMessageLedger.price #5) (app SELF.AnnexC.WhirMessageLedger.folds #5))) (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) #3) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHAdd.{0} ENNReal) ENNReal.instAdd)) (app (app (app (app (app (app HDiv.hDiv.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHDiv.{0} ENNReal) (app (app DivInvMonoid.toDiv.{0} ENNReal) ENNReal.instDivInvMonoid))) (app (app (app OfNat.ofNat.{0} ENNReal) 65536) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 65536) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 65535) (app instOfNatNat 65535))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 65534) (app instOfNatNat 65534))))))) (app (app (app (app (app (app HPow.hPow.{0,0,0} ENNReal) Nat) ENNReal) (app (app (app instHPow.{0,0} ENNReal) Nat) (app (app NPow.toPow.{0} ENNReal) (app (app Monoid.toNPow.{0} ENNReal) (app (app Semiring.toMonoid.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring)))))) (app (app (app OfNat.ofNat.{0} ENNReal) 2) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 2) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))))))) (app (app (app OfNat.ofNat.{0} Nat) 128) (app instOfNatNat 128))))) (app (app (app (app (app (app HMul.hMul.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHMul.{0} ENNReal) (app (app Distrib.toMul.{0} ENNReal) (app (app instDistribOfSemiring.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring))))) (app (app (app OfNat.ofNat.{0} ENNReal) 953764) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 953764) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 953763) (app instOfNatNat 953763))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 953762) (app instOfNatNat 953762))))))) (app (app (app (app (app (app HPow.hPow.{0,0,0} ENNReal) Nat) ENNReal) (app (app (app instHPow.{0,0} ENNReal) Nat) (app (app NPow.toPow.{0} ENNReal) (app (app Monoid.toNPow.{0} ENNReal) (app (app Semiring.toMonoid.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring)))))) (app (app (app Inv.inv.{0} ENNReal) ENNReal.instInv) (app (app (app OfNat.ofNat.{0} ENNReal) 2) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 2) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0)))))))) (app (app (app OfNat.ofNat.{0} Nat) 125) (app instOfNatNat 125))))))))))))))))\ninduct SELF.AnnexC.WhirGroupCertificate.Bound : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall ENNReal (forall Nat (Sort 0))))))) [{\"all\":[[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"]],\"ctors\":[[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\",\"terminal\"],[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\",\"readOrCommit\"],[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\",\"grind\"],[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\",\"draw\"],[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\",\"authenticated\"]],\"isRec\":true,\"isReflexive\":true,\"isUnsafe\":false,\"kind\":\"induct\",\"numIndices\":3,\"numNested\":0,\"numParams\":3}]\nctor SELF.AnnexC.WhirGroupCertificate.Bound.authenticated : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall ENNReal (forall ENNReal (forall Nat (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) #1) #2) (forall (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #7) #6) #5) #4) #2) #1) (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #8) #7) #6) #5) #4) #2)))))))))) [{\"cidx\":4,\"induct\":[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"],\"isUnsafe\":false,\"kind\":\"ctor\",\"numFields\":6,\"numParams\":3}]\nctor SELF.AnnexC.WhirGroupCertificate.Bound.draw : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall Nat (forall (forall #4 ENNReal) (forall (forall #5 ENNReal) (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) (app (app (app SELF.AnnexC.WhirGroupCertificate.average #6) #5) #0)) #3) (forall (forall #7 (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #8) #7) #6) (app #3 #0)) (app #2 #0)) #4)) (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #8) #7) #6) (app (app (app SELF.AnnexC.WhirGroupCertificate.average #8) #7) #3)) #5) #4)))))))))) [{\"cidx\":3,\"induct\":[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"],\"isUnsafe\":false,\"kind\":\"ctor\",\"numFields\":6,\"numParams\":3}]\nctor SELF.AnnexC.WhirGroupCertificate.Bound.grind : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall ENNReal (forall ENNReal (forall Nat (forall Nat (forall (app (app (app (app LE.le.{0} Nat) instLENat) (app (app (app (app (app (app HPow.hPow.{0,0,0} Nat) Nat) Nat) (app (app (app instHPow.{0,0} Nat) Nat) (app (app NPow.toPow.{0} Nat) (app (app Monoid.toNPow.{0} Nat) Nat.instMonoid)))) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2))) #0)) #1) (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) (app (app (app (app (app (app HMul.hMul.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHMul.{0} ENNReal) (app (app Distrib.toMul.{0} ENNReal) (app (app instDistribOfSemiring.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring))))) (app (app (app (app (app (app HPow.hPow.{0,0,0} ENNReal) Nat) ENNReal) (app (app (app instHPow.{0,0} ENNReal) Nat) (app (app NPow.toPow.{0} ENNReal) (app (app Monoid.toNPow.{0} ENNReal) (app (app Semiring.toMonoid.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring)))))) (app (app (app Inv.inv.{0} ENNReal) ENNReal.instInv) (app (app (app OfNat.ofNat.{0} ENNReal) 2) (app (app (app (app instOfNatAtLeastTwo.{0} ENNReal) 2) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Nat.instAtLeastTwoHAddOfNat (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) (app Nat.instNeZeroSucc (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0)))))))) #1)) #3)) #6) (forall (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #9) #8) #7) #6) #4) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #3) (app (app (app (app (app (app HPow.hPow.{0,0,0} Nat) Nat) Nat) (app (app (app instHPow.{0,0} Nat) Nat) (app (app NPow.toPow.{0} Nat) (app (app Monoid.toNPow.{0} Nat) Nat.instMonoid)))) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2))) #2))) (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #10) #9) #8) #7) #6) #4)))))))))))) [{\"cidx\":2,\"induct\":[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"],\"isUnsafe\":false,\"kind\":\"ctor\",\"numFields\":8,\"numParams\":3}]\nctor SELF.AnnexC.WhirGroupCertificate.Bound.readOrCommit : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall ENNReal (forall ENNReal (forall Nat (forall (app (app (app (app LE.le.{0} Nat) instLENat) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1))) #0) (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) #2) #5) (forall (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #8) #7) #6) #5) #3) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #2) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1)))) (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #9) #8) #7) #6) #5) #3))))))))))) [{\"cidx\":1,\"induct\":[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"],\"isUnsafe\":false,\"kind\":\"ctor\",\"numFields\":7,\"numParams\":3}]\nctor SELF.AnnexC.WhirGroupCertificate.Bound.terminal : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall ENNReal (forall ENNReal (forall ENNReal (forall Nat (forall (app (app (app (app LE.le.{0} ENNReal) ENNReal.instLE) #2) #1) (app (app (app (app (app (app SELF.AnnexC.WhirGroupCertificate.Bound #6) #5) #4) #3) #2) #1)))))))) [{\"cidx\":0,\"induct\":[\"SELF\",\"AnnexC\",\"WhirGroupCertificate\",\"Bound\"],\"isUnsafe\":false,\"kind\":\"ctor\",\"numFields\":4,\"numParams\":3}]\ndef SELF.AnnexC.WhirGroupCertificate.average : (forall (Sort (succ 0)) (forall (app Fintype.{0} #0) (forall (forall #1 ENNReal) ENNReal))) := (lambda (Sort (succ 0)) (lambda (app Fintype.{0} #0) (lambda (forall #1 ENNReal) (app (app (app (app (app (app HMul.hMul.{0,0,0} ENNReal) ENNReal) ENNReal) (app (app instHMul.{0} ENNReal) (app (app Distrib.toMul.{0} ENNReal) (app (app instDistribOfSemiring.{0} ENNReal) (app (app CommSemiring.toSemiring.{0} ENNReal) ENNReal.instCommSemiring))))) (app (app (app Inv.inv.{0} ENNReal) ENNReal.instInv) (app (app (app Nat.cast.{0} ENNReal) (app (app AddMonoidWithOne.toNatCast.{0} ENNReal) (app (app AddCommMonoidWithOne.toAddMonoidWithOne.{0} ENNReal) ENNReal.instAddCommMonoidWithOne))) (app (app Fintype.card.{0} #2) #1)))) (app (app (app (app (app Finset.sum.{0,0} #2) ENNReal) ENNReal.instAddCommMonoid) (app (app Finset.univ.{0} #2) #1)) (lambda #2 (app #1 #0)))))))\ndef SELF.AnnexC.WhirMessageLedger.folds : (forall Nat (app List.{0} Nat)) := (lambda Nat (app (app (app List.cons.{0} Nat) (app (app (app OfNat.ofNat.{0} Nat) 6) (app instOfNatNat 6))) (app (app SELF.AnnexC.WhirMessageLedger.later #0) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #0) (app (app (app OfNat.ofNat.{0} Nat) 6) (app instOfNatNat 6))))))\ndef SELF.AnnexC.WhirMessageLedger.later : (forall Nat (forall Nat (app List.{0} Nat))) := (lambda Nat (lambda Nat (app (app (app (app Nat.brecOn.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) #1) SELF.AnnexC.WhirMessageLedger.later._f) #0)))\ndef SELF.AnnexC.WhirMessageLedger.later._f : (forall Nat (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) #0) (forall Nat (app List.{0} Nat)))) := (lambda Nat (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) #0) (lambda Nat (app (app (app (app (app (app SELF.AnnexC.WhirMessageLedger.later.match_1.{(succ 0)} (lambda Nat (lambda Nat (forall (app (app Nat.below.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) #1) (app List.{0} Nat))))) #2) #0) (lambda Nat (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) (app List.nil.{0} Nat)))) (lambda Nat (lambda Nat (lambda (app (app Nat.below.{(succ 0)} (lambda Nat (forall Nat (app List.{0} Nat)))) (app Nat.succ #1)) (app (app (app (app (app ite.{(succ 0)} (app List.{0} Nat)) (app (app (app (app LE.le.{0} Nat) instLENat) #1) (app (app (app OfNat.ofNat.{0} Nat) 5) (app instOfNatNat 5)))) (app (app Nat.decLe #1) (app (app (app OfNat.ofNat.{0} Nat) 5) (app instOfNatNat 5)))) (app List.nil.{0} Nat)) (app (app (app List.cons.{0} Nat) (app (app (app (app Min.min.{0} Nat) instMinNat) (app (app (app OfNat.ofNat.{0} Nat) 4) (app instOfNatNat 4))) #1)) (app (proj PProd 0 #0) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #1) (app (app (app (app Min.min.{0} Nat) instMinNat) (app (app (app OfNat.ofNat.{0} Nat) 4) (app instOfNatNat 4))) #1))))))))) #1))))\ndef SELF.AnnexC.WhirMessageLedger.later.match_1 : (forall (forall Nat (forall Nat (Sort u0))) (forall Nat (forall Nat (forall (forall Nat (app (app #3 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #0)) (forall (forall Nat (forall Nat (app (app #5 (app Nat.succ #1)) #0))) (app (app #4 #3) #2)))))) := (lambda (forall Nat (forall Nat (Sort u0))) (lambda Nat (lambda Nat (lambda (forall Nat (app (app #3 (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))) #0)) (lambda (forall Nat (forall Nat (app (app #5 (app Nat.succ #1)) #0))) (app (app (app (app Nat.casesOn.{u0} (lambda Nat (app (app #5 #0) #3))) #3) (app #1 #2)) (lambda Nat (app (app #1 #0) #3))))))))\ndef SELF.AnnexC.WhirMessageLedger.price : (forall Nat (forall (app List.{0} Nat) Nat)) := (lambda Nat (lambda (app List.{0} Nat) (app (app (app (app (app List.brecOn.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) #0) SELF.AnnexC.WhirMessageLedger.price._f) #1)))\ndef SELF.AnnexC.WhirMessageLedger.price._f : (forall (app List.{0} Nat) (forall (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) #0) (forall Nat Nat))) := (lambda (app List.{0} Nat) (lambda (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) #0) (lambda Nat (app (app (app (app (app (app (app SELF.AnnexC.WhirMessageLedger.price.match_1.{(succ 0)} (lambda Nat (lambda (app List.{0} Nat) (forall (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) #0) Nat)))) #0) #2) (lambda Nat (lambda (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) (app List.nil.{0} Nat)) (app (app (app OfNat.ofNat.{0} Nat) 0) (app instOfNatNat 0))))) (lambda Nat (lambda Nat (lambda (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) (app (app (app List.cons.{0} Nat) #0) (app List.nil.{0} Nat))) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HMul.hMul.{0,0,0} Nat) Nat) Nat) (app (app instHMul.{0} Nat) instMulNat)) (app (app (app OfNat.ofNat.{0} Nat) 132) (app instOfNatNat 132))) #1)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HPow.hPow.{0,0,0} Nat) Nat) Nat) (app (app (app instHPow.{0,0} Nat) Nat) (app (app NPow.toPow.{0} Nat) (app (app Monoid.toNPow.{0} Nat) Nat.instMonoid)))) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2))) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #2) #1))) #1))) (app (app (app OfNat.ofNat.{0} Nat) 131072) (app instOfNatNat 131072)))) (app (app (app (app (app (app HMul.hMul.{0,0,0} Nat) Nat) Nat) (app (app instHMul.{0} Nat) instMulNat)) (app (app (app OfNat.ofNat.{0} Nat) 2) (app instOfNatNat 2))) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #2) #1))))))) (lambda Nat (lambda Nat (lambda Nat (lambda (app List.{0} Nat) (lambda (app (app (app List.below.{(succ 0),0} Nat) (lambda (app List.{0} Nat) (forall Nat Nat))) (app (app (app List.cons.{0} Nat) #2) (app (app (app List.cons.{0} Nat) #1) #0))) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HAdd.hAdd.{0,0,0} Nat) Nat) Nat) (app (app instHAdd.{0} Nat) instAddNat)) (app (app (app (app (app (app HMul.hMul.{0,0,0} Nat) Nat) Nat) (app (app instHMul.{0} Nat) instMulNat)) (app (app (app OfNat.ofNat.{0} Nat) 132) (app instOfNatNat 132))) #3)) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1)))) #3)) (app (app (app OfNat.ofNat.{0} Nat) 32768) (app instOfNatNat 32768)))) (app (app (app OfNat.ofNat.{0} Nat) 1) (app instOfNatNat 1)))) (app (app (app OfNat.ofNat.{0} Nat) 131072) (app instOfNatNat 131072)))) (app (proj PProd 0 #0) (app (app (app (app (app (app HSub.hSub.{0,0,0} Nat) Nat) Nat) (app (app instHSub.{0} Nat) instSubNat)) #4) #3))))))))) #1))))\ndef SELF.AnnexC.WhirMessageLedger.price.match_1 : (forall (forall Nat (forall (app List.{0} Nat) (Sort u0))) (forall Nat (forall (app List.{0} Nat) (forall (forall Nat (app (app #3 #0) (app List.nil.{0} Nat))) (forall (forall Nat (forall Nat (app (app #5 #1) (app (app (app List.cons.{0} Nat) #0) (app List.nil.{0} Nat))))) (forall (forall Nat (forall Nat (forall Nat (forall (app List.{0} Nat) (app (app #8 #3) (app (app (app List.cons.{0} Nat) #2) (app (app (app List.cons.{0} Nat) #1) #0))))))) (app (app #5 #4) #3))))))) := (lambda (forall Nat (forall (app List.{0} Nat) (Sort u0))) (lambda Nat (lambda (app List.{0} Nat) (lambda (forall Nat (app (app #3 #0) (app List.nil.{0} Nat))) (lambda (forall Nat (forall Nat (app (app #5 #1) (app (app (app List.cons.{0} Nat) #0) (app List.nil.{0} Nat))))) (lambda (forall Nat (forall Nat (forall Nat (forall (app List.{0} Nat) (app (app #8 #3) (app (app (app List.cons.{0} Nat) #2) (app (app (app List.cons.{0} Nat) #1) #0))))))) (app (app (app (app (app List.casesOn.{u0,0} Nat) (lambda (app List.{0} Nat) (app (app #6 #5) #0))) #3) (app #2 #4)) (lambda Nat (lambda (app List.{0} Nat) (app (app (app (app (app List.casesOn.{u0,0} Nat) (lambda (app List.{0} Nat) (app (app #8 #7) (app (app (app List.cons.{0} Nat) #2) #0)))) #0) (app (app #3 #6) #1)) (lambda Nat (lambda (app List.{0} Nat) (app (app (app (app #4 #8) #3) #1) #0)))))))))))))",
+  "canonical_semantics": {
+    "definitions": [
+      {
+        "datatype": {
+          "all": [
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound"
+            ]
+          ],
+          "ctors": [
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound",
+              "terminal"
+            ],
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound",
+              "readOrCommit"
+            ],
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound",
+              "grind"
+            ],
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound",
+              "draw"
+            ],
+            [
+              "SELF",
+              "AnnexC",
+              "WhirGroupCertificate",
+              "Bound",
+              "authenticated"
+            ]
+          ],
+          "isRec": true,
+          "isReflexive": true,
+          "isUnsafe": false,
+          "kind": "induct",
+          "numIndices": 3,
+          "numNested": 0,
+          "numParams": 3
+        },
+        "kind": "induct",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound"
+        ],
+        "type": "eddee93ea98860edb9130b4a345b21265864b413195b9ea55a74a0cf4526df64"
+      },
+      {
+        "datatype": {
+          "cidx": 4,
+          "induct": [
+            "SELF",
+            "AnnexC",
+            "WhirGroupCertificate",
+            "Bound"
+          ],
+          "isUnsafe": false,
+          "kind": "ctor",
+          "numFields": 6,
+          "numParams": 3
+        },
+        "kind": "ctor",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound",
+          "authenticated"
+        ],
+        "type": "275de13ba725f7d668e96549d1793ee2a4b47b15b0747edb7ac1c2be5e062935"
+      },
+      {
+        "datatype": {
+          "cidx": 3,
+          "induct": [
+            "SELF",
+            "AnnexC",
+            "WhirGroupCertificate",
+            "Bound"
+          ],
+          "isUnsafe": false,
+          "kind": "ctor",
+          "numFields": 6,
+          "numParams": 3
+        },
+        "kind": "ctor",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound",
+          "draw"
+        ],
+        "type": "dca8cab086e25386a847d73e830977ac05fc60433f6219e79a43600901535c93"
+      },
+      {
+        "datatype": {
+          "cidx": 2,
+          "induct": [
+            "SELF",
+            "AnnexC",
+            "WhirGroupCertificate",
+            "Bound"
+          ],
+          "isUnsafe": false,
+          "kind": "ctor",
+          "numFields": 8,
+          "numParams": 3
+        },
+        "kind": "ctor",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound",
+          "grind"
+        ],
+        "type": "f279f6d86957eb897b60749d4c8c60b92e54d02d58ed8a34ad1bbee3d086b503"
+      },
+      {
+        "datatype": {
+          "cidx": 1,
+          "induct": [
+            "SELF",
+            "AnnexC",
+            "WhirGroupCertificate",
+            "Bound"
+          ],
+          "isUnsafe": false,
+          "kind": "ctor",
+          "numFields": 7,
+          "numParams": 3
+        },
+        "kind": "ctor",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound",
+          "readOrCommit"
+        ],
+        "type": "83f4e2678bb88849b704986e254e4ef06c6362bfd7364907c01797e28ef51fd0"
+      },
+      {
+        "datatype": {
+          "cidx": 0,
+          "induct": [
+            "SELF",
+            "AnnexC",
+            "WhirGroupCertificate",
+            "Bound"
+          ],
+          "isUnsafe": false,
+          "kind": "ctor",
+          "numFields": 4,
+          "numParams": 3
+        },
+        "kind": "ctor",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "Bound",
+          "terminal"
+        ],
+        "type": "5ab7817eb69741230a8309bc6d5cdae0d91ad77880e12a803fd0d0e0fe3a7bef"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirGroupCertificate",
+          "average"
+        ],
+        "type": "213a7c3d2cf8d07af0649a77a729b8704b04fd09b5c0e94533bbdc4be0bfb903",
+        "value": "c97b0d541fb88e70fd23baaf4deb9f34c192013d998d51a9362bf534db9ee8e7"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "folds"
+        ],
+        "type": "3c442329ce863f6236d89967e0d82247b609a1576e91cd66d172247a59decaa2",
+        "value": "cd9c6a86f9dfee7797ed190161529c4fc593d08f162f992bd4cdd6970bd8c1e9"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "later"
+        ],
+        "type": "8b3c0a179173503ea0c6dd38e9bff418b6a5df61b03211ab5abe02e3b9f223b1",
+        "value": "84ad977fe98ae2110b1137e17b4f4816fdc820fd8ffefc4957d82eaf84015775"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "later",
+          "_f"
+        ],
+        "type": "c5782c41a4e0c69ae08883b97fffe85947cc92104d721959ffe80a94ae868b77",
+        "value": "05810d5e5bff377a10d5f59f7c359cb98df704d18c05e1876900fbb67a2109b4"
+      },
+      {
+        "kind": "def",
+        "levelParams": [
+          0
+        ],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "later",
+          "match_1"
+        ],
+        "type": "8b47de5b617ca0234b49839dbdecd8a94fe0e8bcd7909b20b90ff813b534f7e6",
+        "value": "d65e07f3ad9cec95d079061afea2a258085f27903ad117af3eb51b71ae4cacd8"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "price"
+        ],
+        "type": "c7e0f2b410f683387c6c16a1f8e46c9cc4e9f090bd5b1a3794c953de7f6afa38",
+        "value": "df123b8ab1151aea8c0fd3c28b91ac87fa053ad03d91f3e8ecedfb4fa9d93b01"
+      },
+      {
+        "kind": "def",
+        "levelParams": [],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "price",
+          "_f"
+        ],
+        "type": "7348e37cd07365155bb49ff3161772ce8afb2e2c5cc518d5f742c4fc108b2652",
+        "value": "9c5b4be08f71fa40c58707288f187908b8d71dddf601aa9d1a8354b0976c8bc3"
+      },
+      {
+        "kind": "def",
+        "levelParams": [
+          0
+        ],
+        "name": [
+          "SELF",
+          "AnnexC",
+          "WhirMessageLedger",
+          "price",
+          "match_1"
+        ],
+        "type": "294c9e5ec3b80ed68d1deee9a71ef697a8c35c453612aeec0676c56245aa8e79",
+        "value": "f452342f3d422518003da91808adccf8e6b37587327764dfe04be7e6eff526cf"
+      }
+    ],
+    "levelParams": [],
+    "type": "97e3c160ec8c77f4908a98e6b486c5b67ab8ff2e498484e8464461c42434e6a5",
+    "version": 1
+  },
+  "theorem": "B_c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9.AnnexC.WhirGroupCertificate.opening",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "declaration_axioms": {
+    "B_c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9.AnnexC.WhirGroupCertificate.opening": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sorry": false,
+  "proof_body_uses": [],
+  "verified_dependencies": [],
+  "dependency_bundle_hashes": {},
+  "dependency_artifact_hashes": {},
+  "dependency_theorems": {},
+  "definition_closure_hash": "a78e1933f6bd720b9adcb6a2f64360d71d16fabd34a75b82f96e879e6598eec0",
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "export_hash": "757ce9e9821b636b58000a7ce53ab8699174ea773c3a49ed3455aac050955705",
+    "baseline_hash": "03f398b25b4279d6e773f0fe73e1a178913e36066e544ad2c81fefc03d75b714",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "log": "",
+  "legacy_adapters": {},
+  "reuse_limit": "Direct references after bounded beta/zeta/constructor-projection reduction; not necessity, novelty, independence or allocation.",
+  "commit_binding": "Trusted caller resolves immutable accepted records and exact Git commits; checker binds identifiers and bytes.",
+  "local_check": true,
+  "diagnostics": {
+    "sourceBytes": 5177,
+    "bundleBytes": 5594,
+    "reachableDefinitions": [
+      "Bound",
+      "price",
+      "folds",
+      "average",
+      "later"
+    ],
+    "rawSpecBytes": 1615,
+    "estimatedStatementBytes": 14425,
+    "statementLimitBytes": 32768,
+    "estimatedEvidenceBytes": 22519,
+    "evidenceLimitBytes": 65536,
+    "verifierTimeoutSeconds": 1100,
+    "warnings": [
+      {
+        "code": "kernel-large-decide",
+        "message": "External kernel hazard: large `decide` / `decide +kernel` reflection terms may pass C++ `lean` locally yet overflow `nanoda` stack or exhaust `con-leche`/`con-ron` WHNF fuel. Test with `pnp preflight PR_NUMBER` (`Open-Mathematics-Check`) before signing."
+      }
+    ]
+  },
+  "assessment": "Isolated proof check of these local files. The worker must independently check the exact signed PR; this is not a merit decision or an award."
+}

@@ -104,8 +104,19 @@ PRODUCER_SOURCES = {
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
-ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution"}
+WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
+ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", "whir-group-certificate"}
 OPENING_SCOPES = {
+    "whir-group-certificate": (
+        "NativeWhirGroupCertificate",
+        ["AnnexC.NativeWhirGroupCertificate.signed_all", "AnnexC.NativeWhirGroupCertificate.certified",
+         "AnnexC.NativeWhirGroupCertificate.tree", "AnnexC.NativeWhirGroupCertificate.stacked_cost",
+         "AnnexC.RootSoundness.erase_observed"],
+        {f"B_{WHIR_GROUP_BUNDLE}.AnnexC.WhirGroupCertificate.opening",
+         f"B_{WHIR_GROUP_BUNDLE}.AnnexC.WhirGroupCertificate.integrate",
+         "LeanVM.Protocol.Whir.Params.deployedStackedSpec", "LeanVM.Protocol.Verifier.verifyStackedOpening",
+         "LeanVM.Protocol.Verifier.whirLevels", "LeanVM.Protocol.Verifier.verifyExecution",
+         "LeanVM.Semantics.keccakF1600", ROUND_THEOREM, FOLDED_THEOREM}),
     "weighted-execution": ("WeightedExecution",
                            ["AnnexC.WeightedExecution.signed_all", "AnnexC.WeightedExecution.uniform_bound",
                             "AnnexC.WhirSchedule.certified_opening", "AnnexC.WhirSchedule.stacked_charge",
@@ -423,11 +434,20 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening in ROOT_SCOPES:
             for module in ("WhirProbability", "RootSoundness"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening in {"announced-soundness", "weighted-execution"}:
+        if opening in {"announced-soundness", "weighted-execution", "whir-group-certificate"}:
             shutil.copy(base / "AnnouncedSoundness.lean", extra)
-        if opening == "weighted-execution":
+        if opening in {"weighted-execution", "whir-group-certificate"}:
             for module in ("WhirCharge", "WhirSchedule", "WeightedExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
+        if opening == "whir-group-certificate":
+            raw = (base / "research/artifacts/annex-c-whir-group-certificate.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != WHIR_GROUP_BUNDLE:
+                raise ValueError("Unexpected portable WHIR certificate digest")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / "SubmittedWhirGroup.lean").write_text(
+                f"{imports}namespace B_{WHIR_GROUP_BUNDLE}\n{bundle['source']}\nend B_{WHIR_GROUP_BUNDLE}\n")
+            shutil.copy(base / "NativeWhirGroupCertificate.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
