@@ -1,5 +1,13 @@
 # Annex C verifier conformance and interactive soundness
 
+## Result at the bounty revision
+
+At `leanEthereum/leanVM@d3228718`, the probability of accepting without a valid candidate stack is at most `2^-105` in the interactive experiment. The candidate must match the eight size and rate fields read from the transcript, the first committed word within the deployed WHIR proximity threshold, and every returned stack claim. Every completed padded path through that candidate yields the correct Keccak-256 digest. The prover may adapt after every draw. The theorem assumes fresh uniform binary-field challenges and commitment words of the declared widths. [Theorem](WeightedExecution.lean) · [Definition of a valid candidate](AnnouncedSoundness.lean) · [Equality to the original verifier](RootSoundness.lean)
+
+The 128-bit bounty threshold is open. Maintainer review is needed on whether the bounty intends the pin's binary-field protocol with arithmetic represented on signed KoalaBear⁵ wires, and which Fiat–Shamir experiment a final bound should cover. The pinned protocol supplies its own challenge sampler and commitment system. [Pinned verifier](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L110) · [Signed-wire representation](SignedVerifier.lean) · [Upstream security statement](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/LeanVm.lean#L120-L135)
+
+All six independent kernels checked `WeightedExecution.signed_all` and the equality to the pinned verifier. The receipt records the selected declarations, source hashes and hash of the 472,912,361-byte export. [Verification receipt](weighted-execution-check.json)
+
 The protocol revision is leanEthereum/leanVM `d3228718029c792de015f75f469624ba2ac8f080`. The first companion commit adds the verifier transcription and proves that it denotes the native verifier for every height, point and list of output values. PR #236 selected the exact terminal decoding theorem. Its signed proof passed the production checks and Studio awarded zero credit. The subsequent quantitative theorem uses the credited single-round bound from #88. [First companion commit](https://github.com/MuncleUscles/leanVM/commit/c6d1400768796fb38308e792f392e0dd100041a2) · [Research PR #236](https://github.com/MuncleUscles/keccak-proving/pull/236)
 
 ## Statements
