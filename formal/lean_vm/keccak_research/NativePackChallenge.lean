@@ -1,5 +1,6 @@
 import SubmittedPackingWeight
-import Mathlib.FieldTheory.Finite.Extension
+import Mathlib.Dynamics.PeriodicPts.Defs
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Algebra.Polynomial.BigOperators
 
@@ -18,32 +19,52 @@ private theorem small_divisor (d : Nat) (small : d ≤ 23) (divides : d ∣ 128)
   have check : ∀ i : Fin 24, i.val ∣ 128 → i.val ∣ 16 := by decide
   exact check ⟨d, by omega⟩ divides
 
-/-- Use a symbolic extension degree when converting from a minimal-polynomial
-divisibility statement to a Frobenius period. -/
-private theorem period {F : Type} [Field F] [Algebra Bit F] (s : F)
-    (integral : IsIntegral Bit s) (n : Nat) :
-    (minpoly Bit s).natDegree ∣ n ↔ s^(2^n) = s := by
-  have irr := minpoly.irreducible integral
-  rw [irr.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X, minpoly.dvd_iff]
-  simp only [map_sub, map_pow, aeval_X, sub_eq_zero]
-  rw [Nat.card_eq_fintype_card, ZMod.card]
+/-- Frobenius fixes all binary coefficients, so the entire conjugacy orbit of
+a root lies in the same polynomial's root set. Distinct orbit representatives
+give a cardinal bound before any concrete extension degree is substituted. -/
+private theorem orbit_bound {F : Type} [Field F] [Algebra Bit F]
+    (s : F) (p : Polynomial Bit) (pn : p ≠ 0) (root : aeval s p = 0) :
+    Function.minimalPeriod (fun x : F => x^2) s ≤ p.natDegree := by
+  classical
+  let f : F → F := fun x => x^2
+  let d := Function.minimalPeriod f s
+  let q := p.map (algebraMap Bit F)
+  have f_eq (x : F) : FiniteField.frobeniusAlgHom Bit F x = f x := by
+    rw [FiniteField.coe_frobeniusAlgHom]
+    simp [f, Bit]
+  have zero_at (i : Nat) : aeval (f^[i] s) p = 0 := by
+    induction i with
+    | zero => exact root
+    | succ i ih => rw [Function.iterate_succ_apply', ← f_eq, aeval_algHom_apply, ih, map_zero]
+  let point (i : Fin d) : F := f^[i.val] s
+  have inj : Function.Injective point := by
+    intro i j h
+    exact Fin.ext (Function.iterate_injOn_Iio_minimalPeriod (f := f) (x := s) i.isLt j.isLt h)
+  have inc : Finset.univ.image point ⊆ q.roots.toFinset := by
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    apply Multiset.mem_toFinset.mpr
+    rw [mem_roots (map_ne_zero pn)]
+    exact (eval_map_algebraMap p (point i)).trans (zero_at i.val)
+  have ct := Finset.card_le_card inc
+  rw [Finset.card_image_of_injective _ inj, Finset.card_fin] at ct
+  exact ct.trans ((Multiset.toFinset_card_le _).trans (q.card_roots'.trans natDegree_map_le))
 
-private theorem root_period {F : Type} [Field F] [Fintype F] [Algebra Bit F]
-    (s : F) (p : Polynomial Bit) (pn : p ≠ 0) (root : aeval s p = 0)
-    (n k : Nat) (card : Fintype.card F = 2^n)
-    (shorten : ∀ d ≤ p.natDegree, d ∣ n → d ∣ k) : s^(2^k) = s := by
-  have integral : IsIntegral Bit s := isAlgebraic_iff_isIntegral.mp ⟨p, pn, root⟩
-  have deg : (minpoly Bit s).natDegree ≤ p.natDegree := natDegree_le_of_dvd (minpoly.dvd Bit s root) pn
-  have fixed : s^(2^n) = s := card ▸ FiniteField.pow_card s
-  exact (period s integral k).mp (shorten _ deg ((period s integral n).mpr fixed))
+private theorem period_iff {F : Type} [Field F] (s : F) (n : Nat) :
+    Function.minimalPeriod (fun x : F => x^2) s ∣ n ↔ s^(2^n) = s := by
+  rw [← Function.isPeriodicPt_iff_minimalPeriod_dvd]
+  change ((fun x : F => x^2)^[n] s = s) ↔ _
+  rw [pow_iterate]
 
-/-- All binary polynomials of degree at most 23 are separated at once outside
-the fixed points of the sixteenth Frobenius in the native 128-bit field. -/
+/-- Every root of a nonzero binary polynomial of degree at most 23 in the
+native 128-bit field is fixed by the sixteenth Frobenius. -/
 theorem subfield_of_root {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     (card : Fintype.card F = 2^128) (s : F) (p : Polynomial Bit)
     (pn : p ≠ 0) (deg : p.natDegree ≤ 23) (root : aeval s p = 0) :
-    s^(2^16 : Nat) = s :=
-  root_period s p pn root 128 16 card (fun d hd => small_divisor d (hd.trans deg))
+    s^(2^16 : Nat) = s := by
+  have full : s^(2^128 : Nat) = s := card ▸ FiniteField.pow_card s
+  exact (period_iff s 16).mp (small_divisor _ ((orbit_bound s p pn root).trans deg)
+    ((period_iff s 128).mpr full))
 
 def encoder : Matrix (Fin 24) (Fin 16) Bit :=
   fun j i => if (masks.getD i.val 0).testBit j.val then 1 else 0
