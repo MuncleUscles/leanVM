@@ -31,16 +31,29 @@ theorem returned_ood (layout : Layout) (rate : Nat) (ood : Verifier.StackClaim)
   obtain ⟨_,rfl⟩ := after_ret_eq h
   exact finish_mem _ _ _ _ _ hc
 
+/-- A fixed-stack error bound uniform in the opening claim, table prover and prior history. -/
+def FixedBound (prog : LeanIsaProgram) (s : Sizes) (P rate : Nat) (input : Digest256) (cost : ℝ≥0∞) : Prop :=
+  ∀ (q : Column (verifierLayout prog s).stackLog) (ood : Verifier.StackClaim) (bus : BusResult),
+    opKeccak < bus.forms.length → ∀ (S : Strategy) (h : List Ev),
+    expect S (stages (verifierLayout prog s) rate ood bus input) h (fun r _ => indE
+      (allHold q r.2 ∧ ¬ PublicStatement.holds (P+4) (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤ cost
+
+private theorem legacy_bound (prog : LeanIsaProgram) (s : Sizes) (P rate : Nat)
+    (ht : s.τ 5 = P+4) (input : Digest256) :
+    FixedBound prog s P rate input (ExactZero.loss (P+4) + errE (24*(P+4)+940)) :=
+  fun q ood bus hf S h => stages_bound prog s q P ht rate ood bus hf input S h
+
 set_option maxHeartbeats 900000 in
 /-- After a separating OOD point, the error is charged once even if the commitment
 has a whole list of nearby stacks. The candidate in the event is existential. -/
-theorem selected (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+theorem selected_of_stages (prog : LeanIsaProgram) (s : Sizes) (P : Nat)
     (rate : Nat) (bus : BusResult) (hf : opKeccak < bus.forms.length) (input : Digest256)
     (cands : Set (Column (verifierLayout prog s).stackLog)) (z : List E) (y : E)
-    (sep : OodSep cands z) (S : Strategy) (h : List Ev) :
+    (sep : OodSep cands z) (S : Strategy) (h : List Ev)
+    (cost : ℝ≥0∞) (bound : FixedBound prog s P rate input cost) :
     expect S (stages (verifierLayout prog s) rate (oodClaim z y) bus input) h (fun r _ => indE
       (∃ q ∈ cands, allHold q r.2 ∧ ¬ PublicStatement.holds (P+4)
-          (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤ ExactZero.loss (P+4) + errE (24*(P+4)+940) := by
+          (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤ cost := by
   classical
   let layout := verifierLayout prog s
   let p := stages layout rate (oodClaim z y) bus input
@@ -51,7 +64,7 @@ theorem selected (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+
     have hc : ex.choose ∈ left := ex.choose_spec
     rw [show chosen = ex.choose by simp only [chosen,dite_eq_left ex]]
     exact hc.2.2 a ha.1 ha.2.1
-  refine le_trans ?_ (stages_bound prog s chosen P ht rate (oodClaim z y) bus hf input S h)
+  refine le_trans ?_ (bound chosen (oodClaim z y) bus hf S h)
   apply le_of_le_of_eq (expect_shift p S h _ _ 0 ?_) (add_zero _)
   intro l r hr _
   rw [add_zero]
@@ -59,6 +72,15 @@ theorem selected (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+
   rintro ⟨a,ha,held,wrong⟩
   have answer := held _ (returned_ood _ _ _ _ _ hr)
   exact uniqueLeft (mem_oodCands_of_sep sep ha answer) ▸ And.intro held wrong
+
+theorem selected (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+    (rate : Nat) (bus : BusResult) (hf : opKeccak < bus.forms.length) (input : Digest256)
+    (cands : Set (Column (verifierLayout prog s).stackLog)) (z : List E) (y : E)
+    (sep : OodSep cands z) (S : Strategy) (h : List Ev) :
+    expect S (stages (verifierLayout prog s) rate (oodClaim z y) bus input) h (fun r _ => indE
+      (∃ q ∈ cands, allHold q r.2 ∧ ¬ PublicStatement.holds (P+4)
+          (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤ ExactZero.loss (P+4) + errE (24*(P+4)+940) :=
+  selected_of_stages prog s P rate bus hf input cands z y sep S h _ (legacy_bound prog s P rate ht input)
 
 /-- The suffix after committing the level-zero word, with the original OOD claim
 and all of the subsequent verifier instructions. -/
@@ -69,19 +91,18 @@ noncomputable def afterCommit (check : List K → List E → E → VerifierProgr
   stages layout rate ood bus input
 
 set_option maxHeartbeats 900000 in
-theorem after_commit_bound (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+theorem after_commit_of_stages (prog : LeanIsaProgram) (s : Sizes) (P : Nat)
     (rate : Nat) (check : List K → List E → E → VerifierProgram Unit) (input : Digest256)
     (cands : Set (Column (verifierLayout prog s).stackLog)) (finite : cands.Finite)
     (L : Nat) (card : cands.ncard ≤ L) (height : (verifierLayout prog s).stackLog ≠ 0)
-    (S : Strategy) (h : List Ev) :
+    (S : Strategy) (h : List Ev) (b : ℝ≥0∞) (bound : FixedBound prog s P rate input b) :
     expect S (afterCommit check (verifierLayout prog s) rate input) h (fun r _ => indE
       (∃ q ∈ cands, allHold q r.2 ∧ ¬ PublicStatement.holds (P+4)
           (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤
-      oodError L (verifierLayout prog s).stackLog + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) := by
+      oodError L (verifierLayout prog s).stackLog + b := by
   classical
   let layout := verifierLayout prog s
   let μ := layout.stackLog
-  let b := ExactZero.loss (P+4) + errE (24*(P+4)+940)
   let bad := fun r : StackObservation => indE (∃ q ∈ cands, allHold q r.2 ∧
       ¬ PublicStatement.holds (P+4) (qkOf layout q) r.1.1 r.1.2)
   let h₀ := h++[.grind Whir.oodGrindingBits]
@@ -106,13 +127,25 @@ theorem after_commit_bound (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s
   · rw [show miss z = 0 from indE_of_not (not_not_intro hs),zero_add]
     apply TablePoint.bus_forms
     intro bus fresh hf
-    exact selected prog s P ht rate bus hf input cands z _ hs S fresh
+    exact selected_of_stages prog s P rate bus hf input cands z _ hs S fresh b bound
   · rw [show miss z = 1 from indE_of hs]
     apply le_trans _ le_self_add
     apply TablePoint.bus_forms
     intro bus fresh _
     apply cap
     intro _ _; exact indE_le_one _
+
+theorem after_commit_bound (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+    (rate : Nat) (check : List K → List E → E → VerifierProgram Unit) (input : Digest256)
+    (cands : Set (Column (verifierLayout prog s).stackLog)) (finite : cands.Finite)
+    (L : Nat) (card : cands.ncard ≤ L) (height : (verifierLayout prog s).stackLog ≠ 0)
+    (S : Strategy) (h : List Ev) :
+    expect S (afterCommit check (verifierLayout prog s) rate input) h (fun r _ => indE
+      (∃ q ∈ cands, allHold q r.2 ∧ ¬ PublicStatement.holds (P+4)
+          (qkOf (verifierLayout prog s) q) r.1.1 r.1.2)) ≤
+      oodError L (verifierLayout prog s).stackLog + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) :=
+  after_commit_of_stages prog s P rate check input cands finite L card height S h _
+    (legacy_bound prog s P rate ht input)
 
 /-- The suffix after the verifier has announced its layout and inverse rate. -/
 noncomputable def withRoot (check : List K → List E → E → VerifierProgram Unit)
@@ -146,15 +179,16 @@ theorem commit_expect {α : Type} (S : Strategy) (μ rate : Nat) (h : List Ev)
 
 /-- The probability now quantifies over every nearby stack of the word actually committed
 by the signed-wire prover. The deployed list threshold and cardinality bound come from WHIR. -/
-theorem committed_digest (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+theorem committed_digest_of_stages (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
     (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
-    (W : SignedVerifier.WireProver) (h : List Ev) :
+    (W : SignedVerifier.WireProver) (h : List Ev) (b : ℝ≥0∞)
+    (bound : FixedBound prog s P rate (publicInputDigest input) b) :
     let μ := (verifierLayout prog s).stackLog
     let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (W.word h)
     SignedVerifier.rawExpect W (fun r : StackObservation => fun _ => indE
       (∃ q ∈ C, allHold q r.2 ∧ DerivedDigest.wrongReplay prog s q))
       (withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h ≤
-      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) := by
+      oodError (Whir.Params.listMax₀ μ rate) μ + b := by
   let layout := verifierLayout prog s
   let μ := layout.stackLog
   let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (W.word h)
@@ -169,13 +203,24 @@ theorem committed_digest (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.�
   intro lv _ _
   let shape := levelShape μ lv (2^lv.fold)
   let hist := h++[.commit shape.1 shape.2 (W.word h)]
-  apply le_trans _ (after_commit_bound prog s P ht rate computedBytecodeValue (publicInputDigest input)
-    C finite _ card height W.decoded hist)
+  apply le_trans _ (after_commit_of_stages prog s P rate computedBytecodeValue (publicInputDigest input)
+    C finite _ card height W.decoded hist b bound)
   apply le_of_le_of_eq (expect_shift _ _ _ _ _ 0 ?_) (add_zero _)
   intro _ r _ _
   rw [add_zero]
   apply indE_mono
   rintro ⟨q,hq,hold,wrong⟩
   exact ⟨q,hq,hold,fun eq => DerivedDigest.invalid_of_wrong_replay prog s q wrong (ht.symm ▸ eq.2)⟩
+
+theorem committed_digest (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+    (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
+    (W : SignedVerifier.WireProver) (h : List Ev) :
+    let μ := (verifierLayout prog s).stackLog
+    let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (W.word h)
+    SignedVerifier.rawExpect W (fun r : StackObservation => fun _ => indE
+      (∃ q ∈ C, allHold q r.2 ∧ DerivedDigest.wrongReplay prog s q))
+      (withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h ≤
+      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) :=
+  committed_digest_of_stages prog s P ht rate adm input W h _ (legacy_bound prog s P rate ht (publicInputDigest input))
 
 end AnnexC.CommitmentSelection

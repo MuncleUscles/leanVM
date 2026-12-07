@@ -123,8 +123,10 @@ ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival"}
 OPENING_SCOPES = {
     "stack-survival": (
         "NativeStackSurvival",
-        ["AnnexC.StackSurvival.stages", "AnnexC.StackSurvival.admitted_cap", "AnnexC.RingOpening.forget_eq"],
-        {"AnnexC.RingOpening.false_slices", "AnnexC.RingOpening.keccak_stack_bound_of",
+        ["AnnexC.StackSurvival.stages", "AnnexC.StackSurvival.admitted_cap", "AnnexC.StackSurvival.committed_cap",
+         "AnnexC.RingOpening.forget_eq", "AnnexC.CommitmentSelection.whole"],
+        {"AnnexC.CommitmentSelection.committed_digest_of_stages", "AnnexC.CommitmentSelection.selected_of_stages",
+         "AnnexC.RingOpening.false_slices", "AnnexC.RingOpening.keccak_stack_bound_of",
          "AnnexC.RingOpening.stages_bound_of", "AnnexC.LayerSurvival.verifier",
          "AnnexC.AdaptiveSurvival.verifier_rate_le", "AnnexC.DerivedDigest.invalid_of_wrong_replay",
          "AnnexC.KeccakHeight.height_range", "LeanVM.Protocol.Verifier.verifyStackedOpening",
