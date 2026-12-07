@@ -1,0 +1,42 @@
+{
+  "export_sha256": "50b495f1d8c05c33eb5b971f7b0f03a8b131fdfd19c8115ae9c8b9556ab25e6d",
+  "export_bytes": 470305680,
+  "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "audited_declarations": [
+    "AnnexC.CommitmentSelection.after_commit_of_stages",
+    "AnnexC.CommittedSoundness.attained_list",
+    "AnnexC.CommittedSoundness.batching",
+    "AnnexC.CommittedSoundness.list_limit",
+    "AnnexC.CommittedSoundness.separation",
+    "AnnexC.CommittedSoundness.signed_all",
+    "AnnexC.DerivedDigest.invalid_of_wrong_replay",
+    "AnnexC.ExtractedCommitments.valid",
+    "AnnexC.RootSoundness.erase_observed",
+    "AnnexC.RootSoundness.from_root_of_stages",
+    "AnnexC.StackSurvival.stages",
+    "AnnexC.WhirCharge.weighted_budget",
+    "AnnexC.WhirSchedule.certified_with_batch",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Protocol.Whir.Params.listMax₀"
+  ],
+  "source_image": "sha256:ed38c58fa384f045ab5d7cbbb9e49a6996aa75bef766374aa55f1235793bfe45",
+  "runtime_image": "sha256:91e4d1b2290ebfc1bf07f291a15384a9b1a28b068277d12dce2ecfb5386f9f13",
+  "runtime_manifest_sha256": "327f667976ba70a033ce43d6f4230140a3804be898bdeaf925d4e0f525f5d34d",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "passed_kernels": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "con-leche",
+    "con-ron",
+    "nanoda_bin"
+  ],
+  "companion_commit": "4e8d97e10795f42a90cfef5475a5820872fb428f",
+  "native_module": "NativeCommittedSoundness"
+}
