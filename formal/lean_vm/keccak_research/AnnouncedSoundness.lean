@@ -71,13 +71,18 @@ private theorem suffix_mono {α : Type} (P : VerifierProgram α) (S : Strategy) 
 /-- The signed verifier starts on an empty transcript. The prover may choose any allowed
 announcement and adapt after every challenge. Only the protocol's declared word widths
 are required; no fixed stack, predetermined rate, or preselected table height is assumed. -/
-theorem signed_all_of_bound (error capBound : ℝ≥0∞) (certified : OpeningBound error)
-    (bounded : ∀ {μ rate h}, Whir.Admissible μ rate → h ≤ 30 →
-      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss h + errE (24*h+940)) + error ≤ capBound)
+theorem signed_all_of_root (capBound : ℝ≥0∞)
     (prog : LeanIsaProgram) (input : PublicInput) (W : SignedVerifier.WireProver)
     (words : ∀ l lr, (readAnnouncedSizes (bytecodeWords prog)).Reach [] l →
       (readAnnouncedSizes (bytecodeWords prog)).after l = some (.ret lr) →
-      validWords lr.1 lr.2 (publicInputDigest input) W.decoded l) :
+      validWords lr.1 lr.2 (publicInputDigest input) W.decoded l)
+    (root : ∀ (s : Sizes), s.Admissible prog → ∀ rate,
+      Whir.Admissible (verifierLayout prog s).stackLog rate → ∀ h, commits h = [] →
+      validWords (verifierLayout prog s) rate (publicInputDigest input) W.decoded h →
+      let μ := (verifierLayout prog s).stackLog
+      expect W.decoded (CommitmentSelection.withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h
+        (fun r t => indE (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits t) 0),
+          allHold q r.2 ∧ ¬DerivedDigest.wrongReplay prog s q)) ≤ capBound) :
     SignedVerifier.rawExpect W (fun z t => indE (¬good prog z t))
       (observed (bytecodeWords prog) (publicInputDigest input)) [] ≤ capBound := by
   apply le_trans (SignedVerifier.raw_le _ _ _ _)
@@ -93,21 +98,33 @@ theorem signed_all_of_bound (error capBound : ℝ≥0∞) (certified : OpeningBo
   subst layout
   obtain ⟨_,_,_,_,_,_,_,_,lo,hi⟩ := readSizes_ret ret
   have adm : Whir.Admissible (verifierLayout prog s).stackLog rate := ⟨lo,hi,valid⟩
-  let height := s.τ 5
-  have low : 9 ≤ height := s.minSteps_le
-  have high : height ≤ 30 := max_le (Nat.clog_le_of_le_pow (hs.2.2.1 5)) (by decide)
-  have heightEq : s.τ 5 = (height-4) + 4 := Nat.sub_add_cancel (by omega)
-    |>.symm
-  have real := from_root_of_bound error certified prog s (height-4) heightEq rate adm input W.decoded l
-    (mv.reach_commits reached) (words l _ reached ret)
-  rw [←heightEq] at real
+  have real := root s hs rate adm l (mv.reach_commits reached) (words l _ reached ret)
   simp only [List.nil_append,zero_add,expect,evaluate]
-  apply le_trans _ (real.trans (bounded adm high))
+  apply le_trans _ real
   apply suffix_mono
   intro z tail
   apply indE_mono
   intro fail validStack
   exact fail ⟨s,hs,⟨tail,by rw [←hist]⟩,rfl,validStack⟩
+
+theorem signed_all_of_bound (error capBound : ℝ≥0∞) (certified : OpeningBound error)
+    (bounded : ∀ {μ rate h}, Whir.Admissible μ rate → h ≤ 30 →
+      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss h + errE (24*h+940)) + error ≤ capBound)
+    (prog : LeanIsaProgram) (input : PublicInput) (W : SignedVerifier.WireProver)
+    (words : ∀ l lr, (readAnnouncedSizes (bytecodeWords prog)).Reach [] l →
+      (readAnnouncedSizes (bytecodeWords prog)).after l = some (.ret lr) →
+      validWords lr.1 lr.2 (publicInputDigest input) W.decoded l) :
+    SignedVerifier.rawExpect W (fun z t => indE (¬good prog z t))
+      (observed (bytecodeWords prog) (publicInputDigest input)) [] ≤ capBound := by
+  apply signed_all_of_root capBound prog input W words
+  intro s hs rate adm h empty shaped
+  let height := s.τ 5
+  have low : 9 ≤ height := s.minSteps_le
+  have high : height ≤ 30 := max_le (Nat.clog_le_of_le_pow (hs.2.2.1 5)) (by decide)
+  have heightEq : s.τ 5 = (height-4) + 4 := (Nat.sub_add_cancel (by omega)).symm
+  have real := from_root_of_bound error certified prog s (height-4) heightEq rate adm input W.decoded h empty shaped
+  rw [←heightEq] at real
+  exact real.trans (bounded adm high)
 
 theorem signed_all (prog : LeanIsaProgram) (input : PublicInput) (W : SignedVerifier.WireProver)
     (words : ∀ l lr, (readAnnouncedSizes (bytecodeWords prog)).Reach [] l →

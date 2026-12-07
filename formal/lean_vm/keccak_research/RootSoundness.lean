@@ -146,16 +146,16 @@ abbrev OpeningBound (bound : ℝ≥0∞) : Prop := ∀ (layout : Layout) (rate :
 
 /-- Every returned stack claim must hold on one candidate whose every full padded replay has
 the correct Keccak digest. The opening's failure to supply *any* candidate is counted as error. -/
-theorem integrated_of_bound (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+theorem integrated_of_stages (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
     (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
     (S : Strategy) (h : List Ev) (shape : ShapeOK₀ (verifierLayout prog s).stackLog rate (commits h))
-    (words : openingWords (verifierLayout prog s) rate (publicInputDigest input) S h) :
+    (words : openingWords (verifierLayout prog s) rate (publicInputDigest input) S h)
+    (cost : ℝ≥0∞) (staged : FixedBound prog s P rate (publicInputDigest input) cost) :
     let μ := (verifierLayout prog s).stackLog
     let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits h) 0)
     expect S (afterCommit computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h
       (fun r _ => indE (¬∃ q ∈ C, allHold q r.2 ∧ ¬DerivedDigest.wrongReplay prog s q)) ≤
-      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) +
-        error := by
+      oodError (Whir.Params.listMax₀ μ rate) μ + cost + error := by
   classical
   let layout := verifierLayout prog s
   let μ := layout.stackLog
@@ -172,7 +172,7 @@ theorem integrated_of_bound (error : ℝ≥0∞) (certified : OpeningBound error
     simp only [Whir.minLogStack] at low; omega
   have moves := front_moves layout height d
   have fshape : WhirProbability.shaped f S h := fun _ _ _ _ _ at_ => False.elim (moves.after at_).1
-  have eqBound := after_commit_bound prog s P ht rate computedBytecodeValue d C finite _ card height S h
+  have eqBound := after_commit_of_stages prog s P rate computedBytecodeValue d C finite _ card height S h cost staged
   change expect S (afterCommit _ layout rate d) h (fun r _ => indE (failed r.2)) ≤ _
   refine le_trans ?_ (add_le_add eqBound le_rfl)
   rw [front_split,expect_bind,expect_bind]
@@ -215,6 +215,19 @@ theorem integrated_of_bound (error : ℝ≥0∞) (certified : OpeningBound error
     rw [add_zero,first_word atRoot tail,last,indE_of has]
     exact indE_le_one _
 
+theorem integrated_of_bound (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+    (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
+    (S : Strategy) (h : List Ev) (shape : ShapeOK₀ (verifierLayout prog s).stackLog rate (commits h))
+    (words : openingWords (verifierLayout prog s) rate (publicInputDigest input) S h) :
+    let μ := (verifierLayout prog s).stackLog
+    let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits h) 0)
+    expect S (afterCommit computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h
+      (fun r _ => indE (¬∃ q ∈ C, allHold q r.2 ∧ ¬DerivedDigest.wrongReplay prog s q)) ≤
+      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) +
+        error :=
+  integrated_of_stages error certified prog s P ht rate adm input S h shape words _
+    (fun q ood bus hf T hist => stages_bound prog s q P ht rate ood bus hf _ T hist)
+
 theorem integrated (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
     (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
     (S : Strategy) (h : List Ev) (shape : ShapeOK₀ (verifierLayout prog s).stackLog rate (commits h))
@@ -252,16 +265,16 @@ def validWords (layout : Layout) (rate : Nat) (input : Digest256) (S : Strategy)
     WellShaped sh.2 (S.word h) ∧ openingWords layout rate input S (h++[.commit sh.1 sh.2 (S.word h)])
 
 /-- Read the real root, then use the first commitment of the final history in the failure event. -/
-theorem from_root_of_bound (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+theorem from_root_of_stages (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
     (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
     (S : Strategy) (h : List Ev) (empty : commits h = [])
-    (words : validWords (verifierLayout prog s) rate (publicInputDigest input) S h) :
+    (words : validWords (verifierLayout prog s) rate (publicInputDigest input) S h)
+    (cost : ℝ≥0∞) (staged : FixedBound prog s P rate (publicInputDigest input) cost) :
     let μ := (verifierLayout prog s).stackLog
     expect S (withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h
       (fun r t => indE (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits t) 0),
         allHold q r.2 ∧ ¬DerivedDigest.wrongReplay prog s q)) ≤
-      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) +
-        error := by
+      oodError (Whir.Params.listMax₀ μ rate) μ + cost + error := by
   let layout := verifierLayout prog s
   let μ := layout.stackLog
   let d := publicInputDigest input
@@ -284,12 +297,25 @@ theorem from_root_of_bound (error : ℝ≥0∞) (certified : OpeningBound error)
     subst w
     subst W
     exact width
-  have cmp := integrated_of_bound error certified prog s P ht rate adm input S t shapedRoot opening
+  have cmp := integrated_of_stages error certified prog s P ht rate adm input S t shapedRoot opening cost staged
   apply le_of_eq_of_le _ cmp
   apply suffix_congr
   intro a l
   change indE (¬∃ q ∈ Candidates μ rate _ (wordOf (commits (t++l)) 0), allHold q a.2 ∧ ¬DerivedDigest.wrongReplay prog s q) = _
   rw [first_word shapedRoot l]
+
+theorem from_root_of_bound (error : ℝ≥0∞) (certified : OpeningBound error) (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
+    (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
+    (S : Strategy) (h : List Ev) (empty : commits h = [])
+    (words : validWords (verifierLayout prog s) rate (publicInputDigest input) S h) :
+    let μ := (verifierLayout prog s).stackLog
+    expect S (withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h
+      (fun r t => indE (¬∃ q ∈ Candidates μ rate (Whir.Params.thr0Of μ rate) (wordOf (commits t) 0),
+        allHold q r.2 ∧ ¬DerivedDigest.wrongReplay prog s q)) ≤
+      oodError (Whir.Params.listMax₀ μ rate) μ + (ExactZero.loss (P+4) + errE (24*(P+4)+940)) +
+        error :=
+  from_root_of_stages error certified prog s P ht rate adm input S h empty words _
+    (fun q ood bus hf T hist => stages_bound prog s q P ht rate ood bus hf _ T hist)
 
 theorem from_root (prog : LeanIsaProgram) (s : Sizes) (P : Nat) (ht : s.τ 5 = P+4)
     (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)

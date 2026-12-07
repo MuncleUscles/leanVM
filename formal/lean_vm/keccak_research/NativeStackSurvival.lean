@@ -30,7 +30,7 @@ theorem stages (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout p
   rw [show 24*(P+4)+928 = (24*(P+4)+926)+2 by omega, err_add]
   exact keccak_stack_bound_of prog s q P ht pt out len rate prior ood S fresh _ cost
 
-private theorem charge_cap (P : Nat) (height : P+4 ≤ 23) :
+theorem charge_cap (P : Nat) (height : P+4 ≤ 23) :
     ExactZero.loss (P+4) + errE (24*(P+4)+928) ≤ 1503 / (2 : ℝ≥0∞)^128 := by
   have total := add_le_add (ExactZero.loss_le_union (P+4)) (le_refl (errE (24*(P+4)+928)))
   rw [← err_add] at total
