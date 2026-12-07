@@ -1,0 +1,65 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "e6c2dc1dabc833b0a075bf8dfc288bd775d9aba6",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": "d1bee6b1466033ebaf53435416673b6305afa967a86ee597d07c784dc712c784",
+  "audited_declarations": [
+    "AnnexC.NativeReachableBatch.batching",
+    "AnnexC.NativeReachableBatch.signed_all",
+    "AnnexC.NativeReachableBatch.width",
+    "AnnexC.RootSoundness.erase_observed",
+    "AnnexC.WhirCharge.weighted_budget",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.Claims.filterMap_onStack",
+    "LeanVM.Protocol.Verifier.Claims.lanes_eq",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 472138756,
+  "export_sha256": "2dad0da150435c1c30c3c365b0cedb0b81904f78931c2bdcf77407715fd24fe7",
+  "targets": [
+    "AnnexC.NativeReachableBatch.signed_all",
+    "AnnexC.NativeReachableBatch.width",
+    "AnnexC.RootSoundness.erase_observed"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 115.9
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 134.4
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 160.8
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 76.8
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 68.6
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 49.3
+    }
+  ]
+}

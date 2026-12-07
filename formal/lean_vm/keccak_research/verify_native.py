@@ -111,7 +111,7 @@ PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff532
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
-COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
+COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness", "reachable-batch"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
 PACK_ROWS_BUNDLE = "beabb5b2edb4ea7ecb8855b07427d8493189b9d766d6eff582dd5d772b2c2285"
@@ -126,13 +126,21 @@ ROW_SCOPES = {"executed-keccak-rows", "extraction-budget"}
 PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
-ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "printed-statement"}
+ADAPTIVE_SCOPES = {"adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
 OPENING_SCOPES = {
     "printed-statement": (
         "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
         {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
          "AnnexC.KeccakHeight.height_range", "AnnexC.PublicStatement.holds",
          "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "reachable-batch": (
+        "NativeReachableBatch",
+        ["AnnexC.NativeReachableBatch.signed_all", "AnnexC.NativeReachableBatch.width",
+         "AnnexC.RootSoundness.erase_observed"],
+        {"LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Verifier.verifyStackedOpening",
+         "LeanVM.Protocol.Verifier.Claims.lanes_eq", "LeanVM.Protocol.Verifier.Claims.filterMap_onStack",
+         "LeanVM.Semantics.keccakF1600", "LeanVM.Protocol.KeccakHash.padBlock",
+         "AnnexC.WhirCharge.weighted_budget", "AnnexC.NativeReachableBatch.batching"}),
     "committed-soundness": (
         "NativeCommittedSoundness",
         ["AnnexC.CommittedSoundness." + name for name in
@@ -645,7 +653,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
                 shutil.copy(base / f"{module}.lean", extra)
         if opening == "printed-statement":
             shutil.copy(base / "NativeAnnexCStatement.lean", extra)
-        if opening in {"stack-survival", "committed-soundness"}:
+        if opening in {"stack-survival", "committed-soundness", "reachable-batch"}:
             shutil.copy(base / "NativeStackSurvival.lean", extra)
         if opening in TRANSCRIPT_SCOPES:
             opening_core = "derived"
@@ -748,8 +756,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             shutil.copy(base / "NativeWhirGroupCertificate.lean", extra)
         if opening in COMMITTED_SCOPES:
             shutil.copy(base / "ExtractedCommitments.lean", extra)
-        if opening == "committed-soundness":
+        if opening in {"committed-soundness", "reachable-batch"}:
             shutil.copy(base / "NativeCommittedSoundness.lean", extra)
+        if opening == "reachable-batch":
+            shutil.copy(base / "NativeReachableBatch.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -887,7 +897,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness"}:
+    if args.opening in {"weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "printed-statement", "committed-soundness", "reachable-batch"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -896,6 +906,11 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "reachable-batch":
+        for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening in COMMITTED_SCOPES:
         for path in ("formal/lean_vm/LeanVM/Protocol/Compile/Rom/History.lean",
                      "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Extract.lean",
