@@ -104,8 +104,17 @@ PRODUCER_SOURCES = {
 PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff53290"
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
-ROOT_SCOPES = {"root-soundness", "announced-soundness"}
+ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution"}
 OPENING_SCOPES = {
+    "weighted-execution": ("WeightedExecution",
+                           ["AnnexC.WeightedExecution.signed_all", "AnnexC.WeightedExecution.uniform_bound",
+                            "AnnexC.WhirSchedule.certified_opening", "AnnexC.WhirSchedule.stacked_charge",
+                            "AnnexC.WhirSchedule.deployed", "AnnexC.RootSoundness.erase_observed"],
+                           {ROUND_THEOREM, FOLDED_THEOREM, "AnnexC.WhirCharge.weighted_budget",
+                            "AnnexC.WhirSchedule.levels", "AnnexC.RootSoundness.from_root_of_bound",
+                            "LeanVM.Protocol.Whir.Params.deployedStackedSpec",
+                            "LeanVM.Protocol.Whir.Params.ood_row", "LeanVM.Protocol.Verifier.verifyExecution",
+                            "LeanVM.Protocol.Verifier.whirLevels", "LeanVM.Semantics.keccakF1600"}),
     "announced-soundness": ("AnnouncedSoundness",
                            ["AnnexC.AnnouncedSoundness.signed_all", "AnnexC.AnnouncedSoundness.uniform_bound",
                             "AnnexC.RootSoundness.erase_observed"],
@@ -414,8 +423,11 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening in ROOT_SCOPES:
             for module in ("WhirProbability", "RootSoundness"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening == "announced-soundness":
+        if opening in {"announced-soundness", "weighted-execution"}:
             shutil.copy(base / "AnnouncedSoundness.lean", extra)
+        if opening == "weighted-execution":
+            for module in ("WhirCharge", "WhirSchedule", "WeightedExecution"):
+                shutil.copy(base / f"{module}.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
