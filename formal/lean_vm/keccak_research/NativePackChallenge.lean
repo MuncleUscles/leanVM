@@ -143,18 +143,22 @@ private theorem evaluation {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin
   simp only [encoder]
   split <;> simp
 
+/-- Filter a finite challenge space with a single classical decision procedure. -/
+noncomputable def challenges {F : Type} [Fintype F] (bad : F → Prop) : Finset F :=
+  @Finset.filter F bad (fun s => Classical.propDecidable (bad s)) Finset.univ
+
 open scoped Classical in
 private theorem count_fixed {F : Type} [Field F] [Fintype F] (n : Nat) (large : 1 < n)
     (bad : F → Prop) (fixed : ∀ s, bad s → s^n = s) :
-    (Finset.univ.filter bad).card ≤ n := by
+    (challenges bad).card ≤ n := by
   classical
   let p : Polynomial F := X^n - X
   have pn : p ≠ 0 := X_pow_sub_X_ne_zero large
-  have subset : Finset.univ.filter bad ⊆ p.roots.toFinset := by
+  have subset : challenges bad ⊆ p.roots.toFinset := by
     intro s hs
     apply Multiset.mem_toFinset.mpr
     rw [mem_roots pn]
-    simpa only [p, IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero] using fixed s (Finset.mem_filter.mp hs).2
+    simpa only [p, IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero] using fixed s (Finset.mem_filter.mp (show s ∈ (challenges bad) from hs)).2
   exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
     p.card_roots'.trans (natDegree_X_pow_sub_X large).le
 
@@ -164,7 +168,7 @@ may be selected after the challenge. This counts only the Boolean encoder. -/
 theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     (card : Fintype.card F = 2^128) :
     (∀ s : F, s^(2^16 : Nat) ≠ s → Function.Injective (packedValue s)) ∧
-    (Finset.univ.filter (fun s : F => ¬Function.Injective (packedValue s))).card ≤ 2^16 := by
+    (challenges (fun s : F => ¬Function.Injective (packedValue s))).card ≤ 2^16 := by
   classical
   have good (s : F) (out : s^(2^16 : Nat) ≠ s) : Function.Injective (packedValue s) := by
     intro u v eq
