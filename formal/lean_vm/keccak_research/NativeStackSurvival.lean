@@ -30,6 +30,15 @@ theorem stages (prog : LeanIsaProgram) (s : Sizes) (q : Column (verifierLayout p
   rw [show 24*(P+4)+928 = (24*(P+4)+926)+2 by omega, err_add]
   exact keccak_stack_bound_of prog s q P ht pt out len rate prior ood S fresh _ cost
 
+private theorem charge_cap (P : Nat) (height : P+4 ≤ 23) :
+    ExactZero.loss (P+4) + errE (24*(P+4)+928) ≤ 1503 / (2 : ℝ≥0∞)^128 := by
+  have total := add_le_add (ExactZero.loss_le_union (P+4)) (le_refl (errE (24*(P+4)+928)))
+  rw [← err_add] at total
+  refine total.trans ?_
+  simp only [errE, card_E, Nat.cast_pow, Nat.cast_ofNat, ← div_eq_mul_inv]
+  apply ENNReal.div_le_div_right
+  exact_mod_cast (show P+4+(24*(P+4)+928) ≤ 1503 by omega)
+
 /-- An incorrect padded Keccak replay on the candidate stack can survive a
 successful verifier execution with all returned stack claims true with this
 probability. The candidate is fixed before sampling. -/
@@ -64,11 +73,27 @@ theorem admitted_cap (prog : LeanIsaProgram) (s : Sizes) (ha : s.Admissible prog
     · refine (cap _ _ _ _ 0 ?_).trans zero_le
       intro z t'
       exact (indE_of_not (fun hz => same hz.1)).le
-  · have total := add_le_add (ExactZero.loss_le_union (P+4)) (le_refl (errE (24*(P+4)+928)))
-    rw [← err_add] at total
-    refine total.trans ?_
-    simp only [errE, card_E, Nat.cast_pow, Nat.cast_ofNat, ← div_eq_mul_inv]
-    apply ENNReal.div_le_div_right
-    exact_mod_cast (show P+4+(24*(P+4)+928) ≤ 1503 by omega)
+  · exact charge_cap P (ht ▸ hi)
+
+
+/-- Quantify over all nearby stacks of the word actually committed by the
+wire prover at this history. A separating out-of-domain point charges the
+Keccak error once for the candidate list at the deployed WHIR threshold. -/
+theorem committed_cap (prog : LeanIsaProgram) (s : Sizes) (ha : s.Admissible prog)
+    (rate : Nat) (adm : Whir.Admissible (verifierLayout prog s).stackLog rate) (input : PublicInput)
+    (W : SignedVerifier.WireProver) (h : List Ev) :
+    let μ := (verifierLayout prog s).stackLog
+    let C := Candidates μ rate (Whir.Params.thr0Of μ rate) (W.word h)
+    SignedVerifier.rawExpect W (fun r : StackObservation => fun _ => indE
+      (∃ q ∈ C, allHold q r.2 ∧ DerivedDigest.wrongReplay prog s q))
+      (CommitmentSelection.withRoot computedBytecodeValue (verifierLayout prog s) rate (publicInputDigest input)) h ≤
+      oodError (Whir.Params.listMax₀ μ rate) μ + 1503 / (2 : ℝ≥0∞)^128 := by
+  obtain ⟨lo, hi⟩ := KeccakHeight.height_range prog s ha
+  let P := s.τ 5 - 4
+  have ht : s.τ 5 = P+4 := (Nat.sub_add_cancel (by omega)).symm
+  have degree : 2*(P+4)+75 ≤ Fintype.card E := by rw [← ht, card_E]; omega
+  apply CommitmentSelection.committed_digest_of_stages prog s P ht rate adm input W h
+  intro q ood bus hf S hist
+  exact (stages prog s q P ht degree rate ood bus hf (publicInputDigest input) S hist).trans (charge_cap P (ht ▸ hi))
 
 end AnnexC.StackSurvival
