@@ -144,9 +144,23 @@ private theorem evaluation {F : Type} [Field F] [Algebra Bit F] (s : F) (v : Fin
   split <;> simp
 
 open scoped Classical in
-/-- Count a challenge once if *any* distinct Boolean packs collide at that
-challenge. Inputs may be selected after the challenge. This counts only the
-Boolean encoder, not arbitrary field-valued messages in a GKR sumcheck. -/
+private theorem count_fixed {F : Type} [Field F] [Fintype F] (n : Nat) (large : 1 < n)
+    (bad : F → Prop) (fixed : ∀ s, bad s → s^n = s) :
+    (Finset.univ.filter bad).card ≤ n := by
+  classical
+  let p : Polynomial F := X^n - X
+  have pn : p ≠ 0 := X_pow_sub_X_ne_zero large
+  have subset : Finset.univ.filter bad ⊆ p.roots.toFinset := by
+    intro s hs
+    apply Multiset.mem_toFinset.mpr
+    rw [mem_roots pn]
+    simpa only [p, IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero] using fixed s (Finset.mem_filter.mp hs).2
+  exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
+    p.card_roots'.trans (natDegree_X_pow_sub_X large).le
+
+open scoped Classical in
+/-- Count a challenge once if any distinct Boolean packs coincide. The inputs
+may be selected after the challenge. This counts only the Boolean encoder. -/
 theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F]
     (card : Fintype.card F = 2^128) :
     (∀ s : F, s^(2^16 : Nat) ≠ s → Function.Injective (packedValue s)) ∧
@@ -155,19 +169,9 @@ theorem verifier_pack_separation {F : Type} [Field F] [Fintype F] [Algebra Bit F
   have good (s : F) (out : s^(2^16 : Nat) ≠ s) : Function.Injective (packedValue s) := by
     intro u v eq
     exact injective_at card s out (by simpa only [evaluation] using eq)
-  refine ⟨good, ?_⟩
-  let p : Polynomial F := X^(2^16 : Nat) - X
-  have large : 1 < 2^16 := by decide
-  have pn : p ≠ 0 := X_pow_sub_X_ne_zero large
-  have subset : Finset.univ.filter (fun s : F => ¬Function.Injective (packedValue s)) ⊆ p.roots.toFinset := by
-    intro s hs
-    have fixed : s^(2^16 : Nat) = s := by
-      by_contra out
-      exact (Finset.mem_filter.mp hs).2 (good s out)
-    apply Multiset.mem_toFinset.mpr
-    rw [mem_roots pn]
-    simpa only [p, IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero] using fixed
-  exact (Finset.card_le_card subset).trans <| (Multiset.toFinset_card_le _).trans <|
-    p.card_roots'.trans (natDegree_X_pow_sub_X large).le
+  refine ⟨good, count_fixed (2^16) (by decide) _ ?_⟩
+  intro s bad
+  by_contra out
+  exact bad (good s out)
 
 end AnnexC.PackChallenge
