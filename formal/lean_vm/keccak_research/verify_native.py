@@ -120,6 +120,13 @@ PERMUTATION_SCOPES = {"agreement-permutation", *ROW_SCOPES}
 TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
+    "guest-packing-weight": (
+        "NativeGuestPackingWeight", ["AnnexC.GuestPackingWeight.successful_layer"],
+        {"LeanVM.Guest.B1.VerifySub.rmfeBlock_holds", "LeanVM.Guest.B1.VerifySub.layer_body264",
+         "LeanVM.Guest.B1.VerifySub.layer_body265", "LeanVM.Guest.Core.Program.Rel",
+         "LeanVM.Protocol.Verifier.keccakInstanceWeights", "AnnexC.NativePackingWeight.weight_sum_ne_zero",
+         "AnnexC.NativePackingWeight.unique_signed_inverse",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed"}),
     "keccak-height": (
         "NativeKeccakHeight",
         ["AnnexC.KeccakHeight." + name for name in
@@ -369,11 +376,14 @@ def git_tree(repo, pin, dest, *paths):
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
 
-    if guest or opening in {"guest-hash", *TRANSCRIPT_SCOPES}:
+    if guest or opening in {"guest-hash", "guest-packing-weight", *TRANSCRIPT_SCOPES}:
         git_tree(upstream, revision, inputs)
+        cargo_env = os.environ.copy()
+        if opening == "guest-packing-weight":
+            cargo_env["DBG_PLACEHOLDERS"] = str(inputs / "guest-constants.txt")
         subprocess.run(["cargo", "+1.100.1", "run", "--release", "--locked", "--manifest-path",
                         "scripts/guest-export/Cargo.toml", "--", "."],
-                       cwd=inputs / "formal/lean_vm", check=True)
+                       cwd=inputs / "formal/lean_vm", env=cargo_env, check=True)
     else:
         git_tree(upstream, revision, inputs, "formal")
     manifest = json.loads((inputs / "formal/lean_vm/lake-manifest.json").read_bytes())
@@ -410,7 +420,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "keccak-height"}:
+    elif opening in {"packing-weight", "keccak-height", "guest-packing-weight"}:
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
@@ -423,6 +433,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
         for module in ("NativePackingWeight", "PackingWeightWires"):
             shutil.copy(base / f"{module}.lean", extra)
+        if opening == "guest-packing-weight":
+            from check_guest_weights import check
+            check(inputs, inputs / "guest-constants.txt")
+            shutil.copy(base / "NativeGuestPackingWeight.lean", extra)
         if opening == "keccak-height":
             shutil.copy(base / "NativeKeccakHeight.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -585,7 +599,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     return pins
 
 
-def build_inside():
+def build_inside(generate_guest=False):
     from graphlib import TopologicalSorter
 
     src = Path("/input")
@@ -602,14 +616,15 @@ def build_inside():
     formal = src / "formal"
     roots = [src / "extra", formal, formal / "lean_vm", formal / "lean_vm/cli", formal / "common", formal / "fast_fields",
              src / "clean", *(src / origin.split("/")[-1] for origin in PACKAGES.values())]
-    if (src / "extra/GuestHashRows.lean").exists() or (src / "extra/MainDaHash.lean").exists():
+    if any((src / "extra" / name).is_file() for name in
+           ("GuestHashRows.lean", "MainDaHash.lean", "NativeGuestPackingWeight.lean")):
         roots.extend((formal / "lean_da", formal / "lean_xmss"))
     sources = {}
     graph = TopologicalSorter()
     imports = re.compile(r"^(?:(?:public|meta|private) +)*import (?:all )?([^\s]+)", re.M)
 
     def visit(name):
-        rel = Path(*name.split(".")).with_suffix(".lean")
+        rel = Path(*name.replace("«", "").replace("»", "").split(".")).with_suffix(".lean")
         root = next((r for r in roots if (r / rel).is_file()), None)
         if root is None:
             if not any((d / rel.with_suffix(".olean")).is_file() for d in installed):
@@ -617,11 +632,19 @@ def build_inside():
             return False
         if name not in sources:
             sources[name] = (root, rel)
-            deps = imports.findall((root / rel).read_text())
+            source = (root / rel).read_text()
+            if name in {"GuestCore", "GuestCert"}:
+                # These generators contain quoted Lean imports in their output templates.
+                source = source.split("/-!", 1)[0]
+            deps = imports.findall(source)
             graph.add(name, *(d for d in deps if visit(d)))
         return True
 
-    visit("AnnexCCertificates")
+    if generate_guest:
+        visit("GuestCore")
+        visit("GuestCert")
+    else:
+        visit("AnnexCCertificates")
     graph.prepare()
 
     def compile_one(name):
@@ -653,6 +676,22 @@ def build_inside():
             for future in completed:
                 future.result()
                 graph.done(running.pop(future))
+    if generate_guest:
+        checkout = Path("/guest")
+        tool = ["lean", "--run", str(checkout / "cli/GuestCore.lean")]
+        subprocess.run(tool, cwd=checkout, check=True)
+        names = build / "guest-names.txt"
+        with names.open("w") as stream:
+            subprocess.run([*tool, "--names"], cwd=checkout, stdout=stream, check=True)
+        subprocess.run(["python3", "-I", "scripts/val-names/gen.py", "--dump", names],
+                       cwd=checkout, check=True)
+        # Only the power table is needed by the two layer functions. Use the
+        # certificate generator's own renderer and its generated-source marker.
+        generator = build / "MakeGTab.lean"
+        generator.write_text('import GuestCert\n#eval IO.FS.writeFile "LeanVM/Guest/Data/GTab.lean" '
+                             '(LeanVM.Generated.mark GuestCert.gtabFile)\n')
+        subprocess.run(["lean", "--trust=0", generator], cwd=checkout, check=True)
+        return
     subprocess.run(["leanexport", (src / "export-module").read_text(), "--",
                     *json.loads((src / "export-targets").read_text()),
                     *json.loads((src / "export-primitives").read_text())], check=True)
@@ -760,16 +799,20 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if guest or args.opening in {"guest-packing-weight", "derived", "consumed", "sharp", "guest-hash", *TRANSCRIPT_SCOPES, "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
+        if args.opening == "guest-packing-weight":
+            guest_root = inputs / "formal/lean_vm"
+            docker(inputs, ["python3", "/input/verify_native.py", "--generate-guest-core"],
+                   build_dir=build_dir, limits=["-v", f"{guest_root}:/guest"])
         with proof.open("wb") as stream:
             docker(inputs, ["python3", "/input/verify_native.py", "--in-image"], build_dir=build_dir, stdout=stream)
         declarations = exported_dependencies(proof, audited | set(targets))
         with proof.open("rb") as stream:
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
-        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"extracted-commitments", *TRANSCRIPT_SCOPES},
+        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", "extracted-commitments", *TRANSCRIPT_SCOPES},
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
@@ -783,6 +826,14 @@ def main():
             data = inputs / "formal/Statement/Data"
             receipt["generated_guest_sources_sha256"] = {
                 p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(data.glob("*.lean"))}
+        if args.opening == "guest-packing-weight":
+            generated = inputs / "formal/lean_vm/LeanVM/Guest"
+            receipt["generated_guest_sources_sha256"] = {
+                path.relative_to(inputs).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in [inputs / "guest-constants.txt", generated / "Data/Source.lean",
+                             generated / "Data/Core.lean", generated / "Data/Names.lean", generated / "Data/GTab.lean",
+                             generated / "Data/ValNames/keccak_layer__L.lean",
+                             generated / "Pack/P36/Core.lean", generated / "Pack/P55/Core.lean"]}
         if args.opening == "guest-hash":
             path = "formal/lean_vm/LeanVM/Guest/Data/Consts.lean"
             receipt["generated_guest_sources_sha256"] = {path: hashlib.sha256((inputs / path).read_bytes()).hexdigest()}
@@ -797,5 +848,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--in-image"]:
         build_inside()
+    elif sys.argv[1:] == ["--generate-guest-core"]:
+        build_inside(generate_guest=True)
     else:
         main()
