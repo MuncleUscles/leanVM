@@ -83,6 +83,10 @@ GUEST_DECLARATIONS = {
 EXTRACTOR_TARGETS = ["AnnexC.GuestSecurity.signed_knowledge", "AnnexC.GuestSecurity.estimate_floor"]
 EXTRACTOR_DECLARATIONS = {"LeanVM.knowledgeSoundness_holds", "LeanVM.transcriptExtractor",
                           "LeanVM.knowledgeSoundnessBound", "AnnexC.Substitution.experiment_eq"}
+DA_VISIT_DECLARATIONS = {"AnnexC.MainDaHash.fetched", "AnnexC.MainDaHash.hash_at_call",
+                         "AnnexC.MainDaHash.stores_digest", "LeanVM.Guest.guestProgram",
+                         "LeanVM.Guest.Data.f1c0", "LeanVM.Guest.Value.Keccak.keccak_one",
+                         "LeanVM.Semantics.execute_keccak_eq_some_iff"}
 GUEST_SCOPES = {
     "all": (GUEST_TARGETS, GUEST_DECLARATIONS),
     "extractor": (EXTRACTOR_TARGETS, EXTRACTOR_DECLARATIONS),
@@ -90,6 +94,8 @@ GUEST_SCOPES = {
                    {"LeanVM.Node.SignatureClaimsHeld", "LeanVM.Node.AggregateSound", "LeanVM.Guest.guestProgram",
                     "LeanVM.knowledgeSoundnessBound", "AnnexC.Substitution.experiment_eq"}),
     "estimate": (["AnnexC.GuestSecurity.estimate_floor"], {"LeanVM.knowledgeSoundnessBound"}),
+    "da-visits": (["AnnexC.MainDaHash.valid_binds"], DA_VISIT_DECLARATIONS),
+    "da-extractor": (["AnnexC.MainDaHash.extracted_da_bound"], DA_VISIT_DECLARATIONS | EXTRACTOR_DECLARATIONS),
 }
 ROUND_BUNDLE = "430f23ffaed4acd191f1798bb333ac894540425d00151a3a0544828d8f88c835"
 ROUND_THEOREM = f"B_{ROUND_BUNDLE}.Contribution.result"
@@ -105,8 +111,25 @@ PADDING_BUNDLE = "40a6882ca36d74527677f309b2d217b48d658d50bcc7a0076bcfb2e21ff532
 MIDDLE_BUNDLE = "63b995bac3fdf6b5d5277fe397324cba5814f283c1537d34f9bca78f54166145"
 RING_FIBERS_BUNDLE = "2586350b02413d3921ac18f3beecc14aa21d6f79df7d3ee9c31604a63cb5dd71"
 WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb81ed9"
-ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", "whir-group-certificate"}
+EXTRACTED_SCOPES = {"whir-group-certificate", "extracted-commitments"}
+ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
+    "logged-digest": (
+        "LoggedDigest",
+        ["AnnexC.LoggedDigest.signed_bound", "AnnexC.LoggedDigest.signed_105",
+         "AnnexC.LoggedDigest.from_good", "AnnexC.LoggedDigest.signed_program_eq"],
+        {"LeanVM.Protocol.Compile.Rom.romSound_logG", "LeanVM.Protocol.EndToEnd.Sound.goodRun_cand",
+         "LeanVM.Protocol.EndToEnd.execution_of_extracted", "AnnexC.MainDaHash.valid_binds",
+         "AnnexC.DerivedDigest.valid_rows", "AnnexC.Substitution.execution_eq",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Semantics.keccakF1600"}),
+    "extracted-commitments": (
+        "ExtractedCommitments",
+        ["AnnexC.ExtractedCommitments.signed_all", "AnnexC.ExtractedCommitments.compiled_commit",
+         "AnnexC.ExtractedCommitments.opened_rows", "AnnexC.RootSoundness.erase_observed"],
+        {"LeanVM.Protocol.Compile.Rom.xrun", "LeanVM.Protocol.Compile.Rom.extract",
+         "LeanVM.Protocol.Compile.Rom.wellShaped_extract", "LeanVM.Protocol.Compile.Rom.rows_of_openPhase",
+         "LeanVM.Protocol.Verifier.verifyExecution", "LeanVM.Protocol.Whir.Params.deployedStackedSpec",
+         f"B_{WHIR_GROUP_BUNDLE}.AnnexC.WhirGroupCertificate.opening"}),
     "whir-group-certificate": (
         "NativeWhirGroupCertificate",
         ["AnnexC.NativeWhirGroupCertificate.signed_all", "AnnexC.NativeWhirGroupCertificate.certified",
@@ -296,7 +319,7 @@ def git_tree(repo, pin, dest, *paths):
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
 
-    if guest or opening == "guest-hash":
+    if guest or opening in {"guest-hash", "logged-digest"}:
         git_tree(upstream, revision, inputs)
         subprocess.run(["cargo", "+1.100.1", "run", "--release", "--locked", "--manifest-path",
                         "scripts/guest-export/Cargo.toml", "--", "."],
@@ -307,7 +330,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     lock = {p["name"]: p for p in manifest["packages"]}
     pins = {}
     packages = PACKAGES
-    if guest or opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+    if guest or opening in {"derived", "consumed", "sharp", "guest-hash", "logged-digest", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
         packages = packages | {"Clean": "Verified-zkEVM/clean"}
     for package, origin in packages.items():
         name = origin.split("/")[-1]
@@ -372,6 +395,10 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         base = Path(__file__).parent
         # The guest result applies the full sharp execution bound to its command semantics.
         opening_core = "sharp" if opening in {"guest-hash", "ring-stack", "selected-stack", "whir-opening", *ROOT_SCOPES} else opening
+        if opening == "logged-digest":
+            opening_core = "derived"
+            for name in ("GuestSecurity.lean", "MainDaHash.lean", "MainDaExecution.lean", "LoggedDigest.lean"):
+                shutil.copy(base / name, extra)
         opening_bundle = (base / "research/artifacts/annex-c-verifier-opening-trace.json").read_bytes()
         if hashlib.sha256(opening_bundle).hexdigest() != "22adc81654cde649cb1644973bea69471f8a9fd076ec826783ef7e6f5e5fd2e0":
             raise ValueError("Pinned verifier bundle digest mismatch")
@@ -434,12 +461,12 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         if opening in ROOT_SCOPES:
             for module in ("WhirProbability", "RootSoundness"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening in {"announced-soundness", "weighted-execution", "whir-group-certificate"}:
+        if opening in {"announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}:
             shutil.copy(base / "AnnouncedSoundness.lean", extra)
-        if opening in {"weighted-execution", "whir-group-certificate"}:
+        if opening in {"weighted-execution", *EXTRACTED_SCOPES}:
             for module in ("WhirCharge", "WhirSchedule", "WeightedExecution"):
                 shutil.copy(base / f"{module}.lean", extra)
-        if opening == "whir-group-certificate":
+        if opening in EXTRACTED_SCOPES:
             raw = (base / "research/artifacts/annex-c-whir-group-certificate.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != WHIR_GROUP_BUNDLE:
                 raise ValueError("Unexpected portable WHIR certificate digest")
@@ -448,6 +475,8 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             (extra / "SubmittedWhirGroup.lean").write_text(
                 f"{imports}namespace B_{WHIR_GROUP_BUNDLE}\n{bundle['source']}\nend B_{WHIR_GROUP_BUNDLE}\n")
             shutil.copy(base / "NativeWhirGroupCertificate.lean", extra)
+        if opening == "extracted-commitments":
+            shutil.copy(base / "ExtractedCommitments.lean", extra)
         if opening == "guest-hash":
             shutil.copy(base / "GuestHashRows.lean", extra)
         (extra / "AnnexCCertificates.lean").write_text(f"import {OPENING_SCOPES[opening][0]}\n")
@@ -481,7 +510,7 @@ def build_inside():
     formal = src / "formal"
     roots = [src / "extra", formal, formal / "lean_vm", formal / "lean_vm/cli", formal / "common", formal / "fast_fields",
              src / "clean", *(src / origin.split("/")[-1] for origin in PACKAGES.values())]
-    if (src / "extra/GuestHashRows.lean").exists():
+    if (src / "extra/GuestHashRows.lean").exists() or (src / "extra/MainDaHash.lean").exists():
         roots.extend((formal / "lean_da", formal / "lean_xmss"))
     sources = {}
     graph = TopologicalSorter()
@@ -563,6 +592,17 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
+    if args.opening == "extracted-commitments":
+        for path in ("formal/lean_vm/LeanVM/Protocol/Compile/Rom/History.lean",
+                     "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Extract.lean",
+                     "formal/lean_vm/LeanVM/Protocol/RunWithHash.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    da_visits = args.guest_security in {"da-visits", "da-extractor"}
+    if da_visits or args.opening == "logged-digest":
+        for path in ("guests/lean_ethereum.py", "crates/zkdsl_compiler/src/lower/builtins.rs",
+                     "formal/Statement/LeanIsa.lean", "formal/Statement/LeanVmGuest.lean",
+                     "formal/lean_vm/LeanVM/Guest/Value/KeccakSponge.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
     if args.opening == "guest-hash":
         for path in ("crates/zkdsl_compiler/src/lower/builtins.rs", "formal/lean_vm/LeanVM/Guest/Ref/Keccak.lean",
                      "formal/lean_vm/LeanVM/Guest/Value/KeccakSponge.lean"):
@@ -590,6 +630,11 @@ def main():
         if args.public_statement:
             targets, audited = PUBLIC_TARGETS, PUBLIC_DECLARATIONS
         export_module = "GuestSecurity" if guest and args.guest_security != "all" else "AnnexCCertificates"
+        if da_visits:
+            for name in ("MainDaHash.lean", "MainDaExecution.lean"):
+                shutil.copy(Path(__file__).with_name(name), inputs / "extra" / name)
+            export_module = "MainDaExecution"
+            (inputs / "extra/AnnexCCertificates.lean").write_text("import MainDaExecution\n")
         if args.opening:
             export_module, targets, audited = OPENING_SCOPES[args.opening]
         (inputs / "export-module").write_text(export_module)
@@ -599,7 +644,7 @@ def main():
         export.mkdir()
         proof = export / "proof.ndjson"
         build_dir = None
-        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
+        if guest or args.opening in {"derived", "consumed", "sharp", "guest-hash", "logged-digest", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES}:
             build_dir = tmp / "build"
             build_dir.mkdir()
         with proof.open("wb") as stream:
@@ -608,7 +653,7 @@ def main():
         with proof.open("rb") as stream:
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
-        passed = check_export(export, large_guest=guest and args.guest_security != "estimate",
+        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening == "logged-digest",
                               serial_con_ron=args.public_statement or args.opening in {"execution", "chained", "derived", "consumed", "sharp", "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
         receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
@@ -618,7 +663,7 @@ def main():
                    "theorems": targets, "checked_declarations": declarations,
                    "permitted_axioms": AXIOMS, "export_bytes": proof.stat().st_size,
                    "export_sha256": sha, "passed_kernels": passed}
-        if guest:
+        if guest or args.opening == "logged-digest":
             data = inputs / "formal/Statement/Data"
             receipt["generated_guest_sources_sha256"] = {
                 p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(data.glob("*.lean"))}
