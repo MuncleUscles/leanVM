@@ -119,9 +119,10 @@ TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 OPENING_SCOPES = {
     "packing-weight": (
-        "NativePackingWeight",
+        "PackingWeightWires",
         ["AnnexC.NativePackingWeight.verifier_eq", "AnnexC.NativePackingWeight.padded_path_bound",
-         "AnnexC.NativePackingWeight.unique_signed_inverse", "AnnexC.NativePackingWeight.transcription"],
+         "AnnexC.NativePackingWeight.unique_signed_inverse", "AnnexC.NativePackingWeight.transcription",
+         "AnnexC.PackingWeightWires.eliminate"],
         {f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed",
          "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Verifier.keccakInstanceWeights",
          "AnnexC.NativePackingWeight.layer_eq", "AnnexC.PackedEvaluation.mulWords",
@@ -401,8 +402,9 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
             raise ValueError("Packing-weight transcription differs from the portable artifact")
         (extra / "SubmittedPackingWeight.lean").write_text(
             f"{imports}namespace B_{PACKING_WEIGHT_BUNDLE}\n{bundle['source']}\nend B_{PACKING_WEIGHT_BUNDLE}\n")
-        shutil.copy(base / "NativePackingWeight.lean", extra)
-        (extra / "AnnexCCertificates.lean").write_text("import NativePackingWeight\n")
+        for module in ("NativePackingWeight", "PackingWeightWires"):
+            shutil.copy(base / f"{module}.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text("import PackingWeightWires\n")
     elif opening == "ring-fibers":
         base = Path(__file__).parent
         raw = (base / "research/artifacts/annex-c-ring-fiber-count.json").read_bytes()
