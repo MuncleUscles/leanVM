@@ -114,6 +114,7 @@ WHIR_GROUP_BUNDLE = "c6a7777509c30a5cc49f5aa6a1abce267a5addbf13b7bed7b0381991cbb
 COMMITTED_SCOPES = {"extracted-commitments", "committed-soundness"}
 EXTRACTED_SCOPES = {"whir-group-certificate", *COMMITTED_SCOPES}
 PACKING_WEIGHT_BUNDLE = "0e9eee224bb0e97c014be04d7f517877d8423855b4d47fa88f6b086c41268211"
+WEIGHTED_PACK_BUNDLE = "81c97b54e74721ab0ca8b4f12eba490bce15c9f34dd1ae1f294bccf923553b3b"
 PACK_SEPARATION_BUNDLE = "a52af8f2b83896b56cc2f6598a687dd302b5e2ee09f953d8f7a39ad43c5adb68"
 KECCAK_ROWS_BUNDLE = "be674dcfd18dccf8df0e8af7116f69897372e17e10fcf4538f932f0459f64718"
 EXTRACTION_BUDGET_BUNDLE = "14600851bdf4d4d2537812da3ba8d9851fa1c2e4758506dae75618e62e67fd1a"
@@ -183,6 +184,13 @@ OPENING_SCOPES = {
          "LeanVM.Protocol.EndToEnd.Complete.follows_readSizes",
          "LeanVM.Protocol.Verifier.verifyKeccak", "AnnexC.NativePackingWeight.padded_path_bound",
          "AnnexC.SignedRounds.badPath"}),
+    "weighted-pack-rounds": (
+        "NativeWeightedPack", ["AnnexC.NativeWeightedPack.verifier_pack_rounds"],
+        {"LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Gpoly",
+         "LeanVM.Protocol.KeccakGkr.FP_eqFamily", "AnnexC.NativeSumcheck.native_return",
+         f"B_{WEIGHTED_PACK_BUNDLE}.AnnexC.WeightedPack.pack_rounds",
+         f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed",
+         f"B_{ROUND_BUNDLE}.Contribution.result"}),
     "pack-separation": (
         "NativePackChallengeBinding", ["AnnexC.NativePackChallengeBinding.native"],
         {"AnnexC.NativePackChallengeBinding.binding", "AnnexC.NativePackChallengeBinding.normalized_binding",
@@ -428,6 +436,17 @@ def git_tree(repo, pin, dest, *paths):
             raise RuntimeError(f"Could not read the pinned tree {pin} from {repo}")
 
 
+def prepare_round_dependency(base, extra):
+    raw = (base / "prior-art/single-round-sumcheck-sz.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != ROUND_BUNDLE:
+        raise ValueError("Credited single-round bound digest mismatch")
+    record = json.loads(raw)
+    imports = "".join(f"import {m}\n" for m in record["imports"])
+    namespace = f"B_{ROUND_BUNDLE}"
+    (extra / "CreditedRound.lean").write_text(
+        f"{imports}namespace {namespace}\n{record['source']}\nend {namespace}\n")
+
+
 def prepare_packing_weight(base, extra):
     raw = (base / "research/artifacts/annex-c-packing-weight-nonzero.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != PACKING_WEIGHT_BUNDLE:
@@ -489,9 +508,20 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
-    elif opening in {"packing-weight", "pack-separation", "keccak-height", "layer-survival", "guest-packing-weight"}:
+    elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         prepare_packing_weight(base, extra)
+        if opening == "weighted-pack-rounds":
+            prepare_round_dependency(base, extra)
+            raw = (base / "research/artifacts/annex-c-weighted-pack-sumcheck.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != WEIGHTED_PACK_BUNDLE:
+                raise ValueError("Unexpected weighted pack sumcheck artifact digest")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / "SubmittedWeightedPack.lean").write_text(
+                f"import CreditedRound\nimport SubmittedPackingWeight\n{imports}namespace B_{WEIGHTED_PACK_BUNDLE}\n"
+                f"{bundle['source']}\nend B_{WEIGHTED_PACK_BUNDLE}\n")
+            shutil.copy(base / "NativeWeightedPack.lean", extra)
         if opening == "pack-separation":
             raw = (base / "research/artifacts/annex-c-boolean-pack-separation.json").read_bytes()
             if hashlib.sha256(raw).hexdigest() != PACK_SEPARATION_BUNDLE:
@@ -591,14 +621,7 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         portable = (base / "PortableVerifier.lean").read_text()
         if portable != "".join(f"import {m}\n" for m in spec["imports"]) + "\n" + spec["source"]:
             raise ValueError("Companion source differs from the submitted verifier bundle")
-        raw = (base / "prior-art/single-round-sumcheck-sz.json").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != ROUND_BUNDLE:
-            raise ValueError("Credited single-round bound digest mismatch")
-        record = json.loads(raw)
-        imports = "".join(f"import {m}\n" for m in record["imports"])
-        namespace = f"B_{ROUND_BUNDLE}"
-        (extra / "CreditedRound.lean").write_text(
-            f"{imports}namespace {namespace}\n{record['source']}\nend {namespace}\n")
+        prepare_round_dependency(base, extra)
         for name in ("PublicStatement", "TablePoint", "PortableVerifier", "PortableConformance",
                      "OpeningReduction", "OpeningSumcheck", "NativeOpeningSumcheck"):
             shutil.copy(base / f"{name}.lean", extra)
@@ -687,8 +710,11 @@ def build_inside(generate_guest=False):
     build = Path("/tmp/build")
     build.mkdir(exist_ok=True)
     lib = Path("/opt/full-lean")
+    mathlib = lib / ".lake/packages/mathlib"
+    if not mathlib.is_dir():
+        mathlib = lib
     revision = subprocess.check_output(
-        ["git", "-c", f"safe.directory={lib}", "-C", lib, "rev-parse", "HEAD"], text=True).strip()
+        ["git", "-c", f"safe.directory={mathlib}", "-C", mathlib, "rev-parse", "HEAD"], text=True).strip()
     if revision != (src / "mathlib-revision").read_text():
         raise ValueError("The verifier image and leanVM pin require different Mathlib revisions")
     installed = [lib / ".lake/build/lib/lean", *lib.glob(".lake/packages/*/.lake/build/lib/lean"),
@@ -797,6 +823,9 @@ def main():
     scope.add_argument("--opening", choices=OPENING_SCOPES,
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
+    image = IMAGE
+    if args.opening == "weighted-pack-rounds":
+        image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
 
@@ -893,14 +922,14 @@ def main():
             docker(inputs, ["python3", "/input/verify_native.py", "--generate-guest-core"],
                    build_dir=build_dir, limits=["-v", f"{guest_root}:/guest"])
         with proof.open("wb") as stream:
-            docker(inputs, ["python3", "/input/verify_native.py", "--in-image"], build_dir=build_dir, stdout=stream)
+            docker(inputs, ["python3", "/input/verify_native.py", "--in-image"], build_dir=build_dir, stdout=stream, image=image)
         declarations = exported_dependencies(proof, audited | set(targets))
         with proof.open("rb") as stream:
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
-        passed = check_export(export, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES},
+        passed = check_export(export, image=image, large_guest=(guest and args.guest_security != "estimate") or args.opening in {"guest-packing-weight", *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES},
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})
-        receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": IMAGE,
+        receipt = {"verification": "local independent kernels", "upstream_commit": args.revision, "image": image,
                    "mathlib": (inputs / "mathlib-revision").read_text(), "dependency_revisions": pins,
                    "verifier_source_sha256": source_hashes,
                    "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()

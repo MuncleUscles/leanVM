@@ -88,16 +88,16 @@ def check_parameters(upstream):
     return {path: hashlib.sha256(source).hexdigest() for path, source in files.items()}
 
 
-def docker(directory, args, *, build_dir=None, limits=(), **kwargs):
+def docker(directory, args, *, build_dir=None, limits=(), image=IMAGE, **kwargs):
     build_mount = ["-v", f"{build_dir}:/tmp/build"] if build_dir is not None else []
     subprocess.run(
         ["docker", "run", "--platform=linux/amd64", "--rm", "--network=none", "--read-only", "--cap-drop=ALL",
          "--security-opt=no-new-privileges", "--tmpfs", "/tmp:rw,exec,size=2g",
-         "-v", f"{directory}:/input:ro", *build_mount, *limits, IMAGE, *args], check=True, **kwargs
+         "-v", f"{directory}:/input:ro", *build_mount, *limits, image, *args], check=True, **kwargs
     )
 
 
-def check_export(export, *, large_guest=False, serial_con_ron=False):
+def check_export(export, *, large_guest=False, serial_con_ron=False, image=IMAGE):
     cfg = {"use_stdin": False, "export_file_path": "/input/proof.ndjson",
            "permitted_axioms": AXIOMS, "unpermitted_axiom_hard_error": True,
            "num_threads": 2, "nat_extension": True, "string_extension": True}
@@ -119,7 +119,7 @@ def check_export(export, *, large_guest=False, serial_con_ron=False):
             limits = ["--ulimit", "stack=134217728:134217728", "--env", "RUST_MIN_STACK=134217728"]
         if large_guest and cmd[0] == "nanoda_bin":
             limits = ["--ulimit", "stack=1073741824:1073741824", "--env", "RUST_MIN_STACK=268435456"]
-        docker(export, ["/opt/lean/bin/" + cmd[0], *cmd[1:]], limits=limits)
+        docker(export, ["/opt/lean/bin/" + cmd[0], *cmd[1:]], limits=limits, image=image)
         passed.append(cmd[0])
         print(f"{cmd[0]} passed", flush=True)
     return passed
