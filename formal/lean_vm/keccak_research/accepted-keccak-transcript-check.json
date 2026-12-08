@@ -179,5 +179,13 @@
     "seed_collision_bundle": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
     "pull_request": "https://github.com/MuncleUscles/keccak-proving/pull/360",
     "signed_head": "af10a5e8b5200c523b53dbeff69285998498be1e"
+  },
+  "clean_rebuild": {
+    "public_revision": "e48fb7da16601580ca8d7db3a9e9ff31cef4faa5",
+    "source_modules": 862,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10",
+    "export_sha256": "0cf75efdbd3e79aeeb8756323b0af8636e3072bb61aac7971cbdb85e46fce306",
+    "export_bytes": 247028934,
+    "byte_identical": true
   }
 }

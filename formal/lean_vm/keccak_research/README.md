@@ -1,5 +1,19 @@
 # Annex C verifier conformance and interactive soundness
 
+## Wrong padded replays across the candidate list of a fixed WHIR word
+
+Fix a reference word before the bytecode hash. On the same complete compiled verifier as below, the probability of acceptance with a candidate from that word’s deployed level-zero WHIR list whose Keccak openings are true and whose stack admits **any** wrong padded replay is at most `2^-145`. The path, byte string and digest may depend on the result. The candidate itself may be chosen from the list after execution. [Candidate-list theorem](NativeGkrCandidates.lean#L68) · [Equality with the verifier verdict](NativeGkrAccepted.lean#L94)
+
+For one candidate the bound is `2^-152`. Its input and output lanes come from that same native stack. A wrong padded replay implies a false Annex C equation, which the compiled acceptance theorem bounds without a separate assumption about the table prover’s reported lanes. At each admissible stack height and inverse rate, the verifier has at most 127 level-zero candidates. Taking the union gives `127 × 2^-152 ≤ 2^-145`. [Compiled equation bound](NativeGkrCandidates.lean#L20) · [Wrong replay implies an invalid region](DerivedDigest.lean#L64) · [Pinned candidate-set bound](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Whir/Params/Deployed.lean#L585-L589) · [127-candidate limit](NativeCommittedSoundness.lean#L18)
+
+The proof tape and reference word are fixed before the first permutation query, the initial log is empty, the announced sizes are admissible and the Keccak table height is at most 23. The theorem bounds a **joint event**. Showing that an accepted commitment supplies the relevant word and a candidate with truthful openings, especially when that word or tape depends on earlier oracle answers, requires an extraction or binding argument. The field at this revision and the maintainer sign-off status are described below.
+
+```sh
+python3 verify_native.py /path/to/leanVM --opening accepted-keccak-candidates --receipt replay.json
+```
+
+[Six-kernel receipt](accepted-keccak-candidates-check.json)
+
 ## A one-attempt bound for the compiled verifier’s final verdict
 
 For a fixed typed program, proof tape, candidate column and claimed output table, suppose an ordered path in those rows reconstructs a message whose digest differs from the pinned padded Keccak-256. Starting with an empty permutation log, the probability of the following three events together is **at most `2^-152`**.
