@@ -228,6 +228,7 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "iv-seed-reuse": ("NativeIvTightRoot", ['AnnexC.IvFinal.from_program_tight', 'AnnexC.IvDistribution.native_seed225', 'AnnexC.BusBeta.beta_grid'], {'AnnexC.IvFinal.from_program_tight', 'B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.firstRepeat', 'Common.lazyRandomPermutation', 'AnnexC.IvDistribution.walk_transfer', 'LeanVM.Protocol.Compile.seedInput', 'AnnexC.BusPrehistory.with_prior_log', 'LeanVM.Protocol.Verifier.verifyKeccak', 'LeanVM.Protocol.KeccakHash.padBlock', 'AnnexC.IvDistribution.fresh_average', 'AnnexC.BusBeta.beta_grid', 'Common.prEvent_uniformAvoiding', 'LeanVM.Protocol.Verifier.fiatShamirIvWith', 'AnnexC.IvDistribution.native_seed225', 'LeanVM.Protocol.Verifier.spongeSeedWith', 'B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.bytecode_seed_bound', 'B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.walk_bound'}),
     "hashed-iv-bus": ("NativeIvRoot", ["AnnexC.IvHash.from_program", "AnnexC.BusBeta.beta_grid"],
         {'LeanVM.Protocol.KeccakHash.padBlock', 'LeanVM.Protocol.Compile.seedInput', 'LeanVM.Protocol.KeccakHash.keccak256With', 'AnnexC.IvHash.fresh_step', 'AnnexC.IvHash.from_hashed_bytecode', 'AnnexC.IvHash.whole_blocks', 'LeanVM.Protocol.Verifier.spongeSeedWith', 'Common.lazyRandomPermutation', 'AnnexC.BusPrehistory.with_prior_log', 'LeanVM.Protocol.Verifier.fiatShamirIvWith', 'LeanVM.Protocol.Verifier.verifyKeccak', 'AnnexC.IvHash.iv_exact', 'AnnexC.IvHash.numeric_iv', 'AnnexC.IvHash.iv_seed_risk', 'LeanVM.Protocol.Compile.run'}),
     "bus-prehistory": ("NativeBusPrehistory", ["AnnexC.BusPrehistory.with_prior_log", "AnnexC.BusBeta.beta_grid"],
@@ -760,6 +761,22 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
         (extra / "AnnexCCertificates.lean").write_text("import NativeBusObservedNonce\n")
         return pins
 
+    if opening == "iv-seed-reuse":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="hashed-iv-bus")
+        extra = inputs / "extra"
+        raw = Path(__file__).with_name("annex-c-bytecode-seed-reuse.json").read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f":
+            raise ValueError("Bytecode IV artifact differs from its pinned SHA-256")
+        bundle = json.loads(raw)
+        imports = "\n".join("import " + module for module in sorted(bundle["imports"]))
+        (extra / "SubmittedIvWalk.lean").write_text(imports + "\nnamespace B_" + digest + "\n" +
+            bundle["source"] + "\nend B_" + digest + "\n")
+        for name in ('NativeIvFreshMass', 'NativeIvRepeatLaw', 'NativeIvSeed225', 'NativeIvTightRoot'):
+            shutil.copy(Path(__file__).with_name(name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeIvTightRoot\n")
+        return pins
+
     if opening == "bus-fiber":
         pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-weight")
         extra = inputs / "extra"
@@ -1240,7 +1257,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -1249,16 +1266,16 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
-    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight"}:
+    if args.opening in {"iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight"}:
         for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Layout.lean",
                      "formal/Statement/LeanVmVerifier.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/BusLayout.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
+    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
         for path in ("formal/Statement/RandomPermutation.lean", "formal/Statement/Verifier/Transcript.lean",
                      "formal/common/Common/Sponge.lean", "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
+    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean",
                      "formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean",
                      "formal/Statement/Verifier/Lib.lean", "formal/Statement/Verifier/Keccak.lean"):
@@ -1282,7 +1299,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
+    if args.opening in {"iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
@@ -1382,7 +1399,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         large_export = (guest and args.guest_security != "estimate") or args.opening in {
-            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter",
+            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter",
             *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES}
         passed = check_export(export, image=image, large_guest=large_export,
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})

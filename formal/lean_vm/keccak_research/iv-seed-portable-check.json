@@ -1,0 +1,51 @@
+{
+  "bundle_hash": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
+  "theorem": "B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.bytecode_seed_bound",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sorry": false,
+  "export_closure_hash": "bf62867e20eef0ff38d16b33a2ee4640e84e322fd12a8c855f3a1ffba0574a9d",
+  "definition_closure_hash": "ff6266c1cfc1d278014db4f734159946867a7a5f4e94f67154486c329f86070d",
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "libraries": [
+      {
+        "prefix": "EthLib",
+        "repository": "ethereum/EthLib",
+        "commit": "212d502f4cdecf59985e427a7c31e5a623be5416"
+      },
+      {
+        "prefix": "VCVio",
+        "repository": "Verified-zkEVM/VCVio",
+        "commit": "de1c84d6a948a3f7f6b379d94dd4358904188b34"
+      },
+      {
+        "prefix": "QuantumFoundations",
+        "repository": "lean-crypto-foundations/QuantumFoundations",
+        "commit": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+      },
+      {
+        "prefix": "PolyFun",
+        "repository": "Verified-zkEVM/PolyFun",
+        "commit": "7f64d8b21a0e52d5f84b1a9477e9e65e44edf429"
+      }
+    ],
+    "export_hash": "d8f4e0578d2f56980aa31125c56e44d8bb2601fb134380cf2f7eac8de4504ba9",
+    "baseline_hash": "47f6a4769c8bd79735f2a30d900a1aeef66258971105537d9de6ec7d28dfea64",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "production_verified": true,
+  "result": "pass"
+}

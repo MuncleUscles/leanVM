@@ -1,0 +1,83 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "d850a078a7201916a7a88f7b40a27907f9d1e259",
+  "portable_bundle_hash": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeIvFreshMass": "570b1e369528ce1ea890afd42dcf7ef8a2f02fb37f9ec1c90270b4f23a69bce3",
+    "NativeIvRepeatLaw": "c525ddc6740153be8fb907e65734bed2f6ec555900c240dc73de50a5306823fb",
+    "NativeIvSeed225": "94d08f98264747a051a47ecf212e741292305f3fb6d0ed6cd031f37ca1df2d4b",
+    "NativeIvTightRoot": "26b632abf6711f7eda40ef64ba6ffadafa8bdc24469d95b5190d4134b2b4f150"
+  },
+  "audited_declarations": [
+    "AnnexC.BusBeta.beta_grid",
+    "AnnexC.BusPrehistory.with_prior_log",
+    "AnnexC.IvDistribution.fresh_average",
+    "AnnexC.IvDistribution.native_seed225",
+    "AnnexC.IvDistribution.walk_transfer",
+    "AnnexC.IvFinal.from_program_tight",
+    "B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.bytecode_seed_bound",
+    "B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.firstRepeat",
+    "B_7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f.AnnexC.IvCollision.walk_bound",
+    "Common.lazyRandomPermutation",
+    "Common.prEvent_uniformAvoiding",
+    "LeanVM.Protocol.Compile.seedInput",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.fiatShamirIvWith",
+    "LeanVM.Protocol.Verifier.spongeSeedWith",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 478219084,
+  "export_sha256": "b7e9a4ad26b8d97b701d8e70347c562b00f72485c40271f83ce0710787c9e26f",
+  "targets": [
+    "AnnexC.IvFinal.from_program_tight",
+    "AnnexC.IvDistribution.native_seed225",
+    "AnnexC.BusBeta.beta_grid"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 115.0
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 138.4
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 172.3
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 96.7
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 70.5
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 54.2
+    }
+  ],
+  "clean_rebuild": {
+    "source_modules": 780,
+    "export_sha256": "b7e9a4ad26b8d97b701d8e70347c562b00f72485c40271f83ce0710787c9e26f",
+    "export_bytes": 478219084,
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  }
+}
