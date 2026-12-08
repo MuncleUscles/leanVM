@@ -18,6 +18,11 @@ The pin already provides uniform lane-counting identities and a lazy permutation
 Reproduce from this directory with `python3 verify_native.py /path/to/leanVM --opening ood-permutation --receipt /tmp/ood-permutation.json`. All six kernels accepted the 472,429,170-byte export. A clean rebuild from 717 source modules reproduced its SHA-256 digest. [Verification receipt](ood-permutation-check.json)
 
 
+The proof also runs the opening instructions in leanVM’s verifier interpreter. A failed grind rejects before the next squeeze and contributes zero to the bound. On a passing grind, the interpreter consumes the nonce and produces precisely the coordinates used in the probability calculation. The remainder of the verifier still uses interactive challenges. [Pinned opening](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Whir.lean#L259-L265) · [Interpreter](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L261-L288) · [Prefix equality](NativeOodInterpreter.lean#L34) · [Equality of weighted outcomes](NativeOodInterpreter.lean#L56) · [Interpreted bound](NativeOodInterpreter.lean#L87)
+
+Run `python3 verify_native.py /path/to/leanVM --opening ood-interpreter --receipt /tmp/ood-interpreter.json` to check the interpreter result. All six kernels accepted the export, and a clean rebuild from 718 modules reproduced its SHA-256 digest. [Interpreter receipt](interpreter-check.json)
+
+
 ## Adaptive opening of the committed stack
 
 For arbitrary signed prover replies at the pinned verifier entry, the probability of a successful return without a nearby committed stack satisfying the opening claims and all its completed padded Keccak replays is at most `7,648,888 / 2^128`. The previous uniform bound was `7,888,917 / 2^128`. This reduces the upper bound by 3.04% and gives 105.13 bits for the interactive experiment. Production Fiat–Shamir security, the 128-bit target and independent leanVM maintainer review remain open. [Signed entry theorem](OccupancyCommitment.lean#L140) · [Earlier uniform theorem](NativeReachableBatch.lean#L240)

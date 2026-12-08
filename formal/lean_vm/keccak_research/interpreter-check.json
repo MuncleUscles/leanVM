@@ -1,0 +1,82 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "69b6bdd6aec43c77db265cdd5ba8406284c83996",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeFreshOod": "f7de8ab50195dc6e008c5df6d36630962f81a4809a6bb529766693eebc2e4053",
+    "NativeFreshGroup": "f691a297dfd34456d0df262d32903925a1daaef9fcd3787d36bc9ce8689d3350",
+    "NativeFreshOpening": "ebaf6b3ec7cccd83a8b3048331aee4a26efbad7e9aecd46c2107df53e6e4c23c",
+    "NativeCapacityRepeat": "6682fcbc5e76e6a5508adbe0ffde8434e878947cdf0bdef6e42c99bdd38b2e13",
+    "NativeOodSampler": "5ed2b7bd14716db1272576f3f7180c0044666f9853e7bf573f8c18fc7ede00d4",
+    "NativeOodTransfer": "69465beb4d6db97bb64c6c1401b7efa0d9032f2c5638b6346aefe79140d91079",
+    "NativeOodCommitment": "054bf6f0da63c8cd519dfea63f3ea2c7f60062f0c2aa83d6667981c6976fe79a",
+    "NativeOodInterpreter": "c31d3325754a4675d4266f9888136cb370292194692a6867a4fae627a47c936d"
+  },
+  "audited_declarations": [
+    "AnnexC.FreshOod.block_with_repeats",
+    "AnnexC.FreshOod.committed_nonce",
+    "AnnexC.FreshOod.interpreted_attempt",
+    "AnnexC.FreshOod.interpreted_commitment",
+    "AnnexC.FreshOod.native_ood_transfer",
+    "AnnexC.FreshOod.next_repeat",
+    "AnnexC.FreshOod.prefix_in_readOod",
+    "AnnexC.FreshOod.repeat_bound",
+    "AnnexC.FreshOod.source_group",
+    "AnnexC.OccupancyCommitment.integrated_occupancy",
+    "B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.absorbNonce",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Compile.squeeze",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.readOod",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 472682871,
+  "export_sha256": "82c368b7aaa410f8c54a0d30032ec1f827c14ec0967885f8e15da10b25335584",
+  "targets": [
+    "AnnexC.FreshOod.interpreted_commitment",
+    "AnnexC.FreshOod.prefix_in_readOod"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 108.3
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 139.5
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 174.7
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 84.2
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 65.4
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 50.4
+    }
+  ]
+}
