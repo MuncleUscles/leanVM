@@ -1,0 +1,98 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "d3d4b4e4004e87c83d141889460e9316439d8fe2",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeOodHeader": "eebc7f6fa7aa4164e0b2fe2c5ad5478611642cce3eeb06b62c42cbfb5a90051a",
+    "NativeOodExecution": "bb8e361cc0067c0f56f941380a44e5b916ea6c2467d35aaebe8f4d253acb4ac9",
+    "NativeOodBound": "b7a2b1830ed649aba93eb00cf87e262c8afee4499e529c103116df13df392df3",
+    "NativeOodConcrete": "d7f0d9bc29656f850b73fd5433fc5c0e73092f832591f0f4152c92e2e7892468"
+  },
+  "audited_declarations": [
+    "AnnexC.FreshOod.block_with_repeats",
+    "AnnexC.FreshOod.committed_nonce",
+    "AnnexC.FreshOod.interpreted_attempt",
+    "AnnexC.FreshOod.interpreted_commitment",
+    "AnnexC.FreshOod.native_ood_transfer",
+    "AnnexC.FreshOod.next_repeat",
+    "AnnexC.FreshOod.repeat_bound",
+    "AnnexC.FreshOod.source_group",
+    "AnnexC.OccupancyCommitment.integrated_occupancy",
+    "AnnexC.OodEntry.forward_log",
+    "AnnexC.OodEntry.numeric_120",
+    "AnnexC.OodEntry.prefix_in_verifyExecution",
+    "AnnexC.OodEntry.root_shape",
+    "AnnexC.OodEntry.run_header",
+    "AnnexC.OodEntry.seeded_120",
+    "AnnexC.OodEntry.seeded_commitment",
+    "AnnexC.OodEntry.seeded_empty_entry",
+    "AnnexC.OodEntry.seeded_log",
+    "AnnexC.OodEntry.state_count",
+    "B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.Rom.extract",
+    "LeanVM.Protocol.Compile.absorbNonce",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Compile.squeeze",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.commitStack",
+    "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+    "LeanVM.Protocol.Verifier.readOod",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 474510034,
+  "export_sha256": "c04f2f91ab44bee0bf684b122f8d2b1bd76162b6ad52938b566f8e7d7850cfe5",
+  "targets": [
+    "AnnexC.OodEntry.seeded_120",
+    "AnnexC.OodEntry.prefix_in_verifyExecution",
+    "AnnexC.OodEntry.seeded_empty_entry"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 107.6
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 134.4
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 168.1
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 92.3
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 64.8
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 49.3
+    }
+  ],
+  "clean_rebuild": {
+    "modules": 722,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10",
+    "export_sha256": "c04f2f91ab44bee0bf684b122f8d2b1bd76162b6ad52938b566f8e7d7850cfe5",
+    "byte_identical_to_kernel_input": true
+  }
+}
