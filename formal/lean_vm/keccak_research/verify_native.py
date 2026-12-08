@@ -228,6 +228,48 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "bus-weight": (
+        "NativeBusConcrete", ['AnnexC.BusWalk.seeded_two_grinds', 'AnnexC.BusWalk.bus_cut', 'AnnexC.OodEntry.prefix_in_verifyExecution', 'AnnexC.BusFloor.before_bus'],
+        {
+            "AnnexC.BusWalk.joint_step",
+            "AnnexC.BusWalk.bus_run",
+            "AnnexC.BusWalk.opening_run",
+            "AnnexC.BusWalk.opening_risk",
+            "AnnexC.BusWalk.last_collision",
+            "AnnexC.BusWalk.fresh_cap",
+            "AnnexC.BusWalk.avg_after_bus",
+            "AnnexC.BusWalk.native_paid",
+            "AnnexC.BusWalk.numeric_bus",
+            "AnnexC.BusFloor.bus_grind",
+            "LeanVM.Protocol.Verifier.verifyBusBalance",
+            "AnnexC.OodEntry.numeric_120",
+            "AnnexC.OodEntry.state_count",
+            "AnnexC.OodEntry.run_header",
+            "AnnexC.OodEntry.seeded_log",
+            "AnnexC.OodEntry.forward_log",
+            "AnnexC.OodEntry.root_shape",
+            "AnnexC.FreshOod.interpreted_commitment",
+            "LeanVM.Protocol.Verifier.verifyExecution",
+            "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+            "LeanVM.Protocol.Verifier.commitStack",
+            "LeanVM.Protocol.Compile.Rom.extract",
+            "AnnexC.FreshOod.interpreted_attempt", "AnnexC.FreshOod.committed_nonce",
+            "LeanVM.Protocol.Compile.run", "LeanVM.Protocol.Verifier.readOod",
+            "AnnexC.FreshOod.source_group",
+            "AnnexC.FreshOod.block_with_repeats",
+            "AnnexC.FreshOod.next_repeat",
+            "AnnexC.FreshOod.native_ood_transfer",
+            "AnnexC.FreshOod.repeat_bound",
+            "Common.lazyRandomPermutation",
+            "LeanVM.Protocol.Compile.absorbNonce",
+            "LeanVM.Protocol.Compile.squeeze",
+            "LeanVM.Protocol.Verifier.verifyKeccak",
+            "LeanVM.Protocol.Verifier.verifyStackedOpening",
+            "LeanVM.Protocol.KeccakHash.padBlock",
+            "LeanVM.Semantics.keccakF1600",
+            "AnnexC.OccupancyCommitment.integrated_occupancy",
+            "B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+        }),
     "ood-header": (
         "NativeOodConcrete", ['AnnexC.OodEntry.seeded_120', 'AnnexC.OodEntry.prefix_in_verifyExecution', 'AnnexC.OodEntry.seeded_empty_entry'],
         {
@@ -642,6 +684,16 @@ def prepare_prover_rows(base, extra):
 
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
+
+    if opening == "bus-weight":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="ood-header")
+        extra = inputs / "extra"
+        modules = ("NativeBusGrindFloor", "NativeBusNonceLookup", "NativeBusWalk", "NativeBusCollision",
+                   "NativeBusWeight", "NativeBusRisk", "NativeBusJoint", "NativeBusConcrete")
+        for module in modules:
+            shutil.copy(Path(__file__).with_name(module + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusConcrete\n")
+        return pins
 
     if opening == "ood-header":
         pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="ood-interpreter")
@@ -1098,7 +1150,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -1107,11 +1159,16 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
-    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header"}:
+    if args.opening == "bus-weight":
+        for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Layout.lean",
+                     "formal/Statement/LeanVmVerifier.lean",
+                     "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/BusLayout.lean"):
+            source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
+    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight"}:
         for path in ("formal/Statement/RandomPermutation.lean", "formal/Statement/Verifier/Transcript.lean",
                      "formal/common/Common/Sponge.lean", "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header"}:
+    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean",
                      "formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean",
                      "formal/Statement/Verifier/Lib.lean", "formal/Statement/Verifier/Keccak.lean"):
@@ -1135,7 +1192,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
+    if args.opening in {"bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
@@ -1235,7 +1292,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         large_export = (guest and args.guest_security != "estimate") or args.opening in {
-            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "ood-header", "ood-interpreter",
+            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "bus-weight", "ood-header", "ood-interpreter",
             *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES}
         passed = check_export(export, image=image, large_guest=large_export,
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})

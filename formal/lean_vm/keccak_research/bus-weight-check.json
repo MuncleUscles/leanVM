@@ -1,0 +1,115 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "3a9213c9db2355ae5220fb698dbf60f81989e4c9",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeBusGrindFloor": "225b7f9e9e3e2e7a0dc310200be95da1d27a82b7f5147d13b3a061466ab313f9",
+    "NativeBusNonceLookup": "7cf3d8cee632ebe40427902af8947054a56ab005bdd9e468e2176105ebb42518",
+    "NativeBusWalk": "3f3b1d2b283a36782d5d7a32842fc2f9720a0201126ad559b478c67fff047215",
+    "NativeBusCollision": "22a8dc08175c0a3d5b82241ec51cdc784dff568f69aced02a687c23cbfc56fcf",
+    "NativeBusWeight": "7dec120caa9af7b9db3d3e7db649c5d05082daf1a964f142d2bac279ff368c5e",
+    "NativeBusRisk": "6686c6b395cc372299072a83ba5a3453f47ce975485f7683dcc9683b283cfd7f",
+    "NativeBusJoint": "eb987e063a1a02bba9cb9bc9d1bf42cf4a9f5051e9049218d30f2c19a6471993",
+    "NativeBusConcrete": "c8ee3e928b0162edcd0cd407eac15c76093b0be20d64e4cbff4d8ca86cd6761e"
+  },
+  "audited_declarations": [
+    "AnnexC.BusFloor.before_bus",
+    "AnnexC.BusFloor.bus_grind",
+    "AnnexC.BusWalk.avg_after_bus",
+    "AnnexC.BusWalk.bus_cut",
+    "AnnexC.BusWalk.bus_run",
+    "AnnexC.BusWalk.fresh_cap",
+    "AnnexC.BusWalk.joint_step",
+    "AnnexC.BusWalk.last_collision",
+    "AnnexC.BusWalk.native_paid",
+    "AnnexC.BusWalk.numeric_bus",
+    "AnnexC.BusWalk.opening_risk",
+    "AnnexC.BusWalk.opening_run",
+    "AnnexC.BusWalk.seeded_two_grinds",
+    "AnnexC.FreshOod.block_with_repeats",
+    "AnnexC.FreshOod.committed_nonce",
+    "AnnexC.FreshOod.interpreted_attempt",
+    "AnnexC.FreshOod.interpreted_commitment",
+    "AnnexC.FreshOod.native_ood_transfer",
+    "AnnexC.FreshOod.next_repeat",
+    "AnnexC.FreshOod.repeat_bound",
+    "AnnexC.FreshOod.source_group",
+    "AnnexC.OccupancyCommitment.integrated_occupancy",
+    "AnnexC.OodEntry.forward_log",
+    "AnnexC.OodEntry.numeric_120",
+    "AnnexC.OodEntry.prefix_in_verifyExecution",
+    "AnnexC.OodEntry.root_shape",
+    "AnnexC.OodEntry.run_header",
+    "AnnexC.OodEntry.seeded_log",
+    "AnnexC.OodEntry.state_count",
+    "B_024797d4305b4c6f81e1e5a59a89eab93aeec9bc170f1f6c2840a53f4e2e0d2b.AnnexC.OodOccupancy.adaptive_opening",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.Rom.extract",
+    "LeanVM.Protocol.Compile.absorbNonce",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Compile.squeeze",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.commitStack",
+    "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+    "LeanVM.Protocol.Verifier.readOod",
+    "LeanVM.Protocol.Verifier.verifyBusBalance",
+    "LeanVM.Protocol.Verifier.verifyExecution",
+    "LeanVM.Protocol.Verifier.verifyKeccak",
+    "LeanVM.Protocol.Verifier.verifyStackedOpening",
+    "LeanVM.Semantics.keccakF1600"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 475690914,
+  "export_sha256": "c961ac973e3c51d3f3c67c7cc27f728feb542493e200766477088a1e035072cb",
+  "targets": [
+    "AnnexC.BusWalk.seeded_two_grinds",
+    "AnnexC.BusWalk.bus_cut",
+    "AnnexC.OodEntry.prefix_in_verifyExecution",
+    "AnnexC.BusFloor.before_bus"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 113.8
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 131.8
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 168.2
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 81.8
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 62.4
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 47.4
+    }
+  ],
+  "clean_rebuild": {
+    "source_modules": 761,
+    "export_bytes": 475690914,
+    "export_sha256": "c961ac973e3c51d3f3c67c7cc27f728feb542493e200766477088a1e035072cb",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  }
+}
