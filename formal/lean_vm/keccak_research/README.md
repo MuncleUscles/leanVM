@@ -1,5 +1,15 @@
 # Annex C verifier conformance and interactive soundness
 
+## Authentication after adaptive prover search
+
+A prover may make up to `2^60` forward permutation queries, then choose a WHIR root, its dimensions, and the next computation from the whole query history. It may make another `2^60` queries on the same permutation, including the verifier's own calls. The probability that **any successful ordered opening batch** returns a row different from the word extracted when the root was chosen is at most `2^-131`. The bound includes repeated positions and phases selected after the last query. The byte-verifier specialization allows the prover to choose its scalar tape and authentication paths after its post-commitment queries. [Search experiment](NativeWhirSearchBinding.lean#L113) · [Byte-verifier specialization](NativeWhirSearchBinding.lean#L147) · [Pinned opening code](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RunWithHash.lean#L51-L73)
+
+leanVM already proves row recovery for a hash table with injective answers. This result bounds the probability of losing that property or changing the extracted word across adaptive searches on the lazy permutation. It compares all returned rows in their original order with the word for one selected root. The event concerns authentication. An accepted WHIR transcript can still lack a candidate satisfying the combined evaluation claim. The probability of that event and the end-to-end I-D bound remain open. The model here covers classical forward queries. [Pinned row-recovery theorem](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Compile/Rom/History.lean#L224) · [Native verifier entry](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/LeanVm.lean#L41) · [Six-kernel receipt](whir-search-binding-check.json)
+
+```sh
+python3 verify_native.py /path/to/leanVM --opening whir-search-binding --receipt replay.json
+```
+
 ## Soundness at WHIR’s combined claim
 
 For one verification attempt, the probability of acceptance together with a wrong padded Keccak replay by a candidate that satisfies WHIR’s **single combined claim** is at most `2^-158`. The candidate belongs to the word extracted from the verifier’s final permutation log. The program, public input and eight size scalars are fixed before the experiment. The root, scalar tape and authentication paths may depend on the complete size-header log. The candidate itself may depend on the entire accepting run. Erasing the recorded batching challenge yields the signed-wire verifier’s original program, including the later WHIR checks. [Native theorem](NativeGkrWhirBatch.lean#L264) · [Erasure to the verifier](NativeGkrWhirBatch.lean#L38) · [Pinned batching step](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Whir.lean#L263-L272)
