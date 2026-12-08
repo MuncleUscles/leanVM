@@ -130,5 +130,15 @@
     "source_modules": 853,
     "bytes": 237368757,
     "sha256": "59d448bec202e0f64738550eafd749dbe7851ad827b115029e0fc2d9732528c6"
+  },
+  "clean_rebuild": {
+    "public_revision": "502444fa321e8efc0a5a26704ee9800abca4637b",
+    "source_modules": 857,
+    "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+    "guest_generator": "cargo +1.100.1 run --release --locked --manifest-path scripts/guest-export/Cargo.toml -- .",
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10",
+    "export_sha256": "c9311212b74bf26dbceec7466791ec85ce3a950fb2976c3582d2646d8384e333",
+    "export_bytes": 238286596,
+    "byte_identical": true
   }
 }
