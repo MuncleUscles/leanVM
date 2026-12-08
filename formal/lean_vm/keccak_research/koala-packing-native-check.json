@@ -1,0 +1,63 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "upstream_definitions": [
+    "AnnexC.PinnedKoalaProjection.channels",
+    "AnnexC.PinnedKoalaProjection.tables",
+    "B_8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e.LeanVmRmfe.result",
+    "B_96d9408c511941fde6b3bff7a3e34611928f5c3e8ccddb6be2f33839d3a29442.AnnexC.KoalaPacking.wire_classification",
+    "LeanVM.Protocol.KeccakGkr.projE_bilin",
+    "LeanVM.Protocol.Verifier.rmfeEmbed",
+    "LeanVM.Protocol.Verifier.rmfeProject"
+  ],
+  "targets": [
+    "AnnexC.PinnedKoalaProjection.tables",
+    "AnnexC.PinnedKoalaProjection.channels"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "seconds": 67.6,
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798"
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "seconds": 95.0,
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6"
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "seconds": 86.5,
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97"
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "seconds": 62.7,
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "seconds": 53.3,
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded"
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "seconds": 34.8,
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7"
+    }
+  ],
+  "export_bytes": 115281515,
+  "export_sha256": "59a3b95f6a3d9186dfd6a82fa23cdb27c53e0c7e4e3fccc2f59a06441f5500c3",
+  "source_sha256": {
+    "NativeKoalaProjection": "0e35f25ec0d2bc10e301e186f76109504133b61d652e5999303b89694ace103d",
+    "SubmittedKoalaPacking": "f5be674aa0ec3b3de111513a6d18d9a5829a4ef89efcb878ec678d6e841e4a28",
+    "KoalaDependency": "04969cdff4ce7e6c04461e3326cbec83cb0e436a477c029c84afcba57807f35c"
+  }
+}

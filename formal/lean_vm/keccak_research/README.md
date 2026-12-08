@@ -1,5 +1,13 @@
 # Annex C verifier conformance and interactive soundness
 
+## Linear decoding of the pinned packing over KoalaBear
+
+The pinned binary construction recovers all sixteen bitwise ANDs. If its encoder is retained and its coefficients are lifted to the KoalaBear quintic for ordinary polynomial multiplication, a linear projection can recover exactly channels 0 and 15 for all pairs of words. The classification allows arbitrary quintic decoder weights. The endpoint channels read the constant and leading coefficients. For each interior channel, a checked linear relation among its diagonal product and off-diagonal products rules out every linear decoder.
+
+The companion imports leanVM’s actual `projE_bilin`, binds both verifier tables by equality and specializes the research theorem to the concrete quintic. It applies to this proposed coefficientwise transport. The Annex C bound assumes characteristic two. Other implementations of binary arithmetic in the quintic and the full 24-round soundness question remain separate. [PNP proof and credited dependency](https://github.com/MuncleUscles/keccak-proving/pull/399) · [Native projection](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L286-L294)
+
+Run `python3 verify_native.py /path/to/leanVM --opening koala-packing` from this directory. The checked export of `PinnedKoalaProjection.channels` and the table equality is 115,281,515 bytes with SHA-256 `59a3b95f6a3d9186dfd6a82fa23cdb27c53e0c7e4e3fccc2f59a06441f5500c3`. Both source bundles and the six-kernel receipt are included here.
+
 ## Authentication after adaptive prover search
 
 A prover may make up to `2^60` forward permutation queries, then choose a WHIR root, its dimensions, and the next computation from the whole query history. It may make another `2^60` queries on the same permutation, including the verifier's own calls. The probability that **any successful ordered opening batch** returns a row different from the word extracted when the root was chosen is at most `2^-131`. The bound includes repeated positions and phases selected after the last query. The byte-verifier specialization allows the prover to choose its scalar tape and authentication paths after its post-commitment queries. [Search experiment](NativeWhirSearchBinding.lean#L113) · [Byte-verifier specialization](NativeWhirSearchBinding.lean#L147) · [Pinned opening code](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RunWithHash.lean#L51-L73)

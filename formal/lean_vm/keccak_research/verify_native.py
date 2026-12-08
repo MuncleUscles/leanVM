@@ -129,6 +129,7 @@ TRANSCRIPT_SCOPES = {"logged-digest", *PERMUTATION_SCOPES}
 ROOT_SCOPES = {"root-soundness", "announced-soundness", "weighted-execution", *EXTRACTED_SCOPES}
 ADAPTIVE_SCOPES = {"row-commitment", "row-execution", "adaptive-survival", "stack-survival", "committed-soundness", "reachable-batch", "printed-statement"}
 OPENING_SCOPES = {
+    "koala-packing": ("NativeKoalaProjection", ['AnnexC.PinnedKoalaProjection.tables', 'AnnexC.PinnedKoalaProjection.channels'], {'AnnexC.PinnedKoalaProjection.channels', 'AnnexC.PinnedKoalaProjection.tables', 'B_8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e.LeanVmRmfe.result', 'B_96d9408c511941fde6b3bff7a3e34611928f5c3e8ccddb6be2f33839d3a29442.AnnexC.KoalaPacking.wire_classification', 'LeanVM.Protocol.KeccakGkr.projE_bilin', 'LeanVM.Protocol.Verifier.rmfeEmbed', 'LeanVM.Protocol.Verifier.rmfeProject'}),
     "printed-statement": (
         "NativeAnnexCStatement", ["AnnexC.PrintedStatement.soundness", "AnnexC.PrintedStatement.erasure"],
         {"AnnexC.AdaptiveSurvival.equations", "AnnexC.AdaptiveSurvival.estimate_window",
@@ -1046,6 +1047,22 @@ def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, publi
     if guest:
         shutil.copy(Path(__file__).with_name("GuestSecurity.lean"), extra)
         (extra / "AnnexCCertificates.lean").write_text("import GuestSecurity\n")
+    elif opening == "koala-packing":
+        base = Path(__file__).parent
+        for label, digest, module, header in (
+            ("koala-packing-binary.json", '8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e', "KoalaDependency", ""),
+            ("koala-packing-bundle.json", '96d9408c511941fde6b3bff7a3e34611928f5c3e8ccddb6be2f33839d3a29442', "SubmittedKoalaPacking", "import KoalaDependency\n"),
+        ):
+            raw = (base / label).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError(f"Unexpected {label} digest")
+            bundle = json.loads(raw)
+            imports = "".join(f"import {m}\n" for m in bundle["imports"])
+            (extra / (module + ".lean")).write_text(
+                header + imports + ("\n" if module == "KoalaDependency" else "") + f"namespace B_{digest}\n" + bundle["source"] + f"\nend B_{digest}\n"
+            )
+        shutil.copy(base / "NativeKoalaProjection.lean", extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeKoalaProjection\n")
     elif opening in {"packing-weight", "pack-separation", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "keccak-height", "layer-survival", "guest-packing-weight"}:
         base = Path(__file__).parent
         prepare_packing_weight(base, extra)
@@ -1415,7 +1432,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"whir-search-binding", "authenticated-root-rows", "whir-batched-keccak", "final-log-whir", "merkle-word-stability", "extracted-root-whir", "signed-whir-claim-soundness", "whir-claim-soundness", "keccak-ring-binding", "commitment-history-candidates", "accepted-keccak-candidates", "accepted-keccak-transcript", "padded-keccak-bundle", "padded-keccak-grinds", "padded-keccak", "grand-products", "iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"koala-packing", "whir-search-binding", "authenticated-root-rows", "whir-batched-keccak", "final-log-whir", "merkle-word-stability", "extracted-root-whir", "signed-whir-claim-soundness", "whir-claim-soundness", "keccak-ring-binding", "commitment-history-candidates", "accepted-keccak-candidates", "accepted-keccak-transcript", "padded-keccak-bundle", "padded-keccak-grinds", "padded-keccak", "grand-products", "iv-seed-reuse", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
