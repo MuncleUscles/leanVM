@@ -246,5 +246,16 @@
     "pull_request": "https://github.com/MuncleUscles/keccak-proving/pull/360",
     "signed_head": "af10a5e8b5200c523b53dbeff69285998498be1e"
   },
-  "native_scope_driver_sha256": "1e3b942ae89cdf59f4518442f8f52cbf3e8845d93b5f3a442984ecd4dd57efae"
+  "clean_rebuild": {
+    "source_modules": 867,
+    "export_bytes": 365577271,
+    "export_sha256": "83f2fdb08f511818555fc2179a1c2351fdededd92d22439d5e7eaf639b060d5e",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  },
+  "native_scope_driver_sha256": "1e3b942ae89cdf59f4518442f8f52cbf3e8845d93b5f3a442984ecd4dd57efae",
+  "earlier_driver": {
+    "revision": "568c7337c0e3100fd16f243baeff61ce24003835",
+    "sha256": "c2dbe8b7213d9c043c4691e95a6396797ec82d33c377fb8e982acad31f9ded33"
+  }
 }

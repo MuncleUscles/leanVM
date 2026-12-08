@@ -258,5 +258,33 @@
     "seed_collision_bundle": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
     "pull_request": "https://github.com/MuncleUscles/keccak-proving/pull/360",
     "signed_head": "af10a5e8b5200c523b53dbeff69285998498be1e"
+  },
+  "clean_rebuild": {
+    "source_modules": 868,
+    "export_bytes": 372018641,
+    "export_sha256": "2b7a1ff22b8cc6084190145dc3f17a58b45a7cb8ff7470802fe8a54e50b2cff8",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  },
+  "public_replay": {
+    "revision": "568c7337c0e3100fd16f243baeff61ce24003835",
+    "upstream_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+    "scope": "signed-whir-claim-soundness",
+    "command": "python3 verify_native.py /path/to/leanVM --opening signed-whir-claim-soundness --receipt replay.json",
+    "driver_sha256": "c2dbe8b7213d9c043c4691e95a6396797ec82d33c377fb8e982acad31f9ded33",
+    "export_sha256": "2b7a1ff22b8cc6084190145dc3f17a58b45a7cb8ff7470802fe8a54e50b2cff8",
+    "export_bytes": 372018641,
+    "passed_kernels": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "con-leche",
+      "con-ron",
+      "nanoda_bin"
+    ]
+  },
+  "earlier_driver": {
+    "revision": "568c7337c0e3100fd16f243baeff61ce24003835",
+    "sha256": "c2dbe8b7213d9c043c4691e95a6396797ec82d33c377fb8e982acad31f9ded33"
   }
 }
