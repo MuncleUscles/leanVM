@@ -150,6 +150,24 @@ private theorem header_risk (prog : LeanIsaProgram) (input : Digest256) (a b : F
   · rw [offset W hit]
     exact add_le_add le_rfl (IvDistribution.native_seed225 prog input)
 
+/-- Lift a bound proved at each fresh stack-commitment entry to the run
+from the first bytecode-IV query. The continuation may use the whole log. -/
+theorem after_header_le (prog : LeanIsaProgram) (input : Digest256) (a b : Four)
+    (pay : KeccakState × Edges → ℝ≥0∞) (bound : ℝ≥0∞) (unit : ∀ p, pay p ≤ 1)
+    (localBound : ∀ p : KeccakState × Edges, ¬sharedCap p.2 p.1 → p.2.length ≤ 2^128 → pay p ≤ bound) :
+    mean ((drawHeader prog input a b).run []) pay ≤ bound + (3*repeatCharge (2^128) + (2:ℝ≥0∞)⁻¹^225) := by
+  let run := (drawHeader prog input a b).run []
+  let risk := fun (p : KeccakState × Edges) => Rom.ind (sharedCap p.2 p.1)
+  apply le_trans (mean_le run (g:=fun p => bound+risk p) ?_) ?_
+  · intro p seen
+    by_cases shared : sharedCap p.2 p.1
+    · rw [show risk p = 1 from Rom.ind_of shared]
+      exact (unit p).trans le_add_self
+    · rw [show risk p = 0 from Rom.ind_of_not shared,add_zero]
+      exact localBound p shared (header_length prog input a b p seen)
+  · rw [offset run risk]
+    exact add_le_add le_rfl (header_risk prog input a b)
+
 private theorem numeric : (2:ℝ≥0∞)⁻¹^146 + (3*repeatCharge limit + (2:ℝ≥0∞)⁻¹^225) ≤ (2:ℝ≥0∞)⁻¹^145 := by
   have corr : correction KeccakState limit ≤ 2 := by
     rw [correction,state_count]
