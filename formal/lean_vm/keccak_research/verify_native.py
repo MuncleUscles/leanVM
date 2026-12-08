@@ -228,6 +228,33 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "hashed-iv-bus": ("NativeIvRoot", ["AnnexC.IvHash.from_program", "AnnexC.BusBeta.beta_grid"],
+        {'LeanVM.Protocol.KeccakHash.padBlock', 'LeanVM.Protocol.Compile.seedInput', 'LeanVM.Protocol.KeccakHash.keccak256With', 'AnnexC.IvHash.fresh_step', 'AnnexC.IvHash.from_hashed_bytecode', 'AnnexC.IvHash.whole_blocks', 'LeanVM.Protocol.Verifier.spongeSeedWith', 'Common.lazyRandomPermutation', 'AnnexC.BusPrehistory.with_prior_log', 'LeanVM.Protocol.Verifier.fiatShamirIvWith', 'LeanVM.Protocol.Verifier.verifyKeccak', 'AnnexC.IvHash.iv_exact', 'AnnexC.IvHash.numeric_iv', 'AnnexC.IvHash.iv_seed_risk', 'LeanVM.Protocol.Compile.run'}),
+    "bus-prehistory": ("NativeBusPrehistory", ["AnnexC.BusPrehistory.with_prior_log", "AnnexC.BusBeta.beta_grid"],
+        {"AnnexC.HeaderRisk.header_nonce_hit", "AnnexC.HeaderRisk.bounded_walk", "AnnexC.BusAdaptiveHeader.exact_stage",
+         "AnnexC.BusBeta.vector_step", "AnnexC.BusPrehistory.numeric_plus_header", "AnnexC.BusVector.block_bound",
+         "AnnexC.FreshOod.interpreted_commitment", "Common.lazyRandomPermutation", "LeanVM.Protocol.Compile.run",
+         "LeanVM.Protocol.Verifier.readAnnouncedSizes", "LeanVM.Protocol.Verifier.commitStack", "LeanVM.Protocol.Verifier.verifyBusBalance",
+         "LeanVM.Protocol.Verifier.verifyKeccak", "LeanVM.Protocol.Verifier.verifyGkrGrandProducts"}),
+    "adaptive-bus-beta": ("NativeBusAdaptiveBoth", ["AnnexC.BusAdaptiveHeader.adaptive_through_beta", "AnnexC.BusBeta.beta_grid"],
+        {"AnnexC.BusAdaptiveHeader.exact_stage", "AnnexC.BusAdaptiveHeader.seededStage", "AnnexC.BusBeta.vector_step",
+         "AnnexC.BusBeta.numeric_vector", "AnnexC.BusVector.block_bound", "AnnexC.FreshOod.interpreted_commitment",
+         "Common.lazyRandomPermutation", "LeanVM.Protocol.Compile.run", "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+         "LeanVM.Protocol.Verifier.commitStack", "LeanVM.Protocol.Verifier.verifyBusBalance", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "bus-beta": ("NativeBusBetaThrough", ["AnnexC.BusBeta.seeded_through_beta", "AnnexC.BusBeta.beta_grid"],
+        {"AnnexC.BusBeta.vector_step", "AnnexC.BusBeta.uniform_bus", "AnnexC.BusBeta.pay_bound", "AnnexC.BusBeta.pay_eq",
+         "AnnexC.BusBeta.samples_snoc", "AnnexC.BusVector.block_bound", "AnnexC.BusVector.width_attempt", "AnnexC.BusBeta.numeric_vector",
+         "AnnexC.FreshOod.interpreted_commitment", "Common.lazyRandomPermutation", "LeanVM.Protocol.Compile.run",
+         "LeanVM.Protocol.Verifier.verifyBusBalance", "LeanVM.Protocol.Verifier.verifyGkrGrandProducts", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "bus-weights": ("NativeBusVectorConcrete", ["AnnexC.BusVector.seeded_bus_weights", "AnnexC.BusVector.bus_grid"],
+        {"AnnexC.BusVector.vector_step", "AnnexC.BusVector.uniform_bus", "AnnexC.BusVector.pay_bound", "AnnexC.BusVector.pay_eq",
+         "AnnexC.BusVector.block_bound", "AnnexC.BusVector.width_attempt", "AnnexC.BusVector.numeric_vector",
+         "AnnexC.FreshOod.interpreted_commitment", "Common.lazyRandomPermutation", "LeanVM.Protocol.Compile.run",
+         "LeanVM.Protocol.Verifier.verifyBusBalance", "LeanVM.Protocol.Verifier.verifyKeccak"}),
+    "observed-bus": ("NativeBusObservedNonce", ["AnnexC.BusWalk.observed_two_grinds"],
+        {"AnnexC.BusWalk.observed_step", "AnnexC.BusWalk.observedPay", "AnnexC.BusWalk.native_paid",
+         "AnnexC.BusWalk.opening_risk", "AnnexC.BusWalk.numeric_bus", "AnnexC.FreshOod.interpreted_commitment",
+         "Common.lazyRandomPermutation", "LeanVM.Protocol.Compile.run", "LeanVM.Protocol.Verifier.verifyKeccak"}),
     "bus-fiber": ("NativeBusFiber", ['AnnexC.BusFiberBridge.fresh_bus_probability'], {'AnnexC.BusFloor.busInput', 'B_d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e.AnnexC.BusCache.eligible_card', 'LeanVM.Protocol.Compile.Rom.capOf', 'LeanVM.Protocol.Compile.duplexInput', 'B_d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e.AnnexC.BusCache.adaptive_fresh_count', 'Common.prEvent_uniformAvoiding', 'Common.lazyRandomPermutation'}),
     "bus-weight": (
         "NativeBusConcrete", ['AnnexC.BusWalk.seeded_two_grinds', 'AnnexC.BusWalk.bus_cut', 'AnnexC.OodEntry.prefix_in_verifyExecution', 'AnnexC.BusFloor.before_bus'],
@@ -685,6 +712,53 @@ def prepare_prover_rows(base, extra):
 
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
+
+    if opening == "hashed-iv-bus":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-prehistory")
+        extra = inputs / "extra"
+        for name in ('NativeIvFiber', 'NativeIvAbsorption', 'NativeIvBound', 'NativeIvRoot'):
+            shutil.copy(Path(__file__).with_name(name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeIvRoot\n")
+        return pins
+
+    if opening == "bus-prehistory":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="adaptive-bus-beta")
+        extra = inputs / "extra"
+        for name in ("NativeBusHeaderRisk", "NativeBusPrehistory"):
+            shutil.copy(Path(__file__).with_name(name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusPrehistory\n")
+        return pins
+
+    if opening == "adaptive-bus-beta":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-beta")
+        extra = inputs / "extra"
+        for name in ("NativeBusAdaptiveHeader", "NativeBusAdaptiveBoth"):
+            shutil.copy(Path(__file__).with_name(name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusAdaptiveBoth\n")
+        return pins
+
+    if opening == "bus-beta":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-weights")
+        extra = inputs / "extra"
+        for name in ("NativeBusBetaCut", "NativeBusBetaThrough"):
+            shutil.copy(Path(__file__).with_name(name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusBetaThrough\n")
+        return pins
+
+    if opening == "bus-weights":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="observed-bus")
+        extra = inputs / "extra"
+        for name in ("Kernel", "Interp", "Pay", "Joint", "Concrete"):
+            shutil.copy(Path(__file__).with_name("NativeBusVector" + name + ".lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusVectorConcrete\n")
+        return pins
+
+    if opening == "observed-bus":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-weight")
+        extra = inputs / "extra"
+        shutil.copy(Path(__file__).with_name("NativeBusObservedNonce.lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusObservedNonce\n")
+        return pins
 
     if opening == "bus-fiber":
         pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-weight")
@@ -1166,7 +1240,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -1175,16 +1249,16 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
-    if args.opening in {"bus-fiber", "bus-weight"}:
+    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight"}:
         for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Layout.lean",
                      "formal/Statement/LeanVmVerifier.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/BusLayout.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "bus-fiber"}:
+    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
         for path in ("formal/Statement/RandomPermutation.lean", "formal/Statement/Verifier/Transcript.lean",
                      "formal/common/Common/Sponge.lean", "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "bus-fiber"}:
+    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean",
                      "formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean",
                      "formal/Statement/Verifier/Lib.lean", "formal/Statement/Verifier/Keccak.lean"):
@@ -1208,7 +1282,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
+    if args.opening in {"hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
@@ -1308,7 +1382,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         large_export = (guest and args.guest_security != "estimate") or args.opening in {
-            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter",
+            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "hashed-iv-bus", "bus-prehistory", "adaptive-bus-beta", "bus-beta", "bus-weights", "observed-bus", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter",
             *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES}
         passed = check_export(export, image=image, large_guest=large_export,
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})

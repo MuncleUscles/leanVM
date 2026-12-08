@@ -1,0 +1,82 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeIvFiber": "1312175abe3b30f1943f305c61d9dabb38720c4864a9d74f14868d54706e3647",
+    "NativeIvAbsorption": "7d01dba2fdd2e1089761ed4a81c5231a9ba12a374a019844b592eaa9f4381477",
+    "NativeIvBound": "60bab19d7ceb9283104f6f3795dc46c75e9f77d2241f7c711cffcd88a922bd02",
+    "NativeIvRoot": "bfe7c1c29a77c232c938e841f9d28c9cee7e35e2b83fa71afcc3b5c36a113ccc"
+  },
+  "audited_declarations": [
+    "AnnexC.BusBeta.beta_grid",
+    "AnnexC.BusPrehistory.with_prior_log",
+    "AnnexC.IvHash.fresh_step",
+    "AnnexC.IvHash.from_hashed_bytecode",
+    "AnnexC.IvHash.from_program",
+    "AnnexC.IvHash.iv_exact",
+    "AnnexC.IvHash.iv_seed_risk",
+    "AnnexC.IvHash.numeric_iv",
+    "AnnexC.IvHash.whole_blocks",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Compile.seedInput",
+    "LeanVM.Protocol.KeccakHash.keccak256With",
+    "LeanVM.Protocol.KeccakHash.padBlock",
+    "LeanVM.Protocol.Verifier.fiatShamirIvWith",
+    "LeanVM.Protocol.Verifier.spongeSeedWith",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 477055807,
+  "export_sha256": "646354cea2127ae117b6bd79720232382c1cc1ed1ffdff7b33de4e20c9a1746f",
+  "targets": [
+    "AnnexC.IvHash.from_program",
+    "AnnexC.BusBeta.beta_grid"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 118.8
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 143.3
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 176.8
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 97.0
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 70.5
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 53.4
+    }
+  ],
+  "clean_rebuild": {
+    "source_modules": 775,
+    "export_bytes": 477055807,
+    "export_sha256": "646354cea2127ae117b6bd79720232382c1cc1ed1ffdff7b33de4e20c9a1746f",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  }
+}

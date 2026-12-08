@@ -1,0 +1,71 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeBusObservedNonce": "049e67c9b45877904e809cce300014601b6856340bae8255b1e96fe2df7dd58f"
+  },
+  "audited_declarations": [
+    "AnnexC.BusWalk.native_paid",
+    "AnnexC.BusWalk.numeric_bus",
+    "AnnexC.BusWalk.observedPay",
+    "AnnexC.BusWalk.observed_step",
+    "AnnexC.BusWalk.observed_two_grinds",
+    "AnnexC.BusWalk.opening_risk",
+    "AnnexC.FreshOod.interpreted_commitment",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 475281395,
+  "export_sha256": "00a7bab442d21495b5165295eb468180b50fd6f4ad3cb549ad66fc985e16a66c",
+  "targets": [
+    "AnnexC.BusWalk.observed_two_grinds"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 125.2
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 141.8
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 166.3
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 80.6
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 62.5
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 52.6
+    }
+  ],
+  "clean_rebuild": {
+    "source_modules": 762,
+    "export_bytes": 475281395,
+    "export_sha256": "00a7bab442d21495b5165295eb468180b50fd6f4ad3cb549ad66fc985e16a66c",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  }
+}

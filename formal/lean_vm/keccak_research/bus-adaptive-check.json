@@ -1,0 +1,77 @@
+{
+  "leanVM_commit": "d3228718029c792de015f75f469624ba2ac8f080",
+  "base_companion": "1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_sha256": {
+    "NativeBusAdaptiveHeader": "25e72873b31563e92bfbf6f97c4146d89465b9ea6a17388a6bbf2e923af749c4",
+    "NativeBusAdaptiveBoth": "adbd2d4750b2c3820befc5a52153aac9c6660636e48372672bb0d212d69f6a55"
+  },
+  "audited_declarations": [
+    "AnnexC.BusAdaptiveHeader.adaptive_through_beta",
+    "AnnexC.BusAdaptiveHeader.exact_stage",
+    "AnnexC.BusAdaptiveHeader.seededStage",
+    "AnnexC.BusBeta.beta_grid",
+    "AnnexC.BusBeta.numeric_vector",
+    "AnnexC.BusBeta.vector_step",
+    "AnnexC.BusVector.block_bound",
+    "AnnexC.FreshOod.interpreted_commitment",
+    "Common.lazyRandomPermutation",
+    "LeanVM.Protocol.Compile.run",
+    "LeanVM.Protocol.Verifier.commitStack",
+    "LeanVM.Protocol.Verifier.readAnnouncedSizes",
+    "LeanVM.Protocol.Verifier.verifyBusBalance",
+    "LeanVM.Protocol.Verifier.verifyKeccak"
+  ],
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "export_bytes": 475458044,
+  "export_sha256": "926b568b154903162183fdc126814aac9544232555c6c6d0d9a1d806044c92e7",
+  "targets": [
+    "AnnexC.BusAdaptiveHeader.adaptive_through_beta",
+    "AnnexC.BusBeta.beta_grid"
+  ],
+  "checks": [
+    {
+      "kernel": "leanchecker",
+      "result": "pass",
+      "binary_sha256": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "seconds": 149.5
+    },
+    {
+      "kernel": "leanchecker-paranoid",
+      "result": "pass",
+      "binary_sha256": "cd9a6ddb5fbf8f649c789dc905236e1ddee9fb32a323c141a4e63478f72e47b6",
+      "seconds": 185.3
+    },
+    {
+      "kernel": "lean4lean",
+      "result": "pass",
+      "binary_sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97",
+      "seconds": 226.0
+    },
+    {
+      "kernel": "nanoda_bin",
+      "result": "pass",
+      "binary_sha256": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+      "seconds": 134.8
+    },
+    {
+      "kernel": "con-leche",
+      "result": "pass",
+      "binary_sha256": "f79da264fe0a20f904046214e26cb0f9881483b874b7a0a6fd1fee200e240ded",
+      "seconds": 100.5
+    },
+    {
+      "kernel": "con-ron",
+      "result": "pass",
+      "binary_sha256": "ddb55cf5abeb47521d4895bedc6512aab23943fdbb04d3b99669acb19f3a3ce7",
+      "seconds": 77.1
+    }
+  ],
+  "clean_rebuild": {
+    "source_modules": 768,
+    "export_bytes": 475458044,
+    "export_sha256": "926b568b154903162183fdc126814aac9544232555c6c6d0d9a1d806044c92e7",
+    "byte_identical": true,
+    "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
+  }
+}
