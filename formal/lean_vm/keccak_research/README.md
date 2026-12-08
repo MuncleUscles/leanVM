@@ -1,5 +1,17 @@
 # Annex C verifier conformance and interactive soundness
 
+## Choosing the WHIR word after the stack commitment
+
+After the verifier has hashed the bytecode, seeded its sponge and processed the size header, expose the resulting permutation state and its entire query log. A selection rule may use both to choose the reference word, every remaining proof scalar and every Merkle opening. It gets one run of the remaining verifier. The probability of acceptance **and** a candidate for that word with truthful Keccak openings and a wrong padded replay is at most `2^-145`. The chosen candidate, message and replay path may be selected after execution. [History-dependent theorem](NativeGkrWordHistory.lean#L168)
+
+For a fixed remaining proof and valid header, the experiment returns exactly the Boolean from the original `verifyWith`, including its authenticated WHIR check and rejection of trailing proof data. The probability theorem also permits a history-dependent remaining proof. At a fresh post-commitment state the joint bound for the whole candidate list is `2^-146`. The proof charges the seed and header collision probabilities once, before choosing that list. All phases use the same classical lazy random permutation. [Equality with the verifier](NativeGkrWordHistory.lean#L208) · [Post-commitment bound](NativeGkrWordHistory.lean#L45) · [Pinned stack and out-of-domain order](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L111)
+
+The initial log is empty. The program, public input, size words and announced root halves are fixed before the first permutation query. The correspondence to the pinned verifier requires those words and root shape to parse. The Keccak table height is at most 23 and the stack layout and rate are admissible. After seeing the header, the selection functions choose the remaining proof from the observed data. A prover that makes additional oracle queries to search for its continuation, or chooses its commitment after oracle preprocessing, needs a further bound. The link between an accepted commitment and a candidate with truthful openings remains open. [Fixed-word predecessor](NativeGkrCandidates.lean#L68) · [Verification receipt](commitment-history-candidates-check.json)
+
+```sh
+python3 verify_native.py /path/to/leanVM --opening commitment-history-candidates --receipt replay.json
+```
+
 ## Wrong padded replays across the candidate list of a fixed WHIR word
 
 Fix a reference word before the bytecode hash. On the same complete compiled verifier as below, the probability of acceptance with a candidate from that word’s deployed level-zero WHIR list whose Keccak openings are true and whose stack admits **any** wrong padded replay is at most `2^-145`. The path, byte string and digest may depend on the result. The candidate itself may be chosen from the list after execution. [Candidate-list theorem](NativeGkrCandidates.lean#L68) · [Equality with the verifier verdict](NativeGkrAccepted.lean#L94)

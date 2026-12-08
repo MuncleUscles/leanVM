@@ -35,7 +35,7 @@ theorem equations (P : Nat) (admitted : P+4 ≤ 23) (col : Nat → K)
   apply ENNReal.div_le_div_right
   exact_mod_cast (show 25*(P+4)+938 ≤ 1513 by omega)
 
-private theorem expectation_union {A I : Type} (run : ProbComp A) (s : Finset I)
+theorem expectation_union {A I : Type} (run : ProbComp A) (s : Finset I)
     (event : I → A → Prop) (b : ℝ≥0∞) (uniform : ∀ i ∈ s, mean run (fun a => indE (event i a)) ≤ b) :
     mean run (fun a => indE (∃ i ∈ s, event i a)) ≤ (s.card:ℝ≥0∞)*b := by
   classical
