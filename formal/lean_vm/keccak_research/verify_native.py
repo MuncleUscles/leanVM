@@ -228,6 +228,7 @@ OPENING_SCOPES = {
          f"B_{PACKING_WEIGHT_BUNDLE}.AnnexC.PackingWeight.deployed", "LeanVM.Protocol.Verifier.sumcheckRoundPoly",
          "LeanVM.Protocol.Verifier.sumcheck", "LeanVM.Protocol.KeccakGkr.Shat0", "LeanVM.Protocol.KeccakGkr.Gpoly",
          "LeanVM.Protocol.Verifier.keccakLinearTranspose"}),
+    "bus-fiber": ("NativeBusFiber", ['AnnexC.BusFiberBridge.fresh_bus_probability'], {'AnnexC.BusFloor.busInput', 'B_d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e.AnnexC.BusCache.eligible_card', 'LeanVM.Protocol.Compile.Rom.capOf', 'LeanVM.Protocol.Compile.duplexInput', 'B_d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e.AnnexC.BusCache.adaptive_fresh_count', 'Common.prEvent_uniformAvoiding', 'Common.lazyRandomPermutation'}),
     "bus-weight": (
         "NativeBusConcrete", ['AnnexC.BusWalk.seeded_two_grinds', 'AnnexC.BusWalk.bus_cut', 'AnnexC.OodEntry.prefix_in_verifyExecution', 'AnnexC.BusFloor.before_bus'],
         {
@@ -684,6 +685,21 @@ def prepare_prover_rows(base, extra):
 
 def prepare(inputs, upstream, revision, checkouts, downloads, guest=False, public_statement=False, opening=None):
     from verify import quintic_source
+
+    if opening == "bus-fiber":
+        pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="bus-weight")
+        extra = inputs / "extra"
+        raw = Path(__file__).with_name("annex-c-fresh-capacity-fibers.json").read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != "d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e":
+            raise ValueError("Bus-fiber bundle differs from the signed PR revision")
+        bundle = json.loads(raw)
+        imports = "\n".join("import " + module for module in sorted(bundle["imports"]))
+        (extra / "SubmittedBusFiber.lean").write_text(imports + "\nnamespace B_" + digest + "\n" +
+            bundle["source"] + "\nend B_" + digest + "\n")
+        shutil.copy(Path(__file__).with_name("NativeBusFiber.lean"), extra)
+        (extra / "AnnexCCertificates.lean").write_text("import NativeBusFiber\n")
+        return pins
 
     if opening == "bus-weight":
         pins = prepare(inputs, upstream, revision, checkouts, downloads, opening="ood-header")
@@ -1150,7 +1166,7 @@ def main():
                        help="check the adaptive opening bound, its native specialization, native transcript, or full execution")
     args = parser.parse_args()
     image = IMAGE
-    if args.opening in {"bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
+    if args.opening in {"bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy", "row-commitment", "row-execution", "weighted-pack-rounds", "pack-quadratics", "pack-survival", "prover-table-survival", "honest-schedule", "printed-statement", "committed-soundness", "reachable-batch", "query-soundness", "duplex-count", "query-budget"}:
         image = "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:feaf5a3f5b15b1828c6f096632a4b1bc97c04e12048f99a5459d85b3af2b6a10"
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("--revision requires a full lowercase 40-character Git commit")
@@ -1159,16 +1175,16 @@ def main():
         return subprocess.check_output(["git", "-C", args.upstream, "show", f"{args.revision}:{path}"])
 
     source_hashes = check_parameters(upstream)
-    if args.opening == "bus-weight":
+    if args.opening in {"bus-fiber", "bus-weight"}:
         for path in ("formal/Statement/Verifier/Bus.lean", "formal/Statement/Verifier/Layout.lean",
                      "formal/Statement/LeanVmVerifier.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Complete/BusLayout.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight"}:
+    if args.opening in {"ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "bus-fiber"}:
         for path in ("formal/Statement/RandomPermutation.lean", "formal/Statement/Verifier/Transcript.lean",
                      "formal/common/Common/Sponge.lean", "formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight"}:
+    if args.opening in {"adaptive-occupancy", "ood-permutation", "ood-interpreter", "ood-header", "bus-weight", "bus-fiber"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean",
                      "formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean",
                      "formal/Statement/Verifier/Lib.lean", "formal/Statement/Verifier/Keccak.lean"):
@@ -1192,7 +1208,7 @@ def main():
                      "formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean",
                      "formal/lean_vm/LeanVM/Protocol/LeanVMRpm.lean"):
             source_hashes[path] = hashlib.sha256(upstream(path)).hexdigest()
-    if args.opening in {"bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
+    if args.opening in {"bus-fiber", "bus-weight", "ood-header", "ood-interpreter", "ood-permutation", "adaptive-occupancy","reachable-batch","row-commitment"}:
         for path in ("formal/lean_vm/LeanVM/Protocol/Verifier/Claims.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Returns.lean",
                      "formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean"):
@@ -1292,7 +1308,7 @@ def main():
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         print(f"Exported {proof.stat().st_size} bytes, SHA-256 {sha}", flush=True)
         large_export = (guest and args.guest_security != "estimate") or args.opening in {
-            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "bus-weight", "ood-header", "ood-interpreter",
+            "guest-packing-weight", "adaptive-occupancy", "ood-permutation", "bus-fiber", "bus-weight", "ood-header", "ood-interpreter",
             *COMMITTED_SCOPES, *TRANSCRIPT_SCOPES}
         passed = check_export(export, image=image, large_guest=large_export,
                               serial_con_ron=args.public_statement or args.opening in {"packing-weight", "keccak-height", "layer-survival", "execution", "chained", "derived", "consumed", "sharp", *ADAPTIVE_SCOPES, "guest-hash", "ring-stack", "ring-fibers", "selected-stack", "whir-opening", *ROOT_SCOPES})

@@ -1,0 +1,56 @@
+{
+  "result": "pass",
+  "production_verified": true,
+  "bundle_hash": "d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e",
+  "theorem": "B_d5dc381bf7f839156e9c11756dcf9d55f24264636e713955d1f40935f3c1463e.AnnexC.BusCache.adaptive_fresh_count",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "sorry": false,
+  "export_closure_hash": "66357a9413ac80f452172ef85f769d24168f6306a41768671ba9c4037796a888",
+  "definition_closure_hash": "70b0914ed0ff590b86a596859c856ac5e5a85632b01bf6d2b83dfa5f0adf457d",
+  "full_kernel": {
+    "version": 1,
+    "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "libraries": [
+      {
+        "prefix": "EthLib",
+        "repository": "ethereum/EthLib",
+        "commit": "212d502f4cdecf59985e427a7c31e5a623be5416"
+      },
+      {
+        "prefix": "VCVio",
+        "repository": "Verified-zkEVM/VCVio",
+        "commit": "de1c84d6a948a3f7f6b379d94dd4358904188b34"
+      },
+      {
+        "prefix": "QuantumFoundations",
+        "repository": "lean-crypto-foundations/QuantumFoundations",
+        "commit": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+      },
+      {
+        "prefix": "PolyFun",
+        "repository": "Verified-zkEVM/PolyFun",
+        "commit": "7f64d8b21a0e52d5f84b1a9477e9e65e44edf429"
+      }
+    ],
+    "export_hash": "59551832ba357ac72813f1d9d5d5ea93f80df6ded2ffc75df3ead90ac807371b",
+    "baseline_hash": "acccead066f04032fe09683cda7d6a942e7b3c3d8514bd4b41528ab48df90db6",
+    "checker_set": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "source_bytes": 6679,
+  "artifact_bytes": 7263,
+  "canonical_statement_bytes": 10993,
+  "signed_commit": "f9e92281f6559e0bdf3bf94640b3d0ef605bae7a",
+  "pull_request": "https://github.com/MuncleUscles/keccak-proving/pull/349"
+}

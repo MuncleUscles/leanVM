@@ -1,5 +1,13 @@
 # Annex C verifier conformance and interactive soundness
 
+## A sharper count for fresh bus queries
+
+Let D be the number of distinct capacities among recorded inputs, including the current input. Let E count already-assigned output states with one of those capacities. For any choice of sixteen replacement rate words after seeing the fresh permutation output, the number of outputs that produce a cache hit is at most D × 2¹⁰²⁴ − E. The eligible fibers have exactly D × 2¹⁰²⁴ states before the exclusions. [Signed Keccak research submission](https://github.com/MuncleUscles/keccak-proving/pull/349)
+
+The native theorem applies the exact submitted result to the pinned bus overwrite and divides this count by the actual number of available outputs. Both the opening answer and the bus nonce may be functions of the fresh output. The theorem concerns one fresh permutation query. The full proof of noninteractive soundness and upstream sign-off remain open. [Native theorem](NativeBusFiber.lean#L38) · [Pinned permutation](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L53-L78)
+
+Run `python3 verify_native.py /path/to/leanVM --opening bus-fiber --receipt /tmp/bus-fiber.json` from this directory. The runner rebuilds the exact submitted bundle namespace from its SHA-256. A clean native export matched the six-kernel replay byte for byte. The portable and native exports have separate receipts. [Portable receipt](bus-fiber-portable-check.json) · [Native receipt](bus-fiber-native-check.json)
+
 ## Two grinding steps on one permutation
 
 The probability of accepting without a qualifying committed stack is at most `2^-130` in the following hybrid experiment. Starting with an empty permutation log, the pinned verifier uses one lazy Keccak permutation for the IV seed, size header, opening grind, opening coordinates, bus grind and first bus weight. The opening answer can depend on the public history. The opening nonce is fixed, and the bus nonce is a function of the opening coordinates chosen before the experiment. A qualifying stack satisfies the commitment and opening conditions and correctly replays every completed padded Keccak digest. [Theorem](NativeBusConcrete.lean#L44) · [Bus transition](NativeBusJoint.lean) · [Collision analysis](NativeBusCollision.lean)
