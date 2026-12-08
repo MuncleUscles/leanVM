@@ -1,5 +1,27 @@
 # Annex C verifier conformance and interactive soundness
 
+## A one-attempt bound for the compiled verifier’s final verdict
+
+For a fixed typed program, proof tape, candidate column and claimed output table, suppose an ordered path in those rows reconstructs a message whose digest differs from the pinned padded Keccak-256. Starting with an empty permutation log, the probability of the following three events together is **at most `2^-152`**.
+
+1. The native verifier accepts, including its authenticated stacked opening and complete consumption of the proof.
+2. Both terminal Keccak openings are true for the fixed column.
+3. The lanes reported by the table prover agree with the fixed output table at the point drawn by the real table sumcheck.
+
+The theorem applies when the declared sizes and root shape parse, the layout satisfies the verifier’s size bounds, and the Keccak table height is at most 23. Its observed verifier records the statement on acceptance. Projecting it to a Boolean gives precisely `verifyWith` for every bytecode, public input and proof. [Joint probability theorem](NativeGkrAccepted.lean#L150) · [Equality with the verifier verdict](NativeGkrAccepted.lean#L94) · [Pinned acceptance rule](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L294-L297)
+
+One classical lazy random permutation is shared from bytecode hashing through the last opening. The execution includes public-input seeding, the announced sizes, stack commitment, out-of-domain sampling, the bus check, the table sumcheck, public-input checks, the packed 24-round reduction, ring switching and WHIR verification. At a fresh post-commitment state the bound is `2^-153`. The bound from the empty log includes the probabilities of a previously queried seed input and of a repeated capacity during the header. [Bytecode-to-Keccak proof](NativeGkrSeededStages.lean#L125) · [Verifier factorization](NativeGkrPostCommit.lean#L113) · [Pinned phase order](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L90-L111) · [Pinned seeding](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L158-L172)
+
+Earlier work by itenev proves an interactive first-crossing bound for the twelve-layer schedule instantiated over KoalaBear⁵. This proof measures the joint event above for the executable binary-field verifier, including its nonce reads and shared permutation. [Prior interactive theorem](https://github.com/MuncleUscles/keccak-proving/pull/159)
+
+The argument combines the earlier interactive table bound, the bytecode seed-collision proof from #353 and the twelve-grind theorem from #360. Establishing that acceptance binds the openings and reported lanes to the relevant committed column, and bounding an oracle-querying prover that chooses its tape or column adaptively, remain open. The pinned verifier computes in a binary field of size `2^128`. A direct unital field homomorphism to KoalaBear⁵ is impossible at these characteristics. A different encoding would need its own soundness argument. Maintainer sign-off on the pinned correspondence remains open. [Field-map lemma](NativeBinding.lean#L35) · [Pinned Rust Keccak verifier](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L239-L276) · [Pinned field definition](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/AGENTS.md#L7-L8) · [Seed-collision submission](https://github.com/MuncleUscles/keccak-proving/pull/353) · [Twelve-grind submission](https://github.com/MuncleUscles/keccak-proving/pull/360)
+
+Reproduce the export on Lean 4.36 and run all six pinned kernels with the following command. [Verification receipt](accepted-keccak-transcript-check.json)
+
+```sh
+python3 verify_native.py /path/to/leanVM --opening accepted-keccak-transcript --receipt replay.json
+```
+
 ## A 153-bit bound for one padded-digest check
 
 At `leanEthereum/leanVM@d3228718`, a fixed candidate Keccak column and claimed output table reconstruct a padded message on an ordered path. Suppose its digest is wrong. The probability that the compiled Keccak check returns openings that are both true for that same column is **at most `2^-153`** in the experiment below. The verifier uses the pinned 24 rounds in two 12-round segments. It runs the actual packed product checks, both sumchecks in each layer, and both terminal openings. The trusted field at this revision is the binary extension of size `2^128`. [Worker-linked theorem](NativeGkrPowMirror.lean) · [Pinned 24-round layout](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Layout.lean#L44-L65) · [Pinned layer and openings](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L100-L219) · [Padded replay](TraceBinding.lean)
