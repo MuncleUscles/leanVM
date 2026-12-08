@@ -1,5 +1,15 @@
 # Annex C verifier conformance and interactive soundness
 
+## False Keccak openings at ring switching
+
+At the return from the actual 24-round Keccak verifier, fix the remaining proof and the incoming permutation log. Suppose the sponge has no cached grind challenge, its capacity is fresh relative to the log, and the log has at most `2^128` entries. The probability of an accepting WHIR close with a candidate that satisfies every stack claim but has a false Keccak opening is at most `2^-133`. This covers the full list of up to 127 candidates for a reference word chosen at ring entry. The candidate can be selected after execution. Acceptance includes checking the authenticated paths and consuming the remaining scalar and opening streams. [List theorem](NativeGkrRingBinding.lean#L141) · [Single candidate](NativeGkrRingBinding.lean#L94)
+
+The earlier interactive slice test bounds a false vector by `2 / 2^128`. This proof charges the 13-bit nonce required before the two eight-coordinate challenges, giving `2^-140 + 2^-433` per candidate on the shared lazy permutation. It also checks that every returned Keccak column claim reaches the actual WHIR batch. The estimate assumes a qualifying stack candidate and a fresh ring entry. [Interactive slice test](RingOpening.lean#L53) · [Pinned 13-bit constant](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/LeanVmVerifier.lean#L64) · [Pinned ring switch](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/RingSwitch.lean#L56-L63) · [Verification receipt](keccak-ring-binding-check.json)
+
+```sh
+python3 verify_native.py /path/to/leanVM --opening keccak-ring-binding --receipt replay.json
+```
+
 ## Choosing the WHIR word after the stack commitment
 
 After the verifier has hashed the bytecode, seeded its sponge and processed the size header, expose the resulting permutation state and its entire query log. A selection rule may use both to choose the reference word, every remaining proof scalar and every Merkle opening. It gets one run of the remaining verifier. The probability of acceptance **and** a candidate for that word with truthful Keccak openings and a wrong padded replay is at most `2^-145`. The chosen candidate, message and replay path may be selected after execution. [History-dependent theorem](NativeGkrWordHistory.lean#L168)

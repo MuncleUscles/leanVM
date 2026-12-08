@@ -241,4 +241,24 @@ theorem of_interactive {A : Type} (V : VerifierProgram A)
   apply portable.2 _ _ (bridge.trans (error _ _))
   rwa [charged_eq]
 
+
+/-- Transfer an interactive error through a native fixed-tape run with a
+specified total of mandatory grinding bits. The initial permutation log is
+shared with the caller; the comparison term covers the entire scalar phase. -/
+theorem scaled {A : Type} (V : VerifierProgram A)
+    (moves : Moves (· ≤ 64) False (fun _ => True) (fun _ => False) V)
+    (noOpen : LeanVM.Wire.NoOpen V) (n bits : Nat) (cost : VerifierProgram.CostLE 0 V n)
+    (cap : n ≤ 16384) (floor : GrindFloor V bits) (pay : A → ℝ≥0∞) (unit : ∀ a, pay a ≤ 1)
+    (bound : ℝ≥0∞) (error : ∀ (T : Strategy) (hist : List Ev), expect T V hist (fun a _ => pay a) ≤ bound)
+    (s : VerifierProgramState) (log : Edges) (ground : s.sponge.ground = none)
+    (fresh : ¬sharedCap log s.sponge.state) (length : log.length ≤ 2^128) (S : Strategy) (h : List Ev) :
+    real (fun a _ => pay a) V s log ≤ (2:ℝ≥0∞)⁻¹^bits * bound + (2:ℝ≥0∞)⁻¹^433 := by
+  have only := allowed V ((LeanVM.Wire.noOpen_iff V).mp noOpen) moves
+  have live := phase V only n cost cap s log fresh length (fun a _ => pay a) (fun a _ => unit a)
+  rw [ground,← charged_eq] at live
+  have bridge := tape_bound S pay s.stream (used h) V only moves h le_rfl
+  rw [Nat.sub_self,List.drop_zero] at bridge
+  have charge := weighted (tree pay V s.stream none) bits (tree_floor pay V bits floor s.stream none)
+  exact live.trans (add_le_add (charge.trans (mul_le_mul_of_nonneg_left (bridge.trans (error _ _)) zero_le)) le_rfl)
+
 end AnnexC.GkrTransfer.Pow.Mirror
