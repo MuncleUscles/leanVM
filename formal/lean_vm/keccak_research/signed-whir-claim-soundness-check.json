@@ -252,7 +252,7 @@
   ],
   "scope": "signed-whir-claim-soundness",
   "reproduce": "python3 verify_native.py /path/to/leanVM --opening signed-whir-claim-soundness --receipt replay.json",
-  "driver_sha256": "c2dbe8b7213d9c043c4691e95a6396797ec82d33c377fb8e982acad31f9ded33",
+  "driver_sha256": "ae83bbbde426fef56dcc5609b718947c635d118b6efe8efff98bbf38aa3c262a",
   "evidence": {
     "grind_bundle": "ee6ecca885782c444a206af5329c7893c0fe1c24b7641ccd4ce93372b5399c64",
     "seed_collision_bundle": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
