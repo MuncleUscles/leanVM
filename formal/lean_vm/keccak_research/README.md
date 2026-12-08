@@ -1,5 +1,23 @@
 # Annex C verifier conformance and interactive soundness
 
+## The opening challenge from the real duplex
+
+Fix the nonce before leanVM samples the out-of-domain opening point. The theorem runs the pinned verifier’s `absorbNonce` and every `squeeze` over one lazily sampled Keccak permutation. It bounds the joint probability of passing the grind and completing the subsequent interactive verifier without a nearby committed stack that both satisfies the openings and replays every completed padded Keccak digest correctly. The candidate stacks, scalar reply, verification stages and WHIR opening come from the submission in PR #331. [Checked theorem](NativeOodCommitment.lean#L17) · [Native code equality](NativeOodSampler.lean#L44) · [Previous interactive result](OccupancyCommitment.lean#L16) · [PR #331](https://github.com/MuncleUscles/keccak-proving/pull/331)
+
+Write `m` for the number of opening coordinates, `N = 2^1600` for the number of Keccak states and `R = N / (N − H)` for a query budget `H < N`. The bound is
+
+```text
+Pr[entry exception] + R^m · 7,648,888 / 2^143
+                    + (m − 1) · R · (H + 1) / 2^576.
+```
+
+The entry exception is measured after absorbing the nonce, including the permutation that flushes a full buffer. It occurs when the nonce’s final duplex input is already recorded or when the log length plus `m − 1` exceeds `H`. Its probability is zero for a non-full buffer, a fresh final input and enough query budget. The last term covers later repeated inputs. It uses all nine carried 64-bit capacity lanes. The factor `2^-15` in the middle term comes from lane 2 of the very same output whose lanes 0 and 1 supply the first opening coordinate. [Entry exception](NativeOodTransfer.lean#L17) · [Repeated inputs](NativeCapacityRepeat.lean#L79) · [Pinned nonce and squeeze](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L68-L95)
+
+The pin already provides uniform lane-counting identities and a lazy permutation that records both forward and inverse queries. This proof connects those results to the adaptive candidate-counting bound for the full opening vector, retaining the actual log at every squeeze. The middle term before the finite-population correction corresponds to 120.13 bits **per fixed nonce**. A prover can select a nonce after prior queries. An end-to-end Fiat–Shamir result needs to account for that selection, the entry exception and the later non-interactive verifier stages. The 128-bit bounty target and independent leanVM sign-off remain open. [Upstream counting identities](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean#L538-L565) · [Pinned lazy permutation](https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L52-L78) · [Bound for arbitrary interactive continuations](NativeOodTransfer.lean#L71)
+
+Reproduce from this directory with `python3 verify_native.py /path/to/leanVM --opening ood-permutation --receipt /tmp/ood-permutation.json`. All six kernels accepted the 472,429,170-byte export. A clean rebuild from 717 source modules reproduced its SHA-256 digest. [Verification receipt](ood-permutation-check.json)
+
+
 ## Adaptive opening of the committed stack
 
 For arbitrary signed prover replies at the pinned verifier entry, the probability of a successful return without a nearby committed stack satisfying the opening claims and all its completed padded Keccak replays is at most `7,648,888 / 2^128`. The previous uniform bound was `7,888,917 / 2^128`. This reduces the upper bound by 3.04% and gives 105.13 bits for the interactive experiment. Production Fiat–Shamir security, the 128-bit target and independent leanVM maintainer review remain open. [Signed entry theorem](OccupancyCommitment.lean#L140) · [Earlier uniform theorem](NativeReachableBatch.lean#L240)
