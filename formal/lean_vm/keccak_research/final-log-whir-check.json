@@ -311,7 +311,7 @@
   ],
   "scope": "final-log-whir",
   "reproduce": "python3 verify_native.py /path/to/leanVM --opening final-log-whir --receipt replay.json",
-  "driver_sha256": "cf3f00026fdb9bc1cddc64c3d716d4db6bd28a46c05569a6f941567740f6e4ac",
+  "driver_sha256": "a6de18e467dfd9c68345ac6e42977ae6404a342bbab9c9642108a7a5bf3c55ad",
   "evidence": {
     "grind_bundle": "ee6ecca885782c444a206af5329c7893c0fe1c24b7641ccd4ce93372b5399c64",
     "seed_collision_bundle": "7c81706737eb72e5d51e5505ad3fc803f1675def8425cfcae157e219dce4b56f",
@@ -339,5 +339,27 @@
     "prepared_sources": 138,
     "ordered_source_digests_sha256": "f6dbd6d2501442222b8c613402385e5ca7e00d39881c07457bf01299fab3ca6b",
     "driver_sha256": "cf3f00026fdb9bc1cddc64c3d716d4db6bd28a46c05569a6f941567740f6e4ac"
+  },
+  "driver_replay": {
+    "matching_public_revision": "e72a16f22c021ad46f990791cf139d24ee4c632e",
+    "driver_sha256": "cf3f00026fdb9bc1cddc64c3d716d4db6bd28a46c05569a6f941567740f6e4ac",
+    "scope": "final-log-whir",
+    "command": "python3 verify_native.py /path/to/leanVM --opening final-log-whir --receipt replay.json",
+    "export_sha256": "cc6b673e7dfcf0fe1974a49a492dbdf72c39cc654777abec96c0194cb0d15cbe",
+    "export_bytes": 381306932,
+    "passed_kernels": [
+      "leanchecker",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "con-leche",
+      "con-ron",
+      "nanoda_bin"
+    ],
+    "source_files": 138,
+    "matching_tracked_sources": 167
+  },
+  "earlier_driver": {
+    "revision": "e72a16f22c021ad46f990791cf139d24ee4c632e",
+    "sha256": "cf3f00026fdb9bc1cddc64c3d716d4db6bd28a46c05569a6f941567740f6e4ac"
   }
 }
