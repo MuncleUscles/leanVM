@@ -1,0 +1,32 @@
+{
+  "target": "AnnexC.WorkerSequencedGame.bound",
+  "checkers": {
+    "leanchecker": {
+      "exit": 0,
+      "output_tail": ""
+    },
+    "leanchecker-paranoid": {
+      "exit": 0,
+      "output_tail": ""
+    },
+    "lean4lean": {
+      "exit": 0,
+      "output_tail": "[anonymous]:thmDecl _private.ExactWidths.0.AnnexC.ExactWidths.budgets._proof_1_1: lean4lean took 2512\n[anonymous]:thmDecl _private.ChiLayer.0.AnnexC.ChiLayer.lowerCert._proof_1_1: lean4lean took 2015\n[anonymous]:thmDecl _private.ChiLayer.0.AnnexC.ChiLayer.upperCert._proof_1_1: lean4lean took 2161\n[anonymous]:thmDecl _private.ExactWidths.0.AnnexC.ExactWidths.heavy_certificate._proof_1_1: lean4lean took 1604\n[anonymous]:thmDecl _private.ExactWidths.0.AnnexC.ExactWidths.row_certificate._proof_1_1: lean4lean took 1670\n[anonymous]:thmDecl _private.ExactWidths.0.AnnexC.ExactWidths.attained._proof_1_1: lean4lean took 1307\n[anonymous]:thmDecl _private.ExactWidths.0.AnnexC.ExactWidths.almostFull._proof_1_1: lean4lean took 9778\n[anonymous]:thmDecl _private.KoalaDependency.0.B_8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e.LeanVmRmfe.certificate: lean4lean took 2116\nchecked 22341 declarations\n"
+    },
+    "nanoda_bin": {
+      "exit": 0,
+      "output_tail": ""
+    },
+    "con-leche": {
+      "exit": 0,
+      "output_tail": "con-leche: stats: phases: parse 0.3s (index 0.0s), check 13.3s\ncon-leche: stats: check pool: 13.307s wall, 2 workers, 22344 records, busy 26.593s (99.9%); tail 0.008s after the last start, 2 busy then, 0.006s worker-time in it (37.4%)\ncon-leche: stats: peak RSS 1.15 GiB\ncon-leche: accepted 22344 declarations (--verified)\n"
+    },
+    "con-ron": {
+      "exit": 0,
+      "output_tail": "con-ron: accepted 22344 declarations (--verified)\n"
+    }
+  },
+  "bytes": 126655636,
+  "sha256": "5b2dbd2523fd6513228d38536858bd5e82b8782a6db896ba44e42a696e20a5c6",
+  "serialized_lines": 2385050
+}

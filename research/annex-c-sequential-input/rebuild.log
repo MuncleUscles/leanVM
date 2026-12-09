@@ -1,0 +1,35 @@
+25/340  ToMathlib.Lint.UsesPMF
+50/340  ToMathlib.MeasureTheory.Integral.Countable
+75/340  PolyFun.Control.Monad.Measure
+100/340  ToMathlib.MeasureTheory.Measure.UniformTable
+125/340  CompPoly.Fields.Extension.Binomial
+150/340  FastFields.QuadExt
+175/340  ChannelRecovery
+200/340  PolyFun.PFunctor.Free.Measure.Support
+225/340  Statement.Field
+250/340  VCVio.OracleComp.OracleContext
+275/340  LeanVM.Protocol.EndToEnd.Front.PubEscape
+300/340  DerivedRoundCompat
+325/340  QuadraticOpening
+328/340  BatchQuadratic
+335/340  InputTables
+336/340  AuthenticatedInput
+337/340  WorkerInputBridge
+339/340  WorkerSequencedGame
+340/340  CheckAxioms
+'AnnexC.InputCells.terminal_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.InputTables.boolean_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.InputTables.folded_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.InputTables.folded_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.BatchQuadratic.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.AuthenticatedInput.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.InputPortBridge.native' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnnexC.WorkerSequencedGame.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exported AnnexC.WorkerSequencedGame.bound, 126655636 bytes, 2385050 lines.
+leanchecker exit 0
+leanchecker-paranoid exit 0
+lean4lean exit 0
+nanoda_bin exit 0
+con-leche exit 0
+con-ron exit 0
+Checked all 340 source modules with Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release).
